@@ -339,6 +339,100 @@ function generarPaginasPerfume(parciales, datos) {
   return datos.perfumes.length;
 }
 
+// ---------------------------------------------------------------------------
+// Fase 8 · Legales (LE-01, LE-02): convierte contenido/*.md a HTML en el build
+// (títulos, párrafos, listas, negritas). Cero dependencias: sin librería de markdown.
+// ---------------------------------------------------------------------------
+
+function escaparHTML(texto) {
+  return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Negritas **texto** → <strong>; los comentarios HTML (<!-- CONFIRMAR: ... -->) se
+// conservan tal cual, sin escapar, para que sigan siendo comentarios de verdad.
+function convertirLineaInline(texto) {
+  return texto
+    .split(/(<!--.*?-->)/g)
+    .map((parte) => (parte.startsWith('<!--') ? parte : escaparHTML(parte).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')))
+    .join('');
+}
+
+function convertirMarkdownAHtml(markdown) {
+  const html = [];
+  let listaActual = null;
+
+  function cerrarLista() {
+    if (listaActual) {
+      html.push(`</${listaActual}>`);
+      listaActual = null;
+    }
+  }
+
+  for (const lineaCruda of markdown.split('\n')) {
+    const linea = lineaCruda.trim();
+    if (linea === '') {
+      cerrarLista();
+      continue;
+    }
+    const encabezado = linea.match(/^(#{1,2})\s+(.*)$/);
+    if (encabezado) {
+      cerrarLista();
+      const nivel = encabezado[1].length;
+      html.push(`<h${nivel}>${convertirLineaInline(encabezado[2])}</h${nivel}>`);
+      continue;
+    }
+    const itemNumerado = linea.match(/^\d+\.\s+(.*)$/);
+    const itemLista = linea.match(/^-\s+(.*)$/);
+    if (itemNumerado || itemLista) {
+      const tipo = itemNumerado ? 'ol' : 'ul';
+      if (listaActual !== tipo) {
+        cerrarLista();
+        html.push(`<${tipo}>`);
+        listaActual = tipo;
+      }
+      html.push(`<li>${convertirLineaInline((itemNumerado ?? itemLista)[1])}</li>`);
+      continue;
+    }
+    cerrarLista();
+    html.push(`<p>${convertirLineaInline(linea)}</p>`);
+  }
+  cerrarLista();
+  return html.join('\n');
+}
+
+const PAGINAS_LEGALES = [
+  { archivo: 'politica-de-datos.md', ruta: 'politica-de-datos', titulo: 'Política de tratamiento de datos · Elegassence' },
+  { archivo: 'cambios-y-entregas.md', ruta: 'cambios-y-entregas', titulo: 'Cambios y entregas · Elegassence' },
+];
+
+function generarPaginasLegales(parciales, config) {
+  const plantilla = parciales.get('legal');
+  if (!plantilla) {
+    console.warn('⚠ No se encontró templates/legal.html: no se generaron las páginas legales.');
+    return 0;
+  }
+  for (const pagina of PAGINAS_LEGALES) {
+    const markdown = readFileSync(path.join(SRC, 'contenido', pagina.archivo), 'utf8');
+    const contexto = {
+      banner: { primerMensaje: config.banner.mensajes[0] },
+      config,
+      nav: { inicio: '', catalogo: '', combos: '' },
+      legal: {
+        titulo: pagina.titulo,
+        canonical: `${config.siteUrl}/${pagina.ruta}/`,
+        contenidoHTML: convertirMarkdownAHtml(markdown),
+      },
+    };
+    const conParciales = insertarParciales(plantilla, parciales);
+    const final = inyectarDatos(conParciales, contexto);
+    const salida = path.join(DIST, pagina.ruta, 'index.html');
+    mkdirSync(path.dirname(salida), { recursive: true });
+    writeFileSync(salida, final);
+  }
+  console.log(`✓ ${PAGINAS_LEGALES.length} página(s) legal(es) generada(s).`);
+  return PAGINAS_LEGALES.length;
+}
+
 export function build() {
   const datos = validarDatosOFallar();
   limpiarDist();
@@ -346,6 +440,7 @@ export function build() {
   const parciales = cargarParciales();
   generarPaginas(parciales, datos.config);
   generarPaginasPerfume(parciales, datos);
+  generarPaginasLegales(parciales, datos.config);
   console.log('Build terminado en dist/.');
 }
 

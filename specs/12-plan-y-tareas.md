@@ -54,7 +54,7 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T7.3 Reseñas condicionadas por bandera (IN-06): hoy `flags.resenas = false`, la sección no existe en el HTML (ver P5 en `PENDIENTES.md`).
 
 ## Fase 8 · Legales
-- [ ] T8.1 Convertir `contenido/*.md` a páginas (LE-01, LE-02) y enlaces.
+- [x] T8.1 Convertir `contenido/*.md` a páginas (LE-01, LE-02) y enlaces.
 
 ## Fase 9 · Calidad
 - [ ] T9.1 SEO: metadatos, sitemap, robots, JSON-LD, 404 (QA-03).
