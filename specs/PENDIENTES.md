@@ -40,3 +40,4 @@ Claude Code: mantén este archivo al día. Cada fila debe poder resolverse cambi
 7. Texto de "pedido enviado" ajustado: el pedido llega cuando el cliente envía el mensaje en WhatsApp.
 8. El pedido viaja al webhook como formulario (`sendBeacon`), sin CORS ni cabeceras.
 9. Los combos de 2 unidades de las conversaciones de WhatsApp no están en la web.
+10. Caché (QA-02, T0.7): sin hashing de archivos (build sin dependencias), `/css/*`, `/js/*`, `/fonts/*` e `/img/*` quedan con `Cache-Control: public, max-age=3600, must-revalidate` en vez de `max-age=31536000, immutable`. Si se agrega hashing de nombres más adelante, cambiar a la caché larga.

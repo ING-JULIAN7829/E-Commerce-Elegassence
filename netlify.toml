@@ -9,3 +9,31 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+# Estrategia de caché (QA-02 / T0.7): el build (scripts/build.mjs) copia los estáticos
+# sin hash en el nombre de archivo ni manifiesto de versiones (cero dependencias npm,
+# "simple primero" de 00-constitucion.md §1). Por eso se descarta "nombres con hash +
+# immutable" y se usa la alternativa que permite 02-datos.md/11-calidad.md: caché corta
+# con revalidación, igual para los 4 directorios. Evita que una visita repita quede con
+# CSS/JS/imágenes desactualizados tras un deploy, mientras el sitio cambia a diario en
+# la semana de construcción (21–25 nov 2026) y con los ajustes posteriores al lanzamiento.
+# Si más adelante se agrega hashing de archivos, cambiar a max-age=31536000, immutable.
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"

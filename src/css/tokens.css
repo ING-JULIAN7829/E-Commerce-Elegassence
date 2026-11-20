@@ -1,0 +1,49 @@
+/* Tokens de diseño — valores tomados de design/fuentes/*.dc.html (00-constitucion.md §5) */
+:root {
+  /* Color */
+  --ink: #1C1C1E;
+  --white: #FFFFFF;
+  --muted: #5C5C5F;
+  --subtle: #737373;
+  --surface: #F6F6F6;
+  --placeholder: #EDEDED;
+  --line: #DADADA;
+  --line-2: #D0D0D2;
+  --dark-2: #3A3A3D;
+  --accent: #A67C52;
+  --badge: #D17B39;
+  --error: #B3261E;
+
+  /* Tipografía (pesos cargados: DM Sans 300/400/500/600/700, Urbanist 500/600/700, Playfair Display 400) */
+  --font-titulo: 'Playfair Display', Georgia, serif;
+  --font-texto: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-titular: 'Urbanist', system-ui, -apple-system, sans-serif;
+
+  /* Radios: tarjetas muy redondeadas, chips y botones tipo píldora */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+
+  /* Espaciado (escala base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Objetivo táctil mínimo (QA-04) */
+  --target-min: 44px;
+
+  /* Punto de quiebre único del diseño (00-constitucion.md §4: 820px).
+     Se documenta aquí como referencia; en @media se usa el número literal
+     porque las custom properties no se evalúan dentro de consultas de medios. */
+  --breakpoint-desktop: 820px;
+
+  /* Sombra sutil para tarjetas sobre --surface */
+  --shadow-card: 0 1px 2px rgba(28, 28, 30, 0.06), 0 8px 24px rgba(28, 28, 30, 0.06);
+}

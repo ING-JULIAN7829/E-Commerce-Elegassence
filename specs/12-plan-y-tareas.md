@@ -4,13 +4,13 @@ Meta: en línea el **25 de noviembre de 2026**. Calendario de referencia: constr
 Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `npm run build` en verde y un commit.
 
 ## Fase 0 · Base (rama `rediseno-v2`)
-- [ ] T0.1 Crear la rama `rediseno-v2` desde la principal. La versión actual queda intacta.
-- [ ] T0.2 Estructura de carpetas (`00-constitucion.md` §3), `package.json` (`type: module`; scripts `build`, `dev`, `validate`, `test`), `netlify.toml`.
-- [ ] T0.3 Copiar `specs/data/*.json` a `src/data/` y `design/` a la raíz.
-- [ ] T0.4 `scripts/validate-data.mjs` (reglas de `02-datos.md`) y `data.test.mjs`.
-- [ ] T0.5 `tokens.css`, `base.css`, fuentes autoalojadas, componente `.ph` (marcadores).
-- [ ] T0.6 `scripts/build.mjs` mínimo: copia estáticos, inserta parciales, URLs limpias. Servidor local para `dev`.
-- [ ] T0.7 Documentar la estrategia de caché elegida (QA-02).
+- [x] T0.1 Crear la rama `rediseno-v2` desde la principal. La versión actual queda intacta.
+- [x] T0.2 Estructura de carpetas (`00-constitucion.md` §3), `package.json` (`type: module`; scripts `build`, `dev`, `validate`, `test`), `netlify.toml`.
+- [x] T0.3 Copiar `specs/data/*.json` a `src/data/` y `design/` a la raíz.
+- [x] T0.4 `scripts/validate-data.mjs` (reglas de `02-datos.md`) y `data.test.mjs`.
+- [x] T0.5 `tokens.css`, `base.css`, fuentes autoalojadas, componente `.ph` (marcadores).
+- [x] T0.6 `scripts/build.mjs` mínimo: copia estáticos, inserta parciales, URLs limpias. Servidor local para `dev`.
+- [x] T0.7 Documentar la estrategia de caché elegida (QA-02).
 
 ## Fase 1 · Núcleo sin interfaz (con pruebas)
 - [ ] T1.1 `core/config.js`, `core/format.js` (pesos, porcentaje con coma).

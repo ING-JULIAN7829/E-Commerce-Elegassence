@@ -1,0 +1,52 @@
+/* Componentes globales reutilizables entre pantallas. Requiere tokens.css y base.css cargados antes. */
+
+/*
+ * .ph — marcador de imagen (00-constitucion.md §5).
+ * Markup esperado:
+ *   <div class="ph" data-file="versace-eros-1.webp">
+ *     <span class="ph__label">[Foto: versace-eros-1.webp]</span>  (solo si config.flags.mostrarEtiquetasPlaceholder)
+ *   </div>
+ * El nombre real del archivo va siempre en data-file, se muestre o no la etiqueta.
+ * Quien genera el marcado (build o JS de pantalla) decide si incluye .ph__label.
+ */
+.ph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--placeholder);
+  color: var(--muted);
+  width: 100%;
+  height: 100%;
+}
+
+.ph::before {
+  content: '';
+  width: 42%;
+  height: 65%;
+  background-color: var(--line-2);
+  -webkit-mask-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAzMiI+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjYiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIxMCIgeT0iNSIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik02IDExaDEyYTIgMiAwIDAgMSAyIDJ2MTVhMyAzIDAgMCAxLTMgM0g3YTMgMyAwIDAgMS0zLTNWMTNhMiAyIDAgMCAxIDItMnoiIGZpbGw9IiMwMDAiLz48L3N2Zz4K');
+  mask-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAzMiI+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjYiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMwMDAiLz48cmVjdCB4PSIxMCIgeT0iNSIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik02IDExaDEyYTIgMiAwIDAgMSAyIDJ2MTVhMyAzIDAgMCAxLTMgM0g3YTMgMyAwIDAgMS0zLTNWMTNhMiAyIDAgMCAxIDItMnoiIGZpbGw9IiMwMDAiLz48L3N2Zz4K');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.ph__label {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
