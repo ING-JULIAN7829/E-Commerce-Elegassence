@@ -20,12 +20,12 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T1.5 `core/catalog.js` (filtro, búsqueda sin tildes, paginación, URL) + pruebas.
 
 ## Fase 2 · Componentes globales
-- [ ] T2.1 Banner rotativo (CG-01).
-- [ ] T2.2 Encabezado desktop y móvil con menú móvil (CG-02).
-- [ ] T2.3 Selector de destino (CG-03).
-- [ ] T2.4 Carrito desplegable (CG-04) y toast (CG-05).
-- [ ] T2.5 Pie (CG-06) y aviso CG-08.
-- [ ] T2.6 Tarjeta de perfume (CG-07).
+- [x] T2.1 Banner rotativo (CG-01).
+- [x] T2.2 Encabezado desktop y móvil con menú móvil (CG-02).
+- [x] T2.3 Selector de destino (CG-03).
+- [x] T2.4 Carrito desplegable (CG-04) y toast (CG-05).
+- [x] T2.5 Pie (CG-06) y aviso CG-08.
+- [x] T2.6 Tarjeta de perfume (CG-07).
 
 ## Fase 3 · Catálogo
 - [ ] T3.1 Página, filtros, búsqueda, paginación y URL (CA-01 a CA-04).

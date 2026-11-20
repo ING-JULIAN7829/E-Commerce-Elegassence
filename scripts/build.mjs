@@ -34,6 +34,7 @@ function validarDatosOFallar() {
     throw new Error(`Validación de datos falló con ${errores.length} error(es).`);
   }
   console.log(`✓ Datos válidos (${advertencias.length} advertencia(s)).`);
+  return datos;
 }
 
 function limpiarDist() {
@@ -62,12 +63,22 @@ function cargarParciales() {
   return parciales;
 }
 
+const MAX_NIVELES_INCLUDE = 5;
+
+// Admite parciales anidados (p. ej. header.html incluye banner.html): se repite hasta que
+// no quedan marcadores o se llega al límite de niveles, para no crear un bucle infinito.
 function insertarParciales(html, parciales) {
-  return html.replace(INCLUDE_REGEX, (coincidencia, nombre) => {
-    if (parciales.has(nombre)) return parciales.get(nombre);
-    console.warn(`⚠ Parcial "${nombre}" no encontrado en src/templates/ (se deja un marcador).`);
-    return `<!-- falta templates/${nombre}.html -->`;
-  });
+  let resultado = html;
+  for (let nivel = 0; nivel < MAX_NIVELES_INCLUDE; nivel += 1) {
+    INCLUDE_REGEX.lastIndex = 0;
+    if (!INCLUDE_REGEX.test(resultado)) break;
+    resultado = resultado.replace(INCLUDE_REGEX, (coincidencia, nombre) => {
+      if (parciales.has(nombre)) return parciales.get(nombre);
+      console.warn(`⚠ Parcial "${nombre}" no encontrado en src/templates/ (se deja un marcador).`);
+      return `<!-- falta templates/${nombre}.html -->`;
+    });
+  }
+  return resultado;
 }
 
 function rutaSalida(nombreArchivo) {
@@ -77,16 +88,45 @@ function rutaSalida(nombreArchivo) {
   return path.join(base, 'index.html');
 }
 
-function generarPaginas(parciales) {
+// Páginas cuyo enlace de navegación debe llevar aria-current="page" (CG-02).
+const NAV_POR_PAGINA = { index: 'inicio', catalogo: 'catalogo', combos: 'combos' };
+
+function obtenerPorRuta(objeto, ruta) {
+  return ruta.split('.').reduce((valor, clave) => (valor == null ? undefined : valor[clave]), objeto);
+}
+
+// Sustituye `{{ruta.a.un.valor}}` por el valor de `contexto` en esa ruta; dejando intacto
+// el marcador si no existe, para notar rápido un token mal escrito.
+function inyectarDatos(html, contexto) {
+  return html.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (coincidencia, ruta) => {
+    const valor = obtenerPorRuta(contexto, ruta);
+    return valor === undefined || valor === null ? coincidencia : String(valor);
+  });
+}
+
+function construirContexto(config, nombrePagina) {
+  const activa = NAV_POR_PAGINA[nombrePagina];
+  const atributoActivo = (clave) => (clave === activa ? 'aria-current="page"' : '');
+  return {
+    banner: { primerMensaje: config.banner.mensajes[0] },
+    config,
+    nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
+  };
+}
+
+function generarPaginas(parciales, config) {
   const dirPaginas = path.join(SRC, 'pages');
   if (!existsSync(dirPaginas)) return 0;
   let generadas = 0;
   for (const archivo of readdirSync(dirPaginas)) {
     if (!archivo.endsWith('.html')) continue;
+    const nombrePagina = path.basename(archivo, '.html');
     const html = readFileSync(path.join(dirPaginas, archivo), 'utf8');
+    const conParciales = insertarParciales(html, parciales);
+    const final = inyectarDatos(conParciales, construirContexto(config, nombrePagina));
     const salida = path.join(DIST, rutaSalida(archivo));
     mkdirSync(path.dirname(salida), { recursive: true });
-    writeFileSync(salida, insertarParciales(html, parciales));
+    writeFileSync(salida, final);
     generadas += 1;
   }
   console.log(`✓ ${generadas} página(s) generada(s) desde src/pages/`);
@@ -94,11 +134,11 @@ function generarPaginas(parciales) {
 }
 
 export function build() {
-  validarDatosOFallar();
+  const datos = validarDatosOFallar();
   limpiarDist();
   copiarEstaticos();
   const parciales = cargarParciales();
-  generarPaginas(parciales);
+  generarPaginas(parciales, datos.config);
   console.log('Build terminado en dist/.');
 }
 

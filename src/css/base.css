@@ -143,6 +143,62 @@ a, button, input, select, textarea, summary {
   top: var(--space-3);
 }
 
+/* Oculto visualmente pero disponible para lectores de pantalla (regiones aria-live, leyendas). */
+.sr-solo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Botón tipo píldora, base compartida por header, carrito, pie y tarjetas. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-titular);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  border: 0;
+}
+
+.boton--oscuro {
+  background: var(--ink);
+  color: var(--white);
+}
+.boton--oscuro:hover {
+  background: var(--dark-2);
+}
+
+.boton--contorno {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.boton--contorno:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.boton--claro {
+  background: var(--white);
+  color: var(--ink);
+}
+.boton--claro:hover {
+  background: var(--placeholder);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

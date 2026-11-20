@@ -15,3 +15,10 @@ export function formatearPorcentaje(valor, decimales = 1) {
   });
   return `${texto}%`;
 }
+
+/** CG-08: aviso de descuento con los mínimos de `config.zonas` (nunca escritos a mano). */
+export function textoAvisoDescuento(config) {
+  const bogota = formatearPesos(config.zonas.bogota.minimoDescuentoYEnvioGratis);
+  const nacional = formatearPesos(config.zonas.nacional.minimoDescuentoYEnvioGratis);
+  return `Precio con descuento en compras desde ${bogota} en Bogotá o ${nacional} en otras ciudades.`;
+}
