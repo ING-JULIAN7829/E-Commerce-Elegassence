@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "marca": {
+    "nombre": "Elegassence",
+    "responsableDatos": "Julian Joel Jimenez Cardenas",
+    "correo": "juliaaan7829@gmail.com",
+    "ciudad": "Bogotá D.C., Colombia"
+  },
+  "siteUrl": "https://elegassence.netlify.app",
+  "whatsapp": {
+    "pedidos": "573194316780",
+    "pedidosVisible": "+57 3194316780",
+    "reclamos": "573178199636",
+    "reclamosVisible": "+57 3178199636"
+  },
+  "redes": {
+    "instagram": "https://www.instagram.com/elegassence",
+    "tiktok": "https://www.tiktok.com/@elegassence"
+  },
+  "webhookUrl": "",
+  "precios": {
+    "30": {
+      "descuento": 25000,
+      "regular": 35000,
+      "provisional": false
+    },
+    "50": {
+      "descuento": 37000,
+      "regular": 52000,
+      "provisional": false
+    },
+    "100": {
+      "descuento": 60000,
+      "regular": 84000,
+      "provisional": false
+    }
+  },
+  "zonas": {
+    "bogota": {
+      "etiqueta": "Bogotá",
+      "minimoDescuentoYEnvioGratis": 45000
+    },
+    "nacional": {
+      "etiqueta": "Otra ciudad",
+      "minimoDescuentoYEnvioGratis": 100000
+    }
+  },
+  "zonaPorDefecto": "bogota",
+  "carrito": {
+    "maxCantidadPorLinea": 10
+  },
+  "tiempos": {
+    "bogota": "Preparación y entrega en máximo 3 días hábiles.",
+    "nacional": null
+  },
+  "banner": {
+    "intervaloMs": 5000,
+    "mensajes": [
+      "Envíos nacionales. Haz tu pedido por WhatsApp.",
+      "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000.",
+      "Combos con fragancias distintas: ahorra hasta 20%.",
+      "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
+    ]
+  },
+  "flags": {
+    "resenas": false,
+    "blog": false,
+    "mostrarEtiquetasPlaceholder": true,
+    "pixelPurchaseCliente": false
+  },
+  "recomendados": {
+    "hombre": [
+      "versace-eros",
+      "rabanne-1-million",
+      "dior-sauvage"
+    ],
+    "mujer": [
+      "lattafa-yara",
+      "rabanne-olympea",
+      "lancome-la-vie-est-belle"
+    ],
+    "unisex": [
+      "lattafa-khamrah",
+      "montale-arabians-tonka",
+      "afnan-9-pm-night-out"
+    ]
+  },
+  "combosInicio": [
+    "trio-esencia",
+    "seis-esencias",
+    "trilogia-elegassence"
+  ],
+  "politicas": {
+    "datosVersion": "2026-11-v1"
+  }
+}

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Elegassence — Finalizar pedido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=Urbanist:wght@500;600;700&amp;family=Playfair+Display:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid #A67C52;outline-offset:3px}
+.dk :focus-visible,.pnl :focus-visible{outline-color:#FFFFFF}
+.btn-dark:hover{background:#3A3A3D !important}
+.btn-white:hover{background:#EDEDED !important}
+.btn-out:hover{background:#1C1C1E !important;color:#FFFFFF !important}
+.btn-line:hover{background:rgba(255,255,255,0.16) !important}
+.nav-a:hover{text-decoration:underline;text-underline-offset:6px}
+.nav-links{display:flex;gap:32px}
+.hdr-menu{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media (max-width:820px){
+.nav-links{display:none}
+.hdr-menu{display:inline-flex}
+.hdr{padding:12px 12px !important;gap:8px !important}
+.hdr-logo{font-size:26px !important;line-height:32px !important}
+.cart-txt{display:none}
+.sec{padding-left:20px !important;padding-right:20px !important}
+.h1{font-size:40px !important;line-height:46px !important}
+.card{padding:22px !important}
+.foot{padding:48px 24px 28px !important}
+}
+</style>
+</helmet>
+<div style="width:100%;min-height:100vh;display:flex;flex-direction:column;background:#FFFFFF;color:#1C1C1E;font-family:'DM Sans',system-ui,sans-serif">
+
+<div style="background:#1C1C1E;color:#FFFFFF;text-align:center;padding:10px 20px;font-size:14px;line-height:20px;font-weight:500">Envíos nacionales. Haz tu pedido por WhatsApp.</div>
+
+<header class="hdr" style="position:relative;z-index:60;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:18px 48px;background:#FFFFFF">
+<div style="display:flex;align-items:center">
+<nav class="nav-links" aria-label="Principal" style="font-size:16px;font-weight:500">
+<a class="nav-a" href="Main.dc.html" style="min-height:44px;display:inline-flex;align-items:center">Inicio</a>
+<a class="nav-a" href="Catalogo.dc.html" style="min-height:44px;display:inline-flex;align-items:center">Catálogo</a>
+<a class="nav-a" href="Combos.dc.html" style="min-height:44px;display:inline-flex;align-items:center">Combos</a>
+<a class="nav-a" href="Main.dc.html#blog" style="min-height:44px;display:inline-flex;align-items:center">Blog</a>
+</nav>
+<button class="hdr-menu" aria-label="Abrir menú" style="width:44px;height:44px;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:#1C1C1E">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 9h18M3 15h18"/></svg>
+</button>
+</div>
+<a class="hdr-logo" href="Main.dc.html" aria-label="Elegassence, inicio" style="font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:40px;font-weight:400;letter-spacing:-0.01em;color:#1C1C1E">Elegassence</a>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:4px">
+<a href="Catalogo.dc.html" aria-label="Buscar en el catálogo" style="width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#1C1C1E">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+</a>
+<div style="position:relative">
+<button onClick="{{ toggleMenu }}" aria-label="Carrito" aria-haspopup="true" aria-expanded="{{ menuOpen }}" aria-controls="menu-carrito" style="min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0 8px;border:0;background:none;color:#1C1C1E;cursor:pointer;font-size:15px;font-weight:600;font-family:'Urbanist',system-ui,sans-serif">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+<span class="cart-txt">Carrito</span>
+<span style="min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D17B39;color:#1C1C1E;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:16px;font-weight:700">{{ count }}</span>
+</button>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ closeMenu }}" aria-label="Cerrar carrito" tabindex="-1" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:transparent;border:0;cursor:default"></button>
+<div id="menu-carrito" role="dialog" aria-label="Tu carrito" style="position:absolute;right:0;top:calc(100% + 8px);z-index:41;width:min(420px,calc(100vw - 40px));background:#FFFFFF;color:#1C1C1E;border-radius:24px;box-shadow:0 24px 64px rgba(28,28,30,0.20);padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;font-family:'DM Sans',system-ui,sans-serif">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:26px;font-weight:600">Tu carrito</h2>
+<button onClick="{{ closeMenu }}" aria-label="Cerrar carrito" style="width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<sc-if value="{{ menuHasItems }}" hint-placeholder-val="{{ true }}">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto">
+<sc-for list="{{menuItems}}" as="m" hint-placeholder-count="2">
+<li style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:#F6F6F6;border-radius:18px;padding:10px">
+<div aria-hidden="true" style="aspect-ratio:1/1;border-radius:12px;background:#EDEDED;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 120 220" style="width:22px;height:auto"><rect x="44" y="6" width="32" height="34" rx="4" fill="#DADADA"/><rect x="52" y="40" width="16" height="12" fill="#DADADA"/><rect x="14" y="52" width="92" height="160" rx="16" fill="#E2E2E2"/></svg></div>
+<div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;line-height:22px;font-weight:600">{{ m.name }}</span>
+<span style="{{ m.detailStyle }}">{{ m.detail }}</span>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div role="group" aria-label="Cantidad de {{ m.name }}" style="display:inline-flex;align-items:center;border-radius:999px;background:#FFFFFF">
+<button onClick="{{ m.dec }}" aria-label="Quitar uno" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<span aria-live="polite" style="min-width:24px;text-align:center;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:700">{{ m.qty }}</span>
+<button onClick="{{ m.inc }}" aria-label="Agregar uno" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<span style="flex:1 1 auto;text-align:right;font-family:'Urbanist',system-ui,sans-serif;font-size:17px;font-weight:700">{{ m.total }}</span>
+<button onClick="{{ m.remove }}" aria-label="{{ m.removeLabel }}" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #EDEDED;padding-top:14px"><span style="font-size:16px;color:#5C5C5F">Subtotal</span><span style="font-family:'Urbanist',system-ui,sans-serif;font-size:24px;line-height:30px;font-weight:700">{{ subtotal }}</span></div>
+<button onClick="{{ closeMenu }}" class="btn-dark" style="min-height:54px;border-radius:999px;border:0;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:background-color .15s">Seguir con el pedido</button>
+<a href="Catalogo.dc.html" class="btn-out" style="min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1.5px solid #1C1C1E;color:#1C1C1E;font-size:15px;font-weight:600;transition:background-color .15s,color .15s">Seguir comprando</a>
+</sc-if>
+<sc-if value="{{ menuEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;padding:8px 0 4px">
+<p style="margin:0;font-size:16px;line-height:24px;color:#5C5C5F">Tu carrito está vacío. Agrega perfumes o un combo para empezar.</p>
+<a href="Catalogo.dc.html" class="btn-dark" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver el catálogo</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</header>
+
+<main style="flex:1 0 auto">
+<section class="sec" style="max-width:1344px;margin:0 auto;padding:48px 48px 0">
+<h1 class="h1" style="margin:0 0 36px;font-size:64px;line-height:68px;letter-spacing:-0.035em"><span style="font-weight:300;color:#737373">Finalizar</span> <span style="font-weight:500">pedido</span></h1>
+
+<!-- Pedido enviado -->
+<sc-if value="{{ isSent }}" hint-placeholder-val="{{ false }}">
+<div style="background:#F6F6F6;border-radius:32px;padding:72px 32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+<div aria-hidden="true" style="width:72px;height:72px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+</div>
+<h2 role="status" style="margin:0;font-size:36px;line-height:42px;font-weight:500;letter-spacing:-0.02em">Gracias, {{ firstName }}</h2>
+<p style="margin:0;max-width:480px;font-size:17px;line-height:26px;color:#5C5C5F">Tu pedido se envió por WhatsApp. Ahí te confirmamos el pago y coordinamos la entrega.</p>
+<a href="Catalogo.dc.html" class="btn-dark" style="margin-top:12px;min-height:56px;display:inline-flex;align-items:center;padding:0 40px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Seguir comprando</a>
+</div>
+</sc-if>
+
+<!-- Carrito vacío -->
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="background:#F6F6F6;border-radius:32px;padding:72px 32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+<h2 style="margin:0;font-size:32px;line-height:38px;font-weight:500;letter-spacing:-0.02em">Tu carrito está vacío</h2>
+<p style="margin:0;max-width:420px;font-size:17px;line-height:26px;color:#5C5C5F">Explora el catálogo o los combos y agrega lo que quieras pedir.</p>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px">
+<a href="Catalogo.dc.html" class="btn-dark" style="min-height:56px;display:inline-flex;align-items:center;padding:0 40px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver el catálogo</a>
+<a href="Combos.dc.html" class="btn-out" style="min-height:56px;display:inline-flex;align-items:center;padding:0 40px;border-radius:999px;border:1.5px solid #1C1C1E;color:#1C1C1E;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s,color .15s">Ver combos</a>
+</div>
+</div>
+</sc-if>
+
+<!-- Checkout -->
+<sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section class="card" aria-labelledby="t-datos" style="background:#F6F6F6;border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:14px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:700">1</span>
+<h2 id="t-datos" style="margin:0;font-size:24px;line-height:30px;font-weight:600">Tus datos</h2>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px">
+<sc-for list="{{personal}}" as="f" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="{{ f.id }}" style="font-size:15px;line-height:22px;font-weight:600">{{ f.label }}</label>
+<input id="{{ f.id }}" type="{{ f.type }}" autocomplete="{{ f.auto }}" placeholder="{{ f.placeholder }}" value="{{ f.value }}" onInput="{{ f.change }}" aria-invalid="{{ f.invalid }}" style="{{ f.inputStyle }}">
+<p role="alert" style="{{ f.errStyle }}">{{ f.errText }}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="card" aria-labelledby="t-envio" style="background:#F6F6F6;border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:14px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:700">2</span>
+<h2 id="t-envio" style="margin:0;font-size:24px;line-height:30px;font-weight:600">Envío</h2>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px">
+<sc-for list="{{shipping}}" as="f" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="{{ f.id }}" style="font-size:15px;line-height:22px;font-weight:600">{{ f.label }}</label>
+<input id="{{ f.id }}" type="{{ f.type }}" autocomplete="{{ f.auto }}" placeholder="{{ f.placeholder }}" value="{{ f.value }}" onInput="{{ f.change }}" aria-invalid="{{ f.invalid }}" style="{{ f.inputStyle }}">
+<p role="alert" style="{{ f.errStyle }}">{{ f.errText }}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin:0;font-size:14px;line-height:22px;color:#5C5C5F">Envíos nacionales. El costo del envío se confirma por WhatsApp.</p>
+</section>
+
+<section class="card" aria-labelledby="t-pago" style="background:#F6F6F6;border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:14px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:700">3</span>
+<h2 id="t-pago" style="margin:0;font-size:24px;line-height:30px;font-weight:600">Método de pago</h2>
+</div>
+<fieldset style="margin:0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px">
+<legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Elige cómo vas a pagar</legend>
+<sc-for list="{{payments}}" as="p" hint-placeholder-count="3">
+<label style="{{ p.style }}">
+<input type="radio" name="pago" checked="{{ p.on }}" onChange="{{ p.pick }}" style="width:20px;height:20px;margin:0;accent-color:#1C1C1E">
+<span style="font-size:16px;line-height:24px;font-weight:600">{{ p.label }}</span>
+</label>
+</sc-for>
+</fieldset>
+<p role="alert" style="{{ payErrStyle }}">Elige un método de pago.</p>
+<p style="margin:0;font-size:14px;line-height:22px;color:#5C5C5F">No pagas en esta página. Confirmamos el pago contigo por WhatsApp.</p>
+</section>
+</div>
+
+<!-- Resumen -->
+<aside class="pnl" aria-label="Resumen del pedido" style="flex:1 1 380px;min-width:0;max-width:100%;background:#1C1C1E;color:#FFFFFF;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:26px;line-height:32px;font-weight:500;letter-spacing:-0.02em">Tu pedido</h2>
+<button onClick="{{ toggleMenu }}" class="btn-line" style="min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s">Editar carrito</button>
+</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
+<li style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start">
+<div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:16px;line-height:24px;font-weight:600">{{ l.name }}<span style="font-weight:400;color:#D0D0D2"> × {{ l.qty }}</span></span>
+<span style="{{ l.detailStyle }}">{{ l.detail }}</span>
+</div>
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:17px;line-height:24px;font-weight:700;white-space:nowrap">{{ l.total }}</span>
+</li>
+</sc-for>
+</ul>
+<dl style="margin:0;display:flex;flex-direction:column;gap:12px;border-top:1px solid #4A4A4D;padding-top:20px;font-size:16px;line-height:24px">
+<div style="display:flex;justify-content:space-between;gap:16px"><dt style="color:#D0D0D2">Productos ({{ count }})</dt><dd style="margin:0;font-family:'Urbanist',system-ui,sans-serif;font-weight:600">{{ subtotal }}</dd></div>
+<div style="display:flex;justify-content:space-between;gap:16px"><dt style="color:#D0D0D2">Envío</dt><dd style="margin:0;text-align:right;max-width:190px">Se confirma por WhatsApp</dd></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #4A4A4D;padding-top:16px;font-size:20px;line-height:28px"><dt style="font-weight:600">Total</dt><dd style="margin:0;font-family:'Urbanist',system-ui,sans-serif;font-weight:700;font-size:28px">{{ subtotal }}</dd></div>
+</dl>
+<p role="alert" style="{{ summaryErrStyle }}">Completa los datos marcados para enviar tu pedido.</p>
+<button onClick="{{ send }}" class="btn-white" style="min-height:58px;border-radius:999px;border:0;background:#FFFFFF;color:#1C1C1E;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background-color .15s">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
+Confirmar pedido por WhatsApp
+</button>
+<p style="margin:0;font-size:13px;line-height:20px;color:#BDBDC0">Se abre WhatsApp con tu pedido listo para enviar.</p>
+</aside>
+</div>
+</sc-if>
+</section>
+</main>
+
+<footer class="dk foot" style="margin:104px 0 0;background:#1C1C1E;color:#FFFFFF;padding:72px 56px 32px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:56px">
+<div style="text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:40px;line-height:46px;font-weight:400;letter-spacing:-0.01em">Elegassence</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:40px;font-size:15px;line-height:24px;color:#D0D0D2">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Servicio al cliente</h3>
+<span>Contacta con nuestro equipo para resolver tus dudas.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Acerca de Elegassence</h3>
+<a href="#">Nuestra historia</a><a href="#">Aliados comerciales</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Ayuda</h3>
+<a href="#">Servicio al cliente</a><a href="#">Reembolsos y cambios</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Región y lenguaje</h3>
+<span>Colombia, español</span>
+</div>
+</div>
+<div style="border-top:1px solid #3A3A3D;padding-top:24px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:14px;line-height:22px;color:#BDBDC0">
+<span>© 2026 Elegassence Colombia. Todos los derechos reservados.</span>
+<span style="display:flex;flex-wrap:wrap;gap:8px 24px"><a href="#">Política de privacidad</a><a href="#">Términos de uso</a><a href="#">Accesibilidad</a></span>
+<span>+57 3194316780</span>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"empty":{"editor":"boolean","default":false,"section":"Vista"},"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      items: props.empty ? [] : [
+        { id: 'pack-trio-esencia', name: 'Trío Esencia', detail: 'Lattafa Khamrah, Lattafa Yara, Rabanne Olympéa', price: 65000, qty: 1 },
+        { id: 'pack-trio-elegante', name: 'Trío Elegante', detail: 'Versace Eros, Dior Sauvage, Lattafa Asad', price: 99000, qty: 1 }
+      ],
+      menuOpen: false, tried: false, sent: false,
+      name: '', phone: '', address: '', city: '', pay: ''
+    };
+  }
+  menuVals() {
+    const s = this.state;
+    const fmt = (n) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const setQty = (id, d) => this.setState({ items: s.items.map((x) => x.id === id ? Object.assign({}, x, { qty: Math.max(1, x.qty + d) }) : x) });
+    const detailStyle = (x) => x.detail ? 'font-size:13px;line-height:18px;color:#5C5C5F' : 'display:none';
+    const menuItems = s.items.map((x) => ({
+      name: x.name, detail: x.detail || '', qty: x.qty, total: fmt(x.price * x.qty),
+      detailStyle: detailStyle(x),
+      removeLabel: 'Quitar ' + x.name + ' del carrito',
+      remove: () => this.setState({ items: s.items.filter((y) => y.id !== x.id) }),
+      dec: () => setQty(x.id, -1),
+      inc: () => setQty(x.id, 1)
+    }));
+    return {
+      menuItems: menuItems,
+      count: s.items.reduce((a, x) => a + x.qty, 0),
+      subtotal: fmt(s.items.reduce((a, x) => a + x.price * x.qty, 0)),
+      menuHasItems: s.items.length > 0, menuEmpty: s.items.length === 0,
+      menuOpen: s.menuOpen,
+      toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      closeMenu: () => this.setState({ menuOpen: false })
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const fmt = (n) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const field = (key, id, label, type, auto, placeholder, err) => {
+      const bad = s.tried && s[key].trim() === '';
+      return {
+        id: id, label: label, type: type, auto: auto, placeholder: placeholder,
+        value: s[key], invalid: bad, errText: err,
+        change: (e) => { const o = {}; o[key] = e.target.value; this.setState(o); },
+        inputStyle: 'width:100%;min-height:54px;padding:0 18px;border-radius:16px;background:#FFFFFF;color:#1C1C1E;font-size:16px;border:2px solid ' + (bad ? '#B3261E' : '#D4D4D6') + ';',
+        errStyle: 'margin:0;font-size:14px;line-height:20px;color:#B3261E;' + (bad ? '' : 'display:none;')
+      };
+    };
+    const personal = [
+      field('name', 'f-nombre', 'Nombre completo', 'text', 'name', 'Tu nombre', 'Escribe tu nombre.'),
+      field('phone', 'f-celular', 'Celular', 'tel', 'tel', 'Ej. 300 000 0000', 'Escribe tu celular.')
+    ];
+    const shipping = [
+      field('address', 'f-direccion', 'Dirección de envío', 'text', 'street-address', 'Calle, número y barrio', 'Escribe la dirección.'),
+      field('city', 'f-ciudad', 'Ciudad', 'text', 'address-level2', 'Tu ciudad', 'Escribe la ciudad.')
+    ];
+    const payBase = 'min-height:64px;display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:18px;background:#FFFFFF;cursor:pointer;';
+    const payments = ['Nequi', 'Transferencia', 'Daviplata'].map((p) => ({
+      label: p, on: s.pay === p,
+      pick: () => this.setState({ pay: p }),
+      style: payBase + (s.pay === p ? 'border:2px solid #1C1C1E;' : 'border:2px solid #D4D4D6;')
+    }));
+    const payBad = s.tried && s.pay === '';
+    const lines = s.items.map((x) => ({
+      name: x.name, qty: x.qty, detail: x.detail || '', total: fmt(x.price * x.qty),
+      detailStyle: x.detail ? 'font-size:13px;line-height:18px;color:#D0D0D2' : 'display:none'
+    }));
+    const missing = s.name.trim() === '' || s.phone.trim() === '' || s.address.trim() === '' || s.city.trim() === '' || s.pay === '';
+    return Object.assign({}, this.menuVals(), {
+      personal: personal, shipping: shipping, payments: payments, lines: lines,
+      payErrStyle: 'margin:0;font-size:14px;line-height:20px;color:#B3261E;' + (payBad ? '' : 'display:none;'),
+      summaryErrStyle: 'margin:0;font-size:14px;line-height:20px;color:#FFB4AB;' + (s.tried && missing ? '' : 'display:none;'),
+      isSent: s.sent, isEmpty: !s.sent && s.items.length === 0, hasItems: !s.sent && s.items.length > 0,
+      firstName: s.name.trim().split(' ')[0] || '',
+      send: () => {
+        if (missing) { this.setState({ tried: true }); return; }
+        this.setState({ sent: true });
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

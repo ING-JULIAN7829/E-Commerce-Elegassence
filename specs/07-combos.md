@@ -1,0 +1,50 @@
+# 07 · Combos
+
+Referencia: `design/desktop/04-combos-desktop.png`, `08-combos-error-sin-elegir`, `09-combos-error-repetidas` y sus versiones móviles.
+
+## Encabezado
+Título: "Llévate más," (300) + "paga menos" (500). Subtítulo: "Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito."
+
+## CB-01 Filtros por composición
+Chips: **Todos · 30 ml · 50 ml · 100 ml · Mezcla de tamaños**. Filtran las tarjetas:
+- 30 ml: Trío Esencia, Seis Esencias. 50 ml: Trío Elegante, Cuarteto Elegante. 100 ml: Trío de Lujo. Mezcla: Trilogía Elegassence, Selección Elegassence.
+- Se derivan de `espacios` (todos iguales = ese tamaño; distintos = mezcla); no se escriben a mano.
+
+## CB-02 Tarjetas de combo
+Cuadrícula de 2 columnas en desktop (1 en móvil) junto al panel "Arma tu combo". Cada tarjeta:
+- Insignia con la composición (`3 × 30 ml`, `30 + 50 + 100 ml`, `2 × 50 + 1 × 30 ml`), imagen (marcador), nombre, descripción corta (ver IN-03), precio grande, "por separado" tachado y `Ahorras $10.000 (13,3%)`.
+- Botón "Elegir este combo". El elegido tiene borde oscuro y el botón dice "Combo elegido".
+- Por defecto está elegido el primero (Trío Esencia), o el de `?combo={id}`.
+
+## CB-03 Panel "Arma tu combo" (derecha, fondo oscuro)
+- Título "Arma tu combo", nombre del combo y descripción ("3 fragancias distintas de 30 ml.").
+- Un selector por espacio con etiqueta `Fragancia {n} · {tamaño} ml` y la opción inicial "Elige una fragancia". Las opciones son todos los perfumes disponibles, ordenados por nombre y agrupados (`optgroup`) en Mujer, Hombre y Unisex.
+- Nota: "Cada fragancia del combo debe ser distinta."
+- Resumen: **Por separado** (tachado) = suma de los precios con descuento de cada espacio (RN-08); **Ahorras** = diferencia; **Total del combo** = precio fijo.
+- Botón "Agregar combo al carrito".
+- Sin combo elegido (no ocurre por defecto, pero se contempla): "Elige un combo de la lista para escoger tus fragancias."
+
+## CB-04 Validación
+Al pulsar "Agregar combo al carrito":
+1. Si falta alguna fragancia: error "Elige las {n} fragancias para agregar el combo." (por ejemplo "Elige las 3 fragancias…"), se marcan en rojo los selectores vacíos y no se agrega.
+2. Si hay fragancias repetidas: error "Cada fragancia del combo debe ser distinta.", se marcan en rojo los selectores repetidos y no se agrega.
+3. Si todo es válido: se agrega la línea de combo (con las fragancias en el orden elegido), toast "Combo agregado al carrito", se limpian los selectores y se mantiene el combo elegido.
+- Los errores se asocian con `aria-describedby`, se anuncian con `role="alert"` y desaparecen al cambiar un selector.
+- No se deshabilitan las opciones repetidas: la validación es el mecanismo (como en el diseño).
+
+## CB-05 Línea de combo en el carrito
+Nombre del combo, fragancias separadas por comas en una línea de detalle (por ejemplo "Lattafa Khamrah, Lattafa Yara, Rabanne Olympéa"), cantidad y precio fijo. Dos combos con las mismas fragancias en el mismo orden se fusionan sumando cantidad.
+
+## CB-06 Móvil
+- Orden: filtros (chips con scroll horizontal) → tarjetas (1 columna) → panel "Arma tu combo" al final.
+- Al elegir un combo, la página se desplaza suavemente hasta el panel (sin animación si hay `prefers-reduced-motion`) y el foco va al primer selector.
+
+## CB-07 SEO
+`<title>`: "Combos de perfumes · Elegassence". Una `<h1>`. JSON-LD opcional `ItemList`.
+
+## Criterios de aceptación
+- Trío Esencia sin elegir nada → "Elige las 3 fragancias para agregar el combo." y no cambia el carrito.
+- Dos selectores con la misma fragancia → "Cada fragancia del combo debe ser distinta."
+- Tres fragancias distintas → línea "Trío Esencia × 1 — $65.000" con las tres fragancias; el contador sube 1.
+- Seis Esencias muestra Por separado $150.000, Ahorras $30.000 (20%).
+- El filtro "Mezcla de tamaños" deja 2 combos.

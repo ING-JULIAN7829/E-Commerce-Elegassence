@@ -1,0 +1,48 @@
+{
+  "30": [
+    {
+      "id": "e30-1",
+      "nombre": "Envase estándar",
+      "sobrecosto": 0,
+      "incluido": true,
+      "imagen": null,
+      "provisional": true
+    }
+  ],
+  "50": [
+    {
+      "id": "e50-1",
+      "nombre": "Envase 1",
+      "sobrecosto": 0,
+      "incluido": true,
+      "imagen": null,
+      "provisional": true
+    },
+    {
+      "id": "e50-2",
+      "nombre": "Envase 2",
+      "sobrecosto": 0,
+      "incluido": false,
+      "imagen": null,
+      "provisional": true
+    }
+  ],
+  "100": [
+    {
+      "id": "e100-1",
+      "nombre": "Envase 1",
+      "sobrecosto": 0,
+      "incluido": true,
+      "imagen": null,
+      "provisional": true
+    },
+    {
+      "id": "e100-2",
+      "nombre": "Envase 2",
+      "sobrecosto": 0,
+      "incluido": false,
+      "imagen": null,
+      "provisional": true
+    }
+  ]
+}

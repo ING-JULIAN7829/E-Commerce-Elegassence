@@ -1,0 +1,42 @@
+# Pendientes y cómo los maneja el código mientras tanto
+
+Claude Code: mantén este archivo al día. Cada fila debe poder resolverse cambiando datos, no código.
+
+## Confirmado por Julián (2026-11-20)
+- Precios con descuento y regulares: 30 ml $25.000/$35.000 · 50 ml $37.000/$52.000 · 100 ml $60.000/$84.000.
+- Aromas del filtro (mapeo de `02-datos.md`).
+- Reclamo por mal estado: se repone el producto; no hay devolución de dinero.
+
+## Bloquean el lanzamiento (no el desarrollo)
+| # | Pendiente | Quién | Mientras tanto |
+|---|---|---|---|
+| P1 | Envases: nombre, foto y sobrecosto de los 5 (1 de 30 ml, 2 de 50 ml, 2 de 100 ml) | Julián | `envases.json` con nombres genéricos y sobrecosto 0 (`provisional: true`) |
+| P2 | URL del webhook de n8n y flujo de n8n (Sheets, Purchase) | Julián | `webhookUrl` vacío ⇒ modo simulación |
+| P3 | Fotos y videos reales (perfumes, envases, combos, hero, "pedido llegando por WhatsApp") | Julián | Marcadores `.ph` con `data-file` |
+| P4 | Fecha de vigencia de la política de datos | Julián | 25 de noviembre de 2026, marcada `<!-- CONFIRMAR -->` |
+
+## No bloquean
+| # | Pendiente | Mientras tanto |
+|---|---|---|
+| P5 | Reseñas reales con permiso | `flags.resenas = false`; la sección no se pinta |
+| P6 | Tiempo de entrega en envíos nacionales | No se muestra plazo; texto "se confirma por WhatsApp" |
+| P7 | Costo de envío bajo el mínimo | "Se confirma por WhatsApp"; no se calcula |
+| P8 | Colecciones (Dulce, Ámbar, Fresca, Nicho) sugeridas | Se usan tal cual; no se muestran en v1 |
+| P9 | Notas separadas de `jpg-le-beau` y `valentino-uomo-born-in-roma-intense` | `notasUnica` |
+| P10 | Descripciones largas por perfume | Plantilla de `02-datos.md` |
+| P11 | Dominio `elegassence.com` | `config.siteUrl`; cambiarlo al comprar el dominio |
+| P12 | Eventos de Meta distintos de Purchase | Apagados (`pixelPurchaseCliente = false`); Julián lo valida con su hermana |
+| P13 | CSP (Content-Security-Policy) | Fuera de v1; solo cabeceras básicas |
+| P14 | Recomendados del inicio para Mujer y Unisex | Valores por defecto en `config.recomendados`; Julián puede cambiarlos |
+| P15 | Redes: URLs de Instagram y TikTok asumidas a partir de @elegassence | Verificar antes de publicar |
+
+## Decisiones tomadas en los specs que Julián puede vetar
+1. Páginas de detalle generadas con un script de build en Node sin dependencias (en lugar de una sola página con `?slug=`), por SEO y vistas previas al compartir.
+2. Selector de destino (Bogotá / Otra ciudad) en el carrito y el checkout: la regla de descuento por monto mínimo necesita conocer el destino antes del checkout.
+3. Los combos mantienen su precio fijo siempre y cuentan para el mínimo; el descuento por mínimo solo cambia el precio de los perfumes sueltos.
+4. El sobrecosto de envase cuenta para el mínimo pero nunca lleva descuento.
+5. Los combos usan siempre el envase incluido (sin selector de envase).
+6. Pie de página sin los enlaces sin destino y con aviso de marca independiente.
+7. Texto de "pedido enviado" ajustado: el pedido llega cuando el cliente envía el mensaje en WhatsApp.
+8. El pedido viaja al webhook como formulario (`sendBeacon`), sin CORS ni cabeceras.
+9. Los combos de 2 unidades de las conversaciones de WhatsApp no están en la web.
