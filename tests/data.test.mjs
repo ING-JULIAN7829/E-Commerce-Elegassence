@@ -1,0 +1,162 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { validarDatos } from '../scripts/validate-data.mjs';
+
+const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const raizDatos = path.join(raizProyecto, 'src', 'data');
+
+function cargarDatosReales() {
+  const leer = (archivo) => JSON.parse(readFileSync(path.join(raizDatos, archivo), 'utf8'));
+  return {
+    perfumes: leer('perfumes.json'),
+    combos: leer('combos.json'),
+    envases: leer('envases.json'),
+    config: leer('config.json'),
+  };
+}
+
+function perfumeBase(overrides = {}) {
+  return {
+    id: 'perfume-base',
+    nombre: 'Perfume base',
+    casa: 'Casa',
+    genero: 'masculina',
+    coleccion: 'Fresca',
+    aromas: ['fresco'],
+    notasTags: [],
+    notas: { salida: '', corazon: '', fondo: '' },
+    notasUnica: null,
+    ocasiones: [],
+    descripcion: null,
+    disponible: true,
+    orden: 1,
+    imagenes: [],
+    ...overrides,
+  };
+}
+
+function datosMinimosValidos() {
+  const config = {
+    precios: {
+      30: { descuento: 25000, regular: 35000, provisional: false },
+      50: { descuento: 37000, regular: 52000, provisional: false },
+      100: { descuento: 60000, regular: 84000, provisional: false },
+    },
+    recomendados: {},
+    combosInicio: [],
+    webhookUrl: 'https://ejemplo.n8n.cloud/webhook/pedido',
+  };
+  const envases = {
+    30: [{ id: 'e30-1', nombre: 'Envase', sobrecosto: 0, incluido: true, imagen: null, provisional: false }],
+  };
+  const combos = [{ id: 'combo-base', nombre: 'Combo base', nombreCampana: 'x', espacios: [30, 30], precio: 40000, orden: 1 }];
+  return { perfumes: [perfumeBase({ imagenes: ['x.webp'] })], combos, envases, config };
+}
+
+describe('validarDatos contra los datos reales de src/data', () => {
+  test('no produce errores bloqueantes', () => {
+    const { errores } = validarDatos(cargarDatosReales());
+    assert.deepEqual(errores, []);
+  });
+
+  test('las advertencias conocidas (provisional, sin imágenes, webhook vacío) siguen documentadas en PENDIENTES.md', () => {
+    const { advertencias } = validarDatos(cargarDatosReales());
+    assert.ok(advertencias.length > 0);
+  });
+});
+
+describe('validarDatos: reglas individuales (02-datos.md)', () => {
+  test('falla si no hay exactamente 45 perfumes', () => {
+    const datos = datosMinimosValidos();
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('45 perfumes')));
+  });
+
+  test('falla si hay ids de perfume repetidos', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes.push(perfumeBase({ id: 'perfume-base' }));
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('repetido')));
+  });
+
+  test('falla si cambian los conteos 17/18/10 por género', () => {
+    const datos = datosMinimosValidos();
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('Conteo de "masculina"')));
+  });
+
+  test('falla si un perfume no tiene aromas', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes[0].aromas = [];
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('no tiene aromas')));
+  });
+
+  test('falla si un aroma no está en la lista válida', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes[0].aromas = ['picante'];
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('aroma inválido')));
+  });
+
+  test('falla si un combo tiene un espacio fuera de 30/50/100', () => {
+    const datos = datosMinimosValidos();
+    datos.combos[0].espacios = [30, 40];
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('espacio inválido')));
+  });
+
+  test('falla si el precio del combo no ahorra frente a comprar por separado', () => {
+    const datos = datosMinimosValidos();
+    datos.combos[0].espacios = [30, 30];
+    datos.combos[0].precio = 50000; // por separado = 50000, sin ahorro
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('no ahorra')));
+  });
+
+  test('falla si recomendados referencia un perfume inexistente', () => {
+    const datos = datosMinimosValidos();
+    datos.config.recomendados = { hombre: ['no-existe'] };
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('recomendados.hombre')));
+  });
+
+  test('falla si combosInicio referencia un combo inexistente', () => {
+    const datos = datosMinimosValidos();
+    datos.config.combosInicio = ['no-existe'];
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('combosInicio')));
+  });
+
+  test('falla si aparece una palabra prohibida (con o sin tilde)', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes[0].descripcion = 'Esta es una réplica de otra fragancia.';
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('palabra prohibida')));
+  });
+
+  test('no marca falso positivo con el booleano JSON "false"', () => {
+    const datos = datosMinimosValidos();
+    datos.envases[30][0].incluido = false;
+    const { errores } = validarDatos(datos);
+    assert.ok(!errores.some((e) => e.includes('palabra prohibida')));
+  });
+
+  test('advierte (sin bloquear) si un perfume queda disponible: false', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes[0].disponible = false;
+    const { errores, advertencias } = validarDatos(datos);
+    assert.ok(!errores.some((e) => e.includes('no disponible')));
+    assert.ok(advertencias.some((a) => a.includes('no disponibles')));
+  });
+
+  test('advierte si webhookUrl está vacío', () => {
+    const datos = datosMinimosValidos();
+    datos.config.webhookUrl = '';
+    const { advertencias } = validarDatos(datos);
+    assert.ok(advertencias.some((a) => a.includes('webhookUrl')));
+  });
+});

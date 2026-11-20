@@ -1,0 +1,179 @@
+// Valida src/data/*.json contra las reglas de specs/02-datos.md.
+// Uso: node scripts/validate-data.mjs
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const AROMAS_VALIDOS = ['dulce', 'floral', 'amaderado', 'fresco', 'especiado'];
+const ESPACIOS_VALIDOS = [30, 50, 100];
+const CONTEO_GENERO_ESPERADO = { masculina: 17, femenina: 18, unisex: 10 };
+const RAICES_PROHIBIDAS = [
+  'replic',
+  'réplic',
+  'imitacion',
+  'imitación',
+  'copia',
+  'generic',
+  'genéric',
+  'falso',
+  'falsa',
+  'clon',
+];
+
+function buscarPalabrasProhibidas(valor, origen) {
+  const texto = JSON.stringify(valor).toLowerCase();
+  const regex = new RegExp(`\\b(${RAICES_PROHIBIDAS.join('|')})\\w*`, 'gi');
+  const encontradas = new Set(texto.match(regex) ?? []);
+  return [...encontradas].map((palabra) => `${origen}: contiene la palabra prohibida "${palabra}"`);
+}
+
+/**
+ * Valida los 4 JSON de datos y devuelve errores (bloquean) y advertencias (no bloquean).
+ * @param {{perfumes: any[], combos: any[], envases: Record<string, any[]>, config: any}} datos
+ */
+export function validarDatos({ perfumes, combos, envases, config }) {
+  const errores = [];
+  const advertencias = [];
+
+  // 1. Conteo de perfumes e ids únicos
+  if (perfumes.length !== 45) {
+    errores.push(`Se esperaban 45 perfumes y hay ${perfumes.length}.`);
+  }
+  const idsVistos = new Map();
+  for (const p of perfumes) {
+    idsVistos.set(p.id, (idsVistos.get(p.id) ?? 0) + 1);
+  }
+  for (const [id, veces] of idsVistos) {
+    if (veces > 1) errores.push(`El id de perfume "${id}" está repetido (${veces} veces).`);
+  }
+  const conteoGenero = { masculina: 0, femenina: 0, unisex: 0 };
+  for (const p of perfumes) {
+    if (p.genero in conteoGenero) conteoGenero[p.genero] += 1;
+  }
+  for (const genero of Object.keys(CONTEO_GENERO_ESPERADO)) {
+    if (conteoGenero[genero] !== CONTEO_GENERO_ESPERADO[genero]) {
+      errores.push(
+        `Conteo de "${genero}" cambió: se esperaban ${CONTEO_GENERO_ESPERADO[genero]} y hay ${conteoGenero[genero]}.`
+      );
+    }
+  }
+
+  // 2. Aromas válidos
+  for (const p of perfumes) {
+    if (!Array.isArray(p.aromas) || p.aromas.length === 0) {
+      errores.push(`El perfume "${p.id}" no tiene aromas.`);
+      continue;
+    }
+    for (const aroma of p.aromas) {
+      if (!AROMAS_VALIDOS.includes(aroma)) {
+        errores.push(`El perfume "${p.id}" tiene un aroma inválido: "${aroma}".`);
+      }
+    }
+  }
+
+  // 3. Combos: espacios válidos y ahorro positivo
+  const precioDescuentoPorTamano = Object.fromEntries(
+    Object.entries(config.precios).map(([tamano, datos]) => [Number(tamano), datos.descuento])
+  );
+  for (const c of combos) {
+    for (const espacio of c.espacios) {
+      if (!ESPACIOS_VALIDOS.includes(espacio)) {
+        errores.push(`El combo "${c.id}" tiene un espacio inválido: ${espacio}.`);
+      }
+    }
+    const porSeparado = c.espacios.reduce((suma, espacio) => suma + (precioDescuentoPorTamano[espacio] ?? 0), 0);
+    if (c.precio >= porSeparado) {
+      errores.push(
+        `El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`
+      );
+    }
+  }
+
+  // 4. Referencias de recomendados y combosInicio
+  const idsPerfumes = new Set(perfumes.map((p) => p.id));
+  const idsCombos = new Set(combos.map((c) => c.id));
+  for (const [grupo, ids] of Object.entries(config.recomendados ?? {})) {
+    for (const id of ids) {
+      if (!idsPerfumes.has(id)) {
+        errores.push(`config.recomendados.${grupo} referencia un perfume inexistente: "${id}".`);
+      }
+    }
+  }
+  for (const id of config.combosInicio ?? []) {
+    if (!idsCombos.has(id)) {
+      errores.push(`config.combosInicio referencia un combo inexistente: "${id}".`);
+    }
+  }
+
+  // 5. Palabras prohibidas en cualquier texto de los 4 archivos
+  errores.push(...buscarPalabrasProhibidas(perfumes, 'perfumes.json'));
+  errores.push(...buscarPalabrasProhibidas(combos, 'combos.json'));
+  errores.push(...buscarPalabrasProhibidas(envases, 'envases.json'));
+  errores.push(...buscarPalabrasProhibidas(config, 'config.json'));
+
+  // 6. Perfumes no disponibles: advertencia si no están documentados en PENDIENTES.md
+  const noDisponibles = perfumes.filter((p) => p.disponible === false);
+  if (noDisponibles.length > 0) {
+    advertencias.push(
+      `Perfumes marcados como no disponibles: ${noDisponibles.map((p) => p.id).join(', ')}. Verifica que estén documentados en specs/PENDIENTES.md.`
+    );
+  }
+
+  // Advertencias: provisional en precios o envases
+  for (const [tamano, datos] of Object.entries(config.precios)) {
+    if (datos.provisional) advertencias.push(`config.precios["${tamano}"] es provisional.`);
+  }
+  for (const [tamano, lista] of Object.entries(envases)) {
+    for (const envase of lista) {
+      if (envase.provisional) advertencias.push(`envases.json["${tamano}"]["${envase.id}"] es provisional.`);
+    }
+  }
+
+  // Advertencia: perfumes sin imágenes
+  const sinImagenes = perfumes.filter((p) => !Array.isArray(p.imagenes) || p.imagenes.length === 0);
+  if (sinImagenes.length > 0) {
+    advertencias.push(`${sinImagenes.length} perfume(s) sin imágenes reales (se pinta el marcador).`);
+  }
+
+  // Advertencia: webhookUrl vacío (modo simulación)
+  if (!config.webhookUrl) {
+    advertencias.push('config.webhookUrl está vacío: el checkout corre en modo simulación.');
+  }
+
+  return { errores, advertencias };
+}
+
+function cargarDatos(raizDatos) {
+  const leer = (archivo) => JSON.parse(readFileSync(path.join(raizDatos, archivo), 'utf8'));
+  return {
+    perfumes: leer('perfumes.json'),
+    combos: leer('combos.json'),
+    envases: leer('envases.json'),
+    config: leer('config.json'),
+  };
+}
+
+function esModuloPrincipal() {
+  const invocado = process.argv[1] ? path.resolve(process.argv[1]) : '';
+  return fileURLToPath(import.meta.url) === invocado;
+}
+
+if (esModuloPrincipal()) {
+  const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const raizDatos = path.join(raizProyecto, 'src', 'data');
+  const datos = cargarDatos(raizDatos);
+  const { errores, advertencias } = validarDatos(datos);
+
+  for (const advertencia of advertencias) {
+    console.warn(`⚠ ${advertencia}`);
+  }
+  for (const error of errores) {
+    console.error(`✗ ${error}`);
+  }
+
+  if (errores.length > 0) {
+    console.error(`\nValidación fallida: ${errores.length} error(es).`);
+    process.exit(1);
+  }
+  console.log(`Validación OK (${advertencias.length} advertencia(s)).`);
+}
