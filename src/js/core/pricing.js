@@ -103,3 +103,70 @@ export function calcularAhorroCombo(combo, config) {
   const porcentaje = porSeparado > 0 ? (ahorro / porSeparado) * 100 : 0;
   return { porSeparado, ahorro, porcentaje };
 }
+
+// Grupos de espacios por tamaño, ordenados por cantidad descendente y tamaño ascendente
+// en empate (así "2×50+1×30" sale en ese orden y "30+50+100" sale ascendente). Se usa
+// para la insignia (CB-02) y la descripción corta (IN-03).
+function agruparEspacios(espacios) {
+  const conteos = new Map();
+  for (const tamano of espacios) conteos.set(tamano, (conteos.get(tamano) ?? 0) + 1);
+  return [...conteos.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+}
+
+/**
+ * Categoría e insignia de un combo (CB-01, CB-02): "30"|"50"|"100" si todos los espacios
+ * son iguales, o "mezcla" si no. La insignia se deriva de `espacios`, nunca a mano.
+ */
+export function obtenerComposicionCombo(combo) {
+  const tamanosUnicos = [...new Set(combo.espacios)];
+  const categoria = tamanosUnicos.length === 1 ? String(tamanosUnicos[0]) : 'mezcla';
+  const grupos = agruparEspacios(combo.espacios);
+  // Las cantidades solo se muestran si al menos un tamaño se repite ("2 × 50 + 1 × 30 ml");
+  // si todos los espacios son distintos entre sí se omiten ("30 + 50 + 100 ml").
+  const mostrarCantidad = grupos.some(([, cantidad]) => cantidad > 1);
+  const etiqueta =
+    grupos.map(([tamano, cantidad]) => (mostrarCantidad ? `${cantidad} × ${tamano}` : `${tamano}`)).join(' + ') + ' ml';
+  return { categoria, etiqueta };
+}
+
+const NUMERO_EN_LETRAS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
+
+/** Descripción corta de un combo (IN-03), generada a partir de `espacios`. */
+export function generarDescripcionCombo(combo) {
+  const { categoria } = obtenerComposicionCombo(combo);
+  if (categoria !== 'mezcla') {
+    return `${combo.espacios.length} fragancias distintas de ${categoria} ml.`;
+  }
+  const grupos = agruparEspacios(combo.espacios);
+  if (grupos.every(([, cantidad]) => cantidad === 1)) {
+    return 'Una fragancia de cada tamaño, todas distintas.';
+  }
+  const partes = grupos.map(([tamano, cantidad]) => `${NUMERO_EN_LETRAS[cantidad]} de ${tamano} ml`);
+  const texto = `${partes.join(' y ')}, todas distintas.`;
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/**
+ * Valida la selección de fragancias de un combo (CB-04): primero fragancias faltantes,
+ * luego repetidas. `seleccion` es un arreglo de ids (o null/undefined si está vacío).
+ */
+export function validarSeleccionCombo(seleccion) {
+  const indicesFaltantes = seleccion.reduce((acc, id, i) => (id ? acc : [...acc, i]), []);
+  if (indicesFaltantes.length > 0) {
+    return { valido: false, tipo: 'faltantes', indices: indicesFaltantes };
+  }
+  const primeraAparicion = new Map();
+  const indicesRepetidos = new Set();
+  seleccion.forEach((id, i) => {
+    if (primeraAparicion.has(id)) {
+      indicesRepetidos.add(primeraAparicion.get(id));
+      indicesRepetidos.add(i);
+    } else {
+      primeraAparicion.set(id, i);
+    }
+  });
+  if (indicesRepetidos.size > 0) {
+    return { valido: false, tipo: 'repetidas', indices: [...indicesRepetidos].sort((a, b) => a - b) };
+  }
+  return { valido: true };
+}

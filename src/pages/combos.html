@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combos de perfumes · Elegassence</title>
+<meta name="description" content="Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.">
+<link rel="canonical" href="{{config.siteUrl}}/combos/">
+<meta property="og:title" content="Combos de perfumes · Elegassence">
+<meta property="og:description" content="Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{config.siteUrl}}/combos/">
+<meta property="og:locale" content="es_CO">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/combos.css">
+</head>
+<body>
+<!-- include:header -->
+<main id="contenido-principal">
+  <section class="combos-cabecera">
+    <h1 class="titulo-pagina"><span class="titulo-pagina__leve">Llévate más,</span> paga menos</h1>
+    <p class="combos-cabecera__subtitulo">Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.</p>
+  </section>
+
+  <div class="combos-chips" role="group" aria-label="Filtrar combos por composición" data-chips>
+    <button type="button" class="combos-chip" aria-pressed="true" data-chip="todos">Todos</button>
+    <button type="button" class="combos-chip" aria-pressed="false" data-chip="30">30 ml</button>
+    <button type="button" class="combos-chip" aria-pressed="false" data-chip="50">50 ml</button>
+    <button type="button" class="combos-chip" aria-pressed="false" data-chip="100">100 ml</button>
+    <button type="button" class="combos-chip" aria-pressed="false" data-chip="mezcla">Mezcla de tamaños</button>
+  </div>
+
+  <div class="combos-layout">
+    <div class="combos-grid" data-grid></div>
+
+    <aside class="combos-panel" aria-labelledby="t-arma" data-panel>
+      <h2 id="t-arma" class="combos-panel__titulo">Arma tu combo</h2>
+      <div data-panel-cuerpo></div>
+    </aside>
+  </div>
+</main>
+<!-- include:footer -->
+<script type="module" src="/js/pages/combos.js"></script>
+</body>
+</html>

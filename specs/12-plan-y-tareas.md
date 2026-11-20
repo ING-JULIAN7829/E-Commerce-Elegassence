@@ -37,8 +37,8 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T4.3 Relacionados (DE-02) y barra móvil (DE-04).
 
 ## Fase 5 · Combos
-- [ ] T5.1 Tarjetas, filtros y panel (CB-01 a CB-03).
-- [ ] T5.2 Validación y agregado al carrito (CB-04, CB-05) y móvil (CB-06).
+- [x] T5.1 Tarjetas, filtros y panel (CB-01 a CB-03).
+- [x] T5.2 Validación y agregado al carrito (CB-04, CB-05) y móvil (CB-06).
 
 ## Fase 6 · Checkout e integraciones
 - [ ] T6.1 `integrations/order.js` (`construirPedido`, `pedidoId`, celular) + pruebas.

@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { calcularCarrito, calcularAhorroCombo } from '../src/js/core/pricing.js';
+import {
+  calcularCarrito,
+  calcularAhorroCombo,
+  obtenerComposicionCombo,
+  generarDescripcionCombo,
+  validarSeleccionCombo,
+} from '../src/js/core/pricing.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raizDatos = path.join(raizProyecto, 'src', 'data');
@@ -176,5 +182,66 @@ describe('calcularAhorroCombo — RN-08, redondeo a un decimal', () => {
       const { ahorro } = calcularAhorroCombo(combo, config);
       assert.ok(ahorro > 0, `${combo.id} debería ahorrar`);
     }
+  });
+});
+
+describe('obtenerComposicionCombo y generarDescripcionCombo (CB-01, CB-02, IN-03)', () => {
+  test('todos los espacios iguales: categoría es ese tamaño, insignia "N × tamaño ml"', () => {
+    const combo = { espacios: [30, 30, 30] };
+    assert.deepEqual(obtenerComposicionCombo(combo), { categoria: '30', etiqueta: '3 × 30 ml' });
+    assert.equal(generarDescripcionCombo(combo), '3 fragancias distintas de 30 ml.');
+  });
+
+  test('espacios todos distintos entre sí: categoría "mezcla", sin cantidades en la insignia', () => {
+    const combo = { espacios: [30, 50, 100] };
+    assert.deepEqual(obtenerComposicionCombo(combo), { categoria: 'mezcla', etiqueta: '30 + 50 + 100 ml' });
+    assert.equal(generarDescripcionCombo(combo), 'Una fragancia de cada tamaño, todas distintas.');
+  });
+
+  test('mezcla con un tamaño repetido: insignia y descripción muestran las cantidades', () => {
+    const combo = { espacios: [50, 50, 30] };
+    assert.deepEqual(obtenerComposicionCombo(combo), { categoria: 'mezcla', etiqueta: '2 × 50 + 1 × 30 ml' });
+    assert.equal(generarDescripcionCombo(combo), 'Dos de 50 ml y una de 30 ml, todas distintas.');
+  });
+
+  test('coincide con los 7 combos reales de combos.json (insignias de CB-01/CB-02)', () => {
+    const esperado = {
+      'trio-esencia': '3 × 30 ml',
+      'seis-esencias': '6 × 30 ml',
+      'trio-elegante': '3 × 50 ml',
+      'cuarteto-elegante': '4 × 50 ml',
+      'trio-de-lujo': '3 × 100 ml',
+      'trilogia-elegassence': '30 + 50 + 100 ml',
+      'seleccion-elegassence': '2 × 50 + 1 × 30 ml',
+    };
+    for (const combo of combos) {
+      assert.equal(obtenerComposicionCombo(combo).etiqueta, esperado[combo.id]);
+    }
+  });
+
+  test('CA-01: el filtro "Mezcla de tamaños" deja exactamente 2 combos', () => {
+    const mezcla = combos.filter((c) => obtenerComposicionCombo(c).categoria === 'mezcla');
+    assert.equal(mezcla.length, 2);
+  });
+});
+
+describe('validarSeleccionCombo (CB-04)', () => {
+  test('con huecos vacíos, reporta "faltantes" con sus índices', () => {
+    const resultado = validarSeleccionCombo([null, 'versace-eros', null]);
+    assert.deepEqual(resultado, { valido: false, tipo: 'faltantes', indices: [0, 2] });
+  });
+
+  test('con una fragancia repetida, reporta "repetidas" con ambos índices', () => {
+    const resultado = validarSeleccionCombo(['a', 'b', 'a']);
+    assert.deepEqual(resultado, { valido: false, tipo: 'repetidas', indices: [0, 2] });
+  });
+
+  test('las faltantes se revisan antes que las repetidas', () => {
+    const resultado = validarSeleccionCombo(['a', 'a', null]);
+    assert.equal(resultado.tipo, 'faltantes');
+  });
+
+  test('con todas las fragancias distintas y completas, es válido', () => {
+    assert.deepEqual(validarSeleccionCombo(['a', 'b', 'c']), { valido: true });
   });
 });
