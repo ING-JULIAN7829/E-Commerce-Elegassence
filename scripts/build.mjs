@@ -10,6 +10,8 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos } from './validate-data.mjs';
+import { formatearPesos } from '../src/js/core/format.js';
+import { obtenerRelacionados } from '../src/js/core/catalog.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(RAIZ, 'src');
@@ -133,12 +135,203 @@ function generarPaginas(parciales, config) {
   return generadas;
 }
 
+// ---------------------------------------------------------------------------
+// Fase 4 · Detalle (DE-01 a DE-05): 45 páginas generadas desde templates/perfume.html.
+// ---------------------------------------------------------------------------
+
+const ETIQUETA_GENERO = { masculina: 'Fragancia masculina', femenina: 'Fragancia femenina', unisex: 'Fragancia unisex' };
+
+function renderizarPlaceholder(archivo, config, clases = '') {
+  const etiqueta = config.flags?.mostrarEtiquetasPlaceholder ? `<span class="ph__label">[Foto: ${archivo}]</span>` : '';
+  return `<div class="ph ${clases}" data-file="${archivo}">${etiqueta}</div>`;
+}
+
+// Plantilla de descripción cuando `descripcion` es null (02-datos.md). No se reutiliza
+// ningún texto de marketing de terceros (el diseño trae uno para Versace Eros: no usarlo).
+function generarDescripcion(perfume) {
+  if (perfume.descripcion) return perfume.descripcion;
+  const notas = (perfume.notasTags ?? []).join(', ');
+  return `Una fragancia ${perfume.genero} de la colección ${perfume.coleccion}. Notas: ${notas}. Inspirada en ${perfume.nombre}.`;
+}
+
+function renderizarGaleria(perfume, config) {
+  const principal = renderizarPlaceholder(`img/perfumes/${perfume.id}-1.webp`, config);
+  const miniaturas = [1, 2, 3, 4]
+    .map((n) => {
+      const archivo = `img/perfumes/${perfume.id}-${n}.webp`;
+      return `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${n === 1}" aria-label="Foto ${n} de ${perfume.nombre}" data-miniatura="${n}">${renderizarPlaceholder(archivo, config)}</button>`;
+    })
+    .join('');
+  return { principal, miniaturas };
+}
+
+function renderizarTarjetasTamano(perfume, config) {
+  return [30, 50, 100]
+    .map((tamano) => {
+      const { descuento, regular } = config.precios[String(tamano)];
+      const seleccionado = tamano === 30;
+      const deshabilitado = perfume.disponible === false ? 'disabled' : '';
+      return `<button type="button" class="detalle-tamano" aria-pressed="${seleccionado}" data-tamano="${tamano}" data-precio-descuento="${descuento}" data-precio-regular="${regular}" ${deshabilitado}>
+        <span class="detalle-tamano__valor">${tamano} ml</span>
+        <span class="detalle-tamano__precio">${formatearPesos(descuento)}</span>
+        <s class="detalle-tamano__tachado" aria-hidden="true">${formatearPesos(regular)}</s>
+      </button>`;
+    })
+    .join('');
+}
+
+function renderizarEnvaseCard(envase, perfume) {
+  const deshabilitado = perfume.disponible === false ? 'disabled' : '';
+  const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
+  return `<button type="button" class="detalle-envase" role="radio" aria-checked="${envase.incluido}" data-envase-id="${envase.id}" data-sobrecosto="${envase.sobrecosto}" ${deshabilitado}>
+    <span class="ph detalle-envase__foto" data-file="${envase.imagen ?? `img/envases/${envase.id}.webp`}"></span>
+    <span class="detalle-envase__nombre">${envase.nombre}</span>
+    <span class="detalle-envase__costo">${nota}</span>
+  </button>`;
+}
+
+function renderizarSeccionesEnvase(perfume, envases) {
+  const envaseUnico30 = (envases['30'] ?? [])[0];
+  const seccion30 = `<div class="detalle-envase-seccion" data-tamano-contenido="30" data-envase-unico="${envaseUnico30?.id ?? ''}">
+    <p class="detalle-envase-nota">El tamaño de 30 ml se entrega en un solo envase.</p>
+  </div>`;
+  const seccionesGrandes = [50, 100]
+    .map((tamano) => {
+      const tarjetas = (envases[String(tamano)] ?? []).map((envase) => renderizarEnvaseCard(envase, perfume)).join('');
+      return `<div class="detalle-envase-seccion" data-tamano-contenido="${tamano}" hidden>
+        <h2 class="detalle-info__subtitulo">Elige tu envase</h2>
+        <div class="detalle-envases" role="radiogroup" aria-label="Envase">${tarjetas}</div>
+      </div>`;
+    })
+    .join('');
+  return seccion30 + seccionesGrandes;
+}
+
+function renderizarTarjetasNotas(perfume) {
+  const duracion = `<div class="detalle-nota-card">
+    <h3 class="detalle-nota-card__titulo">Duración</h3>
+    <p class="detalle-nota-card__texto">6 a 8 horas.</p>
+  </div>`;
+  if (perfume.notasUnica) {
+    return `<div class="detalle-nota-card">
+      <h3 class="detalle-nota-card__titulo">Notas</h3>
+      <p class="detalle-nota-card__texto">${perfume.notasUnica}</p>
+    </div>${duracion}`;
+  }
+  const { salida, corazon, fondo } = perfume.notas;
+  const tarjeta = (titulo, texto) =>
+    `<div class="detalle-nota-card"><h3 class="detalle-nota-card__titulo">${titulo}</h3><p class="detalle-nota-card__texto">${texto}</p></div>`;
+  return (
+    tarjeta('Notas de salida', salida) + tarjeta('Notas de corazón', corazon) + tarjeta('Notas de fondo', fondo) + duracion
+  );
+}
+
+// Tarjeta "Desde $X" de CG-07, en texto plano para generarse en el build (sin DOM).
+function renderizarTarjetaRelacionadaHTML(perfume, config) {
+  const { descuento, regular } = config.precios['30'];
+  return `<article class="tarjeta-perfume">
+    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${perfume.nombre}, ver detalle">${renderizarPlaceholder(`img/perfumes/${perfume.id}-1.webp`, config)}</a>
+    <div class="tarjeta-perfume__cuerpo">
+      <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
+      <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/">${perfume.nombre}</a></h3>
+      <div class="tarjeta-perfume__precios">
+        <span class="tarjeta-perfume__precio">Desde ${formatearPesos(descuento)}</span>
+        <s class="tarjeta-perfume__precio-regular" aria-hidden="true">${formatearPesos(regular)}</s>
+        <span class="sr-solo">Precio regular ${formatearPesos(regular)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderizarRelacionados(perfumes, perfumeId, config) {
+  return obtenerRelacionados(perfumes, perfumeId, 4)
+    .map((p) => renderizarTarjetaRelacionadaHTML(p, config))
+    .join('');
+}
+
+function construirJSONLD(perfume, config) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: perfume.nombre,
+    brand: { '@type': 'Brand', name: config.marca.nombre },
+    description: generarDescripcion(perfume),
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'COP',
+      lowPrice: config.precios['30'].descuento,
+      highPrice: config.precios['100'].descuento,
+      availability: perfume.disponible === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    },
+  };
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: config.siteUrl + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Catálogo', item: config.siteUrl + '/catalogo/' },
+      { '@type': 'ListItem', position: 3, name: perfume.nombre, item: `${config.siteUrl}/perfume/${perfume.id}/` },
+    ],
+  };
+  return JSON.stringify([data, breadcrumb]).replace(/</g, '\\u003c');
+}
+
+function construirContextoPerfume(perfume, datos) {
+  const { config, envases, perfumes } = datos;
+  const { descuento, regular } = config.precios['30'];
+  const mensajeWhatsapp = `Hola, quiero preguntar por ${perfume.nombre} (30 ml).`;
+  const galeria = renderizarGaleria(perfume, config);
+  return {
+    banner: { primerMensaje: config.banner.mensajes[0] },
+    config,
+    nav: { inicio: '', catalogo: '', combos: '' },
+    perfume: {
+      titulo: `Inspirado en ${perfume.nombre} · Elegassence`,
+      metaDescripcion: `${perfume.nombre}: fragancia ${perfume.genero} de la colección ${perfume.coleccion}, preparada por pedido en Bogotá. Tamaños de 30, 50 y 100 ml.`,
+      canonical: `${config.siteUrl}/perfume/${perfume.id}/`,
+      nombre: perfume.nombre,
+      categoriaLabel: ETIQUETA_GENERO[perfume.genero] ?? '',
+      agotadoEtiqueta: perfume.disponible === false ? '<span class="detalle-info__agotado">Agotado</span>' : '',
+      disabledSiAgotado: perfume.disponible === false ? 'disabled' : '',
+      precioDescuento30: formatearPesos(descuento),
+      precioRegular30: formatearPesos(regular),
+      descripcion: generarDescripcion(perfume),
+      imagenPrincipal: galeria.principal,
+      miniaturas: galeria.miniaturas,
+      tarjetasTamano: renderizarTarjetasTamano(perfume, config),
+      seccionesEnvase: renderizarSeccionesEnvase(perfume, envases),
+      tarjetasNotas: renderizarTarjetasNotas(perfume),
+      relacionados: renderizarRelacionados(perfumes, perfume.id, config),
+      whatsappHref: `https://wa.me/${config.whatsapp.pedidos}?text=${encodeURIComponent(mensajeWhatsapp)}`,
+      jsonLd: construirJSONLD(perfume, config),
+    },
+  };
+}
+
+function generarPaginasPerfume(parciales, datos) {
+  const plantilla = parciales.get('perfume');
+  if (!plantilla) {
+    console.warn('⚠ No se encontró templates/perfume.html: no se generaron páginas de perfume.');
+    return 0;
+  }
+  for (const perfume of datos.perfumes) {
+    const conParciales = insertarParciales(plantilla, parciales);
+    const final = inyectarDatos(conParciales, construirContextoPerfume(perfume, datos));
+    const salida = path.join(DIST, 'perfume', perfume.id, 'index.html');
+    mkdirSync(path.dirname(salida), { recursive: true });
+    writeFileSync(salida, final);
+  }
+  console.log(`✓ ${datos.perfumes.length} página(s) de perfume generada(s).`);
+  return datos.perfumes.length;
+}
+
 export function build() {
   const datos = validarDatosOFallar();
   limpiarDist();
   copiarEstaticos();
   const parciales = cargarParciales();
   generarPaginas(parciales, datos.config);
+  generarPaginasPerfume(parciales, datos);
   console.log('Build terminado en dist/.');
 }
 

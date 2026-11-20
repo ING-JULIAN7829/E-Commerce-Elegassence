@@ -12,6 +12,7 @@ import {
   obtenerPaginaCatalogo,
   leerEstadoDesdeURL,
   estadoAParametros,
+  obtenerRelacionados,
 } from '../src/js/core/catalog.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,5 +135,45 @@ describe('estado en la URL (CA-04)', () => {
   test('el estado por defecto no agrega parámetros a la URL', () => {
     const params = estadoAParametros({ categoria: 'todas', aromas: [], busqueda: '', pagina: 1 });
     assert.equal(params.toString(), '');
+  });
+});
+
+describe('obtenerRelacionados (DE-02)', () => {
+  const base = { aromas: [], genero: 'masculina', orden: 1, disponible: true };
+
+  test('puntúa por aromas compartidos + 1 si es la misma categoría, y excluye al propio', () => {
+    const perfumes = [
+      { ...base, id: 'actual', aromas: ['dulce', 'floral'] },
+      { ...base, id: 'identico', aromas: ['dulce', 'floral'], orden: 5 }, // 2 aromas + misma categoría = 3
+      { ...base, id: 'un-aroma', aromas: ['dulce'], genero: 'femenina', orden: 2 }, // 1 aroma, distinta categoría = 1
+      { ...base, id: 'solo-categoria', aromas: [], orden: 3 }, // 0 aromas, misma categoría = 1
+      { ...base, id: 'sin-relacion', aromas: ['especiado'], genero: 'unisex', orden: 4 }, // 0
+    ];
+    const resultado = obtenerRelacionados(perfumes, 'actual', 4);
+    assert.deepEqual(
+      resultado.map((p) => p.id),
+      ['identico', 'un-aroma', 'solo-categoria', 'sin-relacion']
+    );
+    assert.ok(!resultado.some((p) => p.id === 'actual'));
+  });
+
+  test('en empate de puntaje, desempata por orden ascendente', () => {
+    const perfumes = [
+      { ...base, id: 'actual', aromas: ['dulce'] },
+      { ...base, id: 'b', aromas: ['dulce'], orden: 20 },
+      { ...base, id: 'a', aromas: ['dulce'], orden: 2 },
+    ];
+    const resultado = obtenerRelacionados(perfumes, 'actual', 2);
+    assert.deepEqual(resultado.map((p) => p.id), ['a', 'b']);
+  });
+
+  test('devuelve como mucho `cantidad` perfumes', () => {
+    const perfumes = Array.from({ length: 10 }, (_, i) => ({ ...base, id: `p${i}`, orden: i }));
+    perfumes[0].id = 'actual';
+    assert.equal(obtenerRelacionados(perfumes, 'actual', 4).length, 4);
+  });
+
+  test('si el perfume no existe, devuelve una lista vacía', () => {
+    assert.deepEqual(obtenerRelacionados([base], 'no-existe'), []);
   });
 });

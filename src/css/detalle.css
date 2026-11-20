@@ -1,0 +1,311 @@
+/* 06-detalle.md · Pantalla Detalle de perfume. Requiere tokens/base/components antes. */
+
+.migas {
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.migas a:hover {
+  text-decoration: underline;
+}
+.migas [aria-current='page'] {
+  color: var(--ink);
+}
+
+.detalle {
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.detalle-galeria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.detalle-galeria__principal {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.detalle-galeria__miniaturas {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+
+.detalle-galeria__miniatura {
+  flex: 0 0 72px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.detalle-galeria__miniatura[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.detalle-info__categoria {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--subtle);
+}
+
+.detalle-info__nombre {
+  margin: 0;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+}
+
+.detalle-info__agotado {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  min-height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--placeholder);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detalle-info__precio {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.detalle-info__precio [data-precio-actual] {
+  font-family: var(--font-titular);
+  font-size: 34px;
+  font-weight: 700;
+}
+.detalle-info__precio s {
+  font-size: 17px;
+  color: var(--subtle);
+}
+
+.detalle-info__descripcion {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+.detalle-info__subtitulo {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.detalle-tamanos {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.detalle-tamano {
+  flex: 1 1 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  background: var(--white);
+  cursor: pointer;
+}
+.detalle-tamano[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.detalle-tamano:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.detalle-tamano__valor {
+  font-weight: 600;
+}
+.detalle-tamano__precio {
+  font-family: var(--font-titular);
+  font-weight: 700;
+}
+.detalle-tamano__tachado {
+  font-size: 13px;
+  color: var(--subtle);
+}
+
+.detalle-envase-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.detalle-envases {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.detalle-envase {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  background: var(--white);
+  cursor: pointer;
+}
+.detalle-envase[aria-checked='true'] {
+  border-color: var(--ink);
+}
+.detalle-envase:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.detalle-envase__foto {
+  width: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+}
+.detalle-envase__nombre {
+  font-size: 14px;
+  font-weight: 600;
+}
+.detalle-envase__costo {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.detalle-cantidad-compra {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.detalle-cantidad {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.detalle-cantidad button {
+  width: var(--target-min);
+  height: var(--target-min);
+  color: var(--ink);
+}
+.detalle-cantidad__valor {
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-titular);
+  font-weight: 700;
+}
+
+.detalle-agregar {
+  flex: 1 1 220px;
+}
+
+.detalle-info__nota-envio {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.detalle-notas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.detalle-nota-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.detalle-nota-card__titulo {
+  margin: 0 0 var(--space-1);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--subtle);
+}
+.detalle-nota-card__texto {
+  margin: 0;
+  font-size: 15px;
+}
+
+.detalle-relacionados {
+  max-width: 1344px;
+  margin: var(--space-7) auto 0;
+  padding: 0 var(--space-4) var(--space-7);
+}
+
+.detalle-relacionados__titulo {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: var(--space-5);
+}
+
+.detalle-relacionados__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.detalle-barra-fija {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: var(--space-3) var(--space-4);
+  background: var(--white);
+  box-shadow: 0 -4px 16px rgba(28, 28, 30, 0.1);
+}
+.detalle-barra-fija .boton {
+  width: 100%;
+}
+
+@media (min-width: 821px) {
+  .detalle {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .detalle-galeria {
+    flex: 0 0 480px;
+    position: sticky;
+    top: var(--space-4);
+  }
+  .detalle-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .detalle-info__nombre {
+    font-size: 44px;
+    line-height: 50px;
+  }
+  .detalle-relacionados__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .detalle-barra-fija {
+    display: none;
+  }
+}

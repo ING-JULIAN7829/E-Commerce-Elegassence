@@ -100,3 +100,21 @@ export function estadoAParametros({ categoria = 'todas', aromas = [], busqueda =
   if (pagina > 1) params.set('pagina', String(pagina));
   return params;
 }
+
+/**
+ * Relacionados de un perfume (DE-02): puntaje = aromas compartidos + 1 si es la misma
+ * categoría; excluye el propio perfume; desempate por `orden` (selección determinista).
+ */
+export function obtenerRelacionados(perfumes, perfumeId, cantidad = 4) {
+  const actual = perfumes.find((p) => p.id === perfumeId);
+  if (!actual) return [];
+  const puntuados = perfumes
+    .filter((p) => p.id !== perfumeId)
+    .map((perfume) => {
+      const aromasCompartidos = perfume.aromas.filter((aroma) => actual.aromas.includes(aroma)).length;
+      const mismaCategoria = perfume.genero === actual.genero ? 1 : 0;
+      return { perfume, puntaje: aromasCompartidos + mismaCategoria };
+    });
+  puntuados.sort((a, b) => b.puntaje - a.puntaje || a.perfume.orden - b.perfume.orden);
+  return puntuados.slice(0, cantidad).map((x) => x.perfume);
+}
