@@ -6,6 +6,7 @@ import { crearTarjetaPerfume } from '../ui/product-card.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
+import { iniciarTracking } from '../integrations/tracking.js';
 
 const DEBOUNCE_BUSQUEDA_MS = 150;
 
@@ -102,6 +103,7 @@ function renderizarPaginacion(els, resultado, estado, cambiarPagina) {
 }
 
 export function iniciarCatalogo(raiz = document) {
+  iniciarTracking();
   iniciarBanner(raiz);
   iniciarEncabezado(raiz);
   iniciarCarritoDesplegable(raiz);

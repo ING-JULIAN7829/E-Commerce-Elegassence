@@ -41,12 +41,12 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T5.2 Validación y agregado al carrito (CB-04, CB-05) y móvil (CB-06).
 
 ## Fase 6 · Checkout e integraciones
-- [ ] T6.1 `integrations/order.js` (`construirPedido`, `pedidoId`, celular) + pruebas.
-- [ ] T6.2 `integrations/whatsapp.js` (`construirMensajeWhatsApp`) + pruebas de texto exacto.
-- [ ] T6.3 `integrations/tracking.js` (`fbp`, `fbc`, UTM en `sessionStorage`).
-- [ ] T6.4 Formulario, validación y resumen (CK-01 a CK-04).
-- [ ] T6.5 Flujo de envío, modo simulación y pantalla de gracias (CK-05, CK-06).
-- [ ] T6.6 Probar contra un webhook de prueba de n8n (solo en la rama).
+- [x] T6.1 `integrations/order.js` (`construirPedido`, `pedidoId`, celular) + pruebas.
+- [x] T6.2 `integrations/whatsapp.js` (`construirMensajeWhatsApp`) + pruebas de texto exacto.
+- [x] T6.3 `integrations/tracking.js` (`fbp`, `fbc`, UTM en `sessionStorage`).
+- [x] T6.4 Formulario, validación y resumen (CK-01 a CK-04).
+- [x] T6.5 Flujo de envío, modo simulación y pantalla de gracias (CK-05, CK-06).
+- [ ] T6.6 Probar contra un webhook de prueba de n8n (solo en la rama). **Pendiente de Julián**: necesita la URL del webhook de prueba (ver `specs/PENDIENTES.md` P2).
 
 ## Fase 7 · Inicio
 - [ ] T7.1 Hero con carrusel (IN-01).

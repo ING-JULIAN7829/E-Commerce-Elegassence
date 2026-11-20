@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalizar pedido · Elegassence</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/checkout.css">
+</head>
+<body>
+<!-- include:header -->
+<main id="contenido-principal">
+  <h1 class="titulo-pagina checkout-titulo"><span class="titulo-pagina__leve">Finalizar</span> pedido</h1>
+
+  <div class="checkout-estado" data-estado-vacio hidden>
+    <p class="checkout-estado__titulo">Tu carrito está vacío</p>
+    <p class="checkout-estado__texto">Explora el catálogo o los combos y agrega lo que quieras pedir.</p>
+    <div class="checkout-estado__botones">
+      <a class="boton boton--oscuro" href="/catalogo/">Ver el catálogo</a>
+      <a class="boton boton--contorno" href="/combos/">Ver combos</a>
+    </div>
+  </div>
+
+  <div class="checkout-estado" data-estado-enviado hidden>
+    <div class="checkout-estado__visto" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+    </div>
+    <p class="checkout-estado__titulo" role="status" data-gracias-nombre></p>
+    <p class="checkout-estado__texto">Abrimos WhatsApp con tu pedido listo. Envía el mensaje y ahí te confirmamos el pago y coordinamos la entrega.</p>
+    <p class="checkout-estado__pedido-id" data-pedido-id-texto></p>
+    <div class="checkout-estado__botones">
+      <a class="boton boton--oscuro" href="/catalogo/">Seguir comprando</a>
+      <button type="button" class="boton boton--contorno" data-reabrir-whatsapp>Abrir WhatsApp de nuevo</button>
+    </div>
+  </div>
+
+  <div class="checkout-layout" data-estado-formulario hidden>
+    <form class="checkout-formulario" novalidate data-formulario>
+      <input type="text" name="sitio_web" id="sitio_web" class="sr-solo" tabindex="-1" autocomplete="off" data-campo-trampa>
+
+      <section class="checkout-tarjeta" aria-labelledby="t-datos">
+        <div class="checkout-tarjeta__cabecera">
+          <span class="checkout-tarjeta__numero" aria-hidden="true">1</span>
+          <h2 id="t-datos" class="checkout-tarjeta__titulo">Tus datos</h2>
+        </div>
+        <div class="checkout-campos">
+          <div class="checkout-campo">
+            <label for="f-nombre">Nombre completo</label>
+            <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" data-campo="nombre">
+            <p class="checkout-campo__error" id="error-nombre" role="alert" hidden></p>
+          </div>
+          <div class="checkout-campo">
+            <label for="f-celular">Celular</label>
+            <input id="f-celular" name="celular" type="tel" autocomplete="tel" placeholder="Ej. 300 000 0000" data-campo="celular">
+            <p class="checkout-campo__error" id="error-celular" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checkout-tarjeta" aria-labelledby="t-envio">
+        <div class="checkout-tarjeta__cabecera">
+          <span class="checkout-tarjeta__numero" aria-hidden="true">2</span>
+          <h2 id="t-envio" class="checkout-tarjeta__titulo">Envío</h2>
+        </div>
+        <div class="selector-zona" data-selector-zona-checkout></div>
+        <div class="checkout-campos">
+          <div class="checkout-campo">
+            <label for="f-direccion">Dirección de envío</label>
+            <input id="f-direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número y barrio" data-campo="direccion">
+            <p class="checkout-campo__error" id="error-direccion" role="alert" hidden></p>
+          </div>
+          <div class="checkout-campo" data-campo-ciudad hidden>
+            <label for="f-ciudad">Ciudad</label>
+            <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" placeholder="Tu ciudad" data-campo="ciudad">
+            <p class="checkout-campo__error" id="error-ciudad" role="alert" hidden></p>
+          </div>
+        </div>
+        <div data-nota-envio></div>
+      </section>
+
+      <section class="checkout-tarjeta" aria-labelledby="t-pago">
+        <div class="checkout-tarjeta__cabecera">
+          <span class="checkout-tarjeta__numero" aria-hidden="true">3</span>
+          <h2 id="t-pago" class="checkout-tarjeta__titulo">Método de pago</h2>
+        </div>
+        <fieldset class="checkout-pago">
+          <legend class="sr-solo">Elige cómo vas a pagar</legend>
+          <label class="checkout-pago__opcion"><input type="radio" name="pago" value="nequi" data-campo="pago"> <span>Nequi</span></label>
+          <label class="checkout-pago__opcion"><input type="radio" name="pago" value="transferencia" data-campo="pago"> <span>Transferencia</span></label>
+          <label class="checkout-pago__opcion"><input type="radio" name="pago" value="daviplata" data-campo="pago"> <span>Daviplata</span></label>
+        </fieldset>
+        <p class="checkout-campo__error" id="error-pago" role="alert" hidden></p>
+        <p class="checkout-nota">No pagas en esta página. Confirmamos el pago contigo por WhatsApp.</p>
+
+        <label class="checkout-autorizacion">
+          <input type="checkbox" name="autorizacion" data-campo="autorizacion">
+          <span>Autorizo a Elegassence (Julian Joel Jimenez Cardenas) a tratar mis datos personales para gestionar mi pedido y contactarme por WhatsApp, según la <a href="/politica-de-datos/" target="_blank" rel="noopener">Política de tratamiento de datos</a>.</span>
+        </label>
+        <p class="checkout-campo__error" id="error-autorizacion" role="alert" hidden></p>
+      </section>
+    </form>
+
+    <aside class="checkout-resumen" aria-label="Resumen del pedido">
+      <div class="checkout-resumen__cabecera">
+        <h2 class="checkout-resumen__titulo">Tu pedido</h2>
+        <button type="button" class="boton boton--contorno-claro" data-editar-carrito>Editar carrito</button>
+      </div>
+      <ul class="checkout-resumen__lineas" data-resumen-lineas></ul>
+      <dl class="checkout-resumen__totales" data-resumen-totales></dl>
+      <p class="checkout-resumen__aviso" data-resumen-aviso hidden></p>
+      <p class="checkout-resumen__error" role="alert" data-error-general hidden>Completa los datos marcados para enviar tu pedido.</p>
+      <button type="button" class="boton boton--claro checkout-resumen__confirmar" data-confirmar>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z" /></svg>
+        Confirmar pedido por WhatsApp
+      </button>
+      <p class="checkout-resumen__nota">Se abre WhatsApp con tu pedido listo para enviar.</p>
+      <p class="checkout-resumen__legal">Al confirmar aceptas la <a href="/cambios-y-entregas/" target="_blank" rel="noopener">política de cambios y entregas</a>.</p>
+    </aside>
+  </div>
+
+  <div class="checkout-barra-fija" data-barra-fija-checkout hidden>
+    <span class="checkout-barra-fija__total" data-barra-fija-total></span>
+    <button type="button" class="boton boton--oscuro" data-confirmar-fijo>Confirmar pedido</button>
+  </div>
+</main>
+<!-- include:footer -->
+<script type="module" src="/js/pages/checkout.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
+import { iniciarTracking } from '../integrations/tracking.js';
 
 const GRUPO_GENERO = { femenina: 'Mujer', masculina: 'Hombre', unisex: 'Unisex' };
 const ORDEN_GRUPOS = ['Mujer', 'Hombre', 'Unisex'];
@@ -32,6 +33,7 @@ function ordenarPorNombre(perfumes) {
 }
 
 export function iniciarCombos(raiz = document) {
+  iniciarTracking();
   iniciarBanner(raiz);
   iniciarEncabezado(raiz);
   iniciarCarritoDesplegable(raiz);

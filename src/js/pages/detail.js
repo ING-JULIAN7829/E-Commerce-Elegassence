@@ -8,6 +8,7 @@ import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
+import { iniciarTracking } from '../integrations/tracking.js';
 
 const CANTIDAD_MIN = 1;
 const CANTIDAD_MAX = 10;
@@ -127,6 +128,7 @@ function iniciarBarraFija(raiz) {
 }
 
 export function iniciarDetalle(raiz = document) {
+  iniciarTracking();
   iniciarBanner(raiz);
   iniciarEncabezado(raiz);
   iniciarCarritoDesplegable(raiz);
