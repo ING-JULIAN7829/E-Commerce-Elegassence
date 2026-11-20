@@ -106,6 +106,19 @@ function inyectarDatos(html, contexto) {
   });
 }
 
+// IN-07: JSON-LD Organization, solo en Inicio.
+function construirJSONLDOrganizacion(config) {
+  const datos = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: config.marca.nombre,
+    url: config.siteUrl,
+    sameAs: Object.values(config.redes ?? {}),
+    telephone: config.whatsapp.pedidosVisible,
+  };
+  return JSON.stringify(datos).replace(/</g, '\\u003c');
+}
+
 function construirContexto(config, nombrePagina) {
   const activa = NAV_POR_PAGINA[nombrePagina];
   const atributoActivo = (clave) => (clave === activa ? 'aria-current="page"' : '');
@@ -113,6 +126,7 @@ function construirContexto(config, nombrePagina) {
     banner: { primerMensaje: config.banner.mensajes[0] },
     config,
     nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
+    inicio: { jsonLd: nombrePagina === 'index' ? construirJSONLDOrganizacion(config) : '' },
   };
 }
 
