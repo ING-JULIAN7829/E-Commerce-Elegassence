@@ -21,8 +21,10 @@ const RAICES_PROHIBIDAS = [
   'clon',
 ];
 
-function buscarPalabrasProhibidas(valor, origen) {
-  const texto = JSON.stringify(valor).toLowerCase();
+// Exportada para que build.mjs (T9.5) la reuse al escanear el HTML generado: una sola
+// lista de palabras prohibidas para datos y para páginas.
+export function buscarPalabrasProhibidas(valor, origen) {
+  const texto = (typeof valor === 'string' ? valor : JSON.stringify(valor)).toLowerCase();
   const regex = new RegExp(`\\b(${RAICES_PROHIBIDAS.join('|')})\\w*`, 'gi');
   const encontradas = new Set(texto.match(regex) ?? []);
   return [...encontradas].map((palabra) => `${origen}: contiene la palabra prohibida "${palabra}"`);

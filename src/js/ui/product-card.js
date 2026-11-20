@@ -39,7 +39,7 @@ export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo
 
   const cuerpo = crear('div', { className: 'tarjeta-perfume__cuerpo' }, [
     crear('span', { className: 'tarjeta-perfume__categoria', texto: ETIQUETA_GENERO[perfume.genero] ?? '' }),
-    crear('h3', { className: 'tarjeta-perfume__nombre' }, [crear('a', { href: urlDetalle(perfume), texto: perfume.nombre })]),
+    crear('h2', { className: 'tarjeta-perfume__nombre' }, [crear('a', { href: urlDetalle(perfume), texto: perfume.nombre })]),
   ]);
 
   if (perfume.disponible === false) {

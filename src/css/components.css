@@ -706,7 +706,7 @@
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .tarjeta-perfume__nombre {
@@ -759,7 +759,7 @@
 .tarjeta-perfume__precio-regular {
   font-size: 15px;
   line-height: 22px;
-  color: var(--subtle);
+  color: var(--muted);
   text-decoration: line-through;
 }
 

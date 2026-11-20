@@ -123,7 +123,7 @@
 }
 .combo-tarjeta__tachado {
   font-size: 14px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 .combo-tarjeta__ahorro {
   font-size: 14px;
@@ -132,6 +132,26 @@
 
 .combo-tarjeta__boton {
   margin: 0 var(--space-2) var(--space-2);
+}
+
+/* Reservan el alto de una tarjeta real mientras JS carga los datos (QA-01, CLS). */
+.combo-tarjeta--esqueleto .combo-tarjeta__imagen {
+  background: var(--placeholder);
+}
+.combo-tarjeta--esqueleto .combo-tarjeta__cuerpo {
+  min-height: 150px;
+}
+.combo-tarjeta--esqueleto::after {
+  content: '';
+  display: block;
+  margin: 0 var(--space-2) var(--space-2);
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--placeholder);
+}
+
+[data-panel-cuerpo] {
+  min-height: 420px;
 }
 
 .combos-panel {

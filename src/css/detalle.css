@@ -62,7 +62,7 @@
 .detalle-info__categoria {
   font-size: 13px;
   font-weight: 600;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .detalle-info__nombre {
@@ -98,7 +98,7 @@
 }
 .detalle-info__precio s {
   font-size: 17px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .detalle-info__descripcion {
@@ -148,7 +148,7 @@
 }
 .detalle-tamano__tachado {
   font-size: 13px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .detalle-envase-nota {
@@ -245,7 +245,7 @@
   margin: 0 0 var(--space-1);
   font-size: 13px;
   font-weight: 600;
-  color: var(--subtle);
+  color: var(--muted);
 }
 .detalle-nota-card__texto {
   margin: 0;

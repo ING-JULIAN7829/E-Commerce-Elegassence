@@ -52,7 +52,7 @@
 .checkout-estado__pedido-id {
   margin: 0;
   font-size: 14px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .checkout-estado__botones {

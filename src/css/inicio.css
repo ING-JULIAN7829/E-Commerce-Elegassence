@@ -176,7 +176,7 @@
 .inicio-nota {
   margin: 0;
   font-size: 13px;
-  color: var(--subtle);
+  color: var(--muted);
 }
 
 .inicio-pestanas {
@@ -265,7 +265,7 @@
   font-family: var(--font-titular);
   font-size: 26px;
   font-weight: 700;
-  color: var(--subtle);
+  color: var(--muted);
   flex-shrink: 0;
 }
 .inicio-paso h3 {

@@ -57,11 +57,11 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T8.1 Convertir `contenido/*.md` a páginas (LE-01, LE-02) y enlaces.
 
 ## Fase 9 · Calidad
-- [ ] T9.1 SEO: metadatos, sitemap, robots, JSON-LD, 404 (QA-03).
-- [ ] T9.2 Accesibilidad (QA-04) con revisión de contraste y teclado.
-- [ ] T9.3 Responsive en todos los anchos (QA-05).
-- [ ] T9.4 Lighthouse en las 5 páginas y ajustes hasta cumplir QA-01.
-- [ ] T9.5 Revisión de palabras prohibidas y de marcadores visibles.
+- [x] T9.1 SEO: metadatos, sitemap, robots, JSON-LD, 404 (QA-03).
+- [x] T9.2 Accesibilidad (QA-04) con revisión de contraste y teclado.
+- [x] T9.3 Responsive en todos los anchos (QA-05).
+- [x] T9.4 Lighthouse en las 5 páginas y ajustes hasta cumplir QA-01. Checkout queda documentado aparte (ver `PENDIENTES.md`).
+- [x] T9.5 Revisión de palabras prohibidas y de marcadores visibles.
 
 ## Fase 10 · Salida
 - [ ] T10.1 Resolver `PENDIENTES.md`: envases, webhook real, fotos y videos.

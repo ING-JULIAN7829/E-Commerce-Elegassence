@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { validarDatos } from './validate-data.mjs';
+import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos } from '../src/js/core/format.js';
 import { obtenerRelacionados } from '../src/js/core/catalog.js';
 
@@ -433,6 +433,49 @@ function generarPaginasLegales(parciales, config) {
   return PAGINAS_LEGALES.length;
 }
 
+// QA-03: sitemap.xml (todas las páginas excepto checkout y 404) y robots.txt.
+function generarSitemapYRobots(datos) {
+  const { siteUrl } = datos.config;
+  const rutas = [
+    '/',
+    '/catalogo/',
+    '/combos/',
+    '/politica-de-datos/',
+    '/cambios-y-entregas/',
+    ...datos.perfumes.map((p) => `/perfume/${p.id}/`),
+  ];
+  const urls = rutas.map((ruta) => `  <url><loc>${siteUrl}${ruta}</loc></url>`).join('\n');
+  writeFileSync(
+    path.join(DIST, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+  writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+  console.log('✓ sitemap.xml y robots.txt generados.');
+}
+
+// T9.5 / 02-datos.md paso 6: busca palabras prohibidas en todo el HTML generado.
+function revisarPalabrasProhibidasEnDist() {
+  const errores = [];
+  const recorrer = (dir) => {
+    for (const nombre of readdirSync(dir)) {
+      const ruta = path.join(dir, nombre);
+      if (statSync(ruta).isDirectory()) {
+        recorrer(ruta);
+        continue;
+      }
+      if (!nombre.endsWith('.html')) continue;
+      const html = readFileSync(ruta, 'utf8');
+      errores.push(...buscarPalabrasProhibidas(html, path.relative(DIST, ruta)));
+    }
+  };
+  recorrer(DIST);
+  if (errores.length > 0) {
+    for (const error of errores) console.error(`✗ ${error}`);
+    throw new Error(`Se encontraron palabras prohibidas en ${errores.length} archivo(s) generado(s).`);
+  }
+  console.log('✓ Sin palabras prohibidas en dist/.');
+}
+
 export function build() {
   const datos = validarDatosOFallar();
   limpiarDist();
@@ -441,6 +484,8 @@ export function build() {
   generarPaginas(parciales, datos.config);
   generarPaginasPerfume(parciales, datos);
   generarPaginasLegales(parciales, datos.config);
+  generarSitemapYRobots(datos);
+  revisarPalabrasProhibidasEnDist();
   console.log('Build terminado en dist/.');
 }
 

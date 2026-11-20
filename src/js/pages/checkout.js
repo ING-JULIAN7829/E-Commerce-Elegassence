@@ -75,13 +75,27 @@ export function iniciarCheckout(raiz = document) {
   const estadoFormulario = raiz.querySelector('[data-estado-formulario]');
   if (!estadoFormulario) return;
 
+  // El formulario está visible por defecto en el HTML (es el caso común: para llegar
+  // aquí casi siempre hay algo en el carrito) para no saltar el layout mientras carga
+  // JS (QA-01, CLS). Si no aplica, se oculta y se muestra el estado que corresponda.
+
   // 1. ¿Ya se envió un pedido en esta sesión? (CK-05 paso 5; recargar no reenvía nada).
   const enviado = leerEstadoEnviado();
   if (enviado) {
+    estadoFormulario.hidden = true;
     estadoEnviado.hidden = false;
     raiz.querySelector('[data-gracias-nombre]').textContent = `Gracias, ${enviado.primerNombre}`;
     raiz.querySelector('[data-pedido-id-texto]').textContent = `Pedido ${enviado.pedidoId}`;
     raiz.querySelector('[data-reabrir-whatsapp]')?.addEventListener('click', () => abrirWhatsApp(enviado.urlWhatsApp));
+    return;
+  }
+
+  // 2. Carrito vacío (CK-01.2): se revisa ya mismo, sin esperar los datos de la tienda
+  // (cargarCarrito es una lectura local instantánea), para no mostrar el formulario
+  // un instante y luego taparlo con el estado vacío (CLS, QA-01).
+  if (cargarCarrito().lineas.length === 0) {
+    estadoFormulario.hidden = true;
+    estadoVacio.hidden = false;
     return;
   }
 
@@ -92,14 +106,14 @@ export function iniciarCheckout(raiz = document) {
       mostrarToast('Quitamos del carrito un perfume que ya no está disponible');
     }
 
-    // 2. Carrito vacío (CK-01.2).
+    // El carrito tenía líneas, pero todas resultaron inválidas al depurar: también vacío.
     if (carrito.lineas.length === 0) {
+      estadoFormulario.hidden = true;
       estadoVacio.hidden = false;
       return;
     }
 
-    // 3. Formulario + resumen (CK-01.1).
-    estadoFormulario.hidden = false;
+    // 3. Formulario + resumen (CK-01.1): ya está visible, solo falta cablearlo.
     iniciarFormulario(raiz, datos, carritoDesplegable);
   });
 }

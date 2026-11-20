@@ -1,0 +1,37 @@
+/* QA-03 · Página 404. */
+.pagina-404 {
+  max-width: 560px;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-4);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pagina-404__codigo {
+  margin: 0;
+  font-family: var(--font-titular);
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--line);
+}
+
+.pagina-404__titulo {
+  margin: 0;
+  font-size: 28px;
+}
+
+.pagina-404__texto {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pagina-404__botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
