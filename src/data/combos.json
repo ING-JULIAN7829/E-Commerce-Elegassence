@@ -1,0 +1,90 @@
+[
+  {
+    "id": "trio-esencia",
+    "nombre": "Trío Esencia",
+    "nombreCampana": "Aguinaldo",
+    "espacios": [
+      30,
+      30,
+      30
+    ],
+    "precio": 65000,
+    "orden": 1
+  },
+  {
+    "id": "seis-esencias",
+    "nombre": "Seis Esencias",
+    "nombreCampana": "Amigo Secreto",
+    "espacios": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "precio": 120000,
+    "orden": 2
+  },
+  {
+    "id": "trio-elegante",
+    "nombre": "Trío Elegante",
+    "nombreCampana": "Nochebuena",
+    "espacios": [
+      50,
+      50,
+      50
+    ],
+    "precio": 99000,
+    "orden": 3
+  },
+  {
+    "id": "cuarteto-elegante",
+    "nombre": "Cuarteto Elegante",
+    "nombreCampana": "Parranda",
+    "espacios": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "precio": 130000,
+    "orden": 4
+  },
+  {
+    "id": "trio-de-lujo",
+    "nombre": "Trío de Lujo",
+    "nombreCampana": "Gala",
+    "espacios": [
+      100,
+      100,
+      100
+    ],
+    "precio": 160000,
+    "orden": 5
+  },
+  {
+    "id": "trilogia-elegassence",
+    "nombre": "Trilogía Elegassence",
+    "nombreCampana": "Estreno",
+    "espacios": [
+      30,
+      50,
+      100
+    ],
+    "precio": 110000,
+    "orden": 6
+  },
+  {
+    "id": "seleccion-elegassence",
+    "nombre": "Selección Elegassence",
+    "nombreCampana": "Novena",
+    "espacios": [
+      50,
+      50,
+      30
+    ],
+    "precio": 88000,
+    "orden": 7
+  }
+]
