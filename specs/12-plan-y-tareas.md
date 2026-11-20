@@ -13,11 +13,11 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T0.7 Documentar la estrategia de caché elegida (QA-02).
 
 ## Fase 1 · Núcleo sin interfaz (con pruebas)
-- [ ] T1.1 `core/config.js`, `core/format.js` (pesos, porcentaje con coma).
-- [ ] T1.2 `core/zone.js` (valor, persistencia, evento).
-- [ ] T1.3 `core/pricing.js` (RN-04) + `pricing.test.mjs` con los 9 ejemplos.
-- [ ] T1.4 `core/cart.js` (RN-09) + `cart.test.mjs`.
-- [ ] T1.5 `core/catalog.js` (filtro, búsqueda sin tildes, paginación, URL) + pruebas.
+- [x] T1.1 `core/config.js`, `core/format.js` (pesos, porcentaje con coma).
+- [x] T1.2 `core/zone.js` (valor, persistencia, evento).
+- [x] T1.3 `core/pricing.js` (RN-04) + `pricing.test.mjs` con los 9 ejemplos.
+- [x] T1.4 `core/cart.js` (RN-09) + `cart.test.mjs`.
+- [x] T1.5 `core/catalog.js` (filtro, búsqueda sin tildes, paginación, URL) + pruebas.
 
 ## Fase 2 · Componentes globales
 - [ ] T2.1 Banner rotativo (CG-01).

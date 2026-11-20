@@ -1,0 +1,138 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import {
+  quitarAcentos,
+  coincideBusqueda,
+  filtrarCatalogo,
+  ordenarCatalogo,
+  paginar,
+  obtenerPaginaCatalogo,
+  leerEstadoDesdeURL,
+  estadoAParametros,
+} from '../src/js/core/catalog.js';
+
+const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const perfumes = JSON.parse(readFileSync(path.join(raizProyecto, 'src', 'data', 'perfumes.json'), 'utf8'));
+
+describe('búsqueda sin tildes (CA-02)', () => {
+  test('"lancome" encuentra "Lancôme"', () => {
+    assert.equal(quitarAcentos('Lancôme'), 'Lancome');
+    const resultado = filtrarCatalogo(perfumes, { busqueda: 'lancome' });
+    assert.ok(resultado.some((p) => p.casa === 'Lancôme'));
+  });
+
+  test('coincideBusqueda ignora mayúsculas y tildes en nombre, casa y notas', () => {
+    const perfume = { nombre: 'Dior Sauvage', casa: 'Dior', notasTags: ['Cítrico'] };
+    assert.ok(coincideBusqueda(perfume, 'CITRICO'));
+    assert.ok(coincideBusqueda(perfume, 'sauvage'));
+  });
+
+  test('buscar "yara" muestra los 4 perfumes de la línea Yara', () => {
+    const resultado = filtrarCatalogo(perfumes, { busqueda: 'yara' });
+    assert.equal(resultado.length, 4);
+  });
+
+  test('buscar "xyz" no muestra nada', () => {
+    assert.equal(filtrarCatalogo(perfumes, { busqueda: 'xyz' }).length, 0);
+  });
+
+  test('búsqueda vacía no filtra nada', () => {
+    assert.equal(filtrarCatalogo(perfumes, { busqueda: '' }).length, perfumes.length);
+  });
+});
+
+describe('filtro por categoría y aroma (CA-01)', () => {
+  test('"Fragancias femeninas" muestra 18 perfumes', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'femeninas' }).length, 18);
+  });
+
+  test('"Fragancias masculinas" muestra 17 y "unisex" muestra 10', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'masculinas' }).length, 17);
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'unisex' }).length, 10);
+  });
+
+  test('"todas" (o sin categoría) no filtra por género', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'todas' }).length, 45);
+    assert.equal(filtrarCatalogo(perfumes, {}).length, 45);
+  });
+
+  test('con aroma dulce + floral se muestran los que tengan al menos uno de los dos', () => {
+    const esperado = perfumes.filter((p) => p.aromas.includes('dulce') || p.aromas.includes('floral'));
+    const resultado = filtrarCatalogo(perfumes, { aromas: ['dulce', 'floral'] });
+    assert.equal(resultado.length, esperado.length);
+  });
+
+  test('categoría y aroma se combinan con Y, aroma es OR entre sí', () => {
+    const resultado = filtrarCatalogo(perfumes, { categoria: 'femeninas', aromas: ['dulce'] });
+    assert.ok(resultado.every((p) => p.genero === 'femenina' && p.aromas.includes('dulce')));
+  });
+});
+
+describe('orden y paginación (CA-03)', () => {
+  test('ordenarCatalogo respeta el campo orden ascendente', () => {
+    const ordenado = ordenarCatalogo(perfumes);
+    for (let i = 1; i < ordenado.length; i += 1) {
+      assert.ok(ordenado[i].orden >= ordenado[i - 1].orden);
+    }
+  });
+
+  test('45 perfumes en páginas de 12 dan 4 páginas (12,12,12,9)', () => {
+    const p1 = paginar(perfumes, 1);
+    const p2 = paginar(perfumes, 2);
+    const p3 = paginar(perfumes, 3);
+    const p4 = paginar(perfumes, 4);
+    assert.equal(p1.totalPaginas, 4);
+    assert.equal(p1.items.length, 12);
+    assert.equal(p2.items.length, 12);
+    assert.equal(p3.items.length, 12);
+    assert.equal(p4.items.length, 9);
+  });
+
+  test('una página fuera de rango se ajusta al límite más cercano', () => {
+    assert.equal(paginar(perfumes, 0).pagina, 1);
+    assert.equal(paginar(perfumes, 999).pagina, 4);
+  });
+
+  test('obtenerPaginaCatalogo combina filtro + orden + paginación', () => {
+    const resultado = obtenerPaginaCatalogo(perfumes, { categoria: 'femeninas', pagina: 2 });
+    assert.equal(resultado.total, 18);
+    assert.equal(resultado.totalPaginas, 2);
+    assert.equal(resultado.items.length, 6);
+  });
+});
+
+describe('estado en la URL (CA-04)', () => {
+  test('lee categoría, aromas, búsqueda y página desde los parámetros', () => {
+    const params = new URLSearchParams('categoria=femeninas&aroma=dulce,floral&q=yara&pagina=2');
+    const estado = leerEstadoDesdeURL(params);
+    assert.deepEqual(estado, { categoria: 'femeninas', aromas: ['dulce', 'floral'], busqueda: 'yara', pagina: 2 });
+  });
+
+  test('parámetros inválidos se ignoran y vuelven al valor por defecto', () => {
+    const params = new URLSearchParams('categoria=marcianos&aroma=picante,dulce&pagina=-5');
+    const estado = leerEstadoDesdeURL(params);
+    assert.equal(estado.categoria, 'todas');
+    assert.deepEqual(estado.aromas, ['dulce']);
+    assert.equal(estado.pagina, 1);
+  });
+
+  test('sin parámetros devuelve el estado por defecto', () => {
+    const estado = leerEstadoDesdeURL(new URLSearchParams(''));
+    assert.deepEqual(estado, { categoria: 'todas', aromas: [], busqueda: '', pagina: 1 });
+  });
+
+  test('estadoAParametros es el inverso de leerEstadoDesdeURL (omite valores por defecto)', () => {
+    const estado = { categoria: 'femeninas', aromas: ['dulce', 'floral'], busqueda: 'yara', pagina: 2 };
+    const params = estadoAParametros(estado);
+    assert.equal(params.toString(), 'categoria=femeninas&aroma=dulce%2Cfloral&q=yara&pagina=2');
+    assert.deepEqual(leerEstadoDesdeURL(params), estado);
+  });
+
+  test('el estado por defecto no agrega parámetros a la URL', () => {
+    const params = estadoAParametros({ categoria: 'todas', aromas: [], busqueda: '', pagina: 1 });
+    assert.equal(params.toString(), '');
+  });
+});

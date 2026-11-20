@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { calcularAhorroCombo } from '../src/js/core/pricing.js';
 
 const AROMAS_VALIDOS = ['dulce', 'floral', 'amaderado', 'fresco', 'especiado'];
 const ESPACIOS_VALIDOS = [30, 50, 100];
@@ -71,21 +72,19 @@ export function validarDatos({ perfumes, combos, envases, config }) {
     }
   }
 
-  // 3. Combos: espacios válidos y ahorro positivo
-  const precioDescuentoPorTamano = Object.fromEntries(
-    Object.entries(config.precios).map(([tamano, datos]) => [Number(tamano), datos.descuento])
-  );
+  // 3. Combos: espacios válidos y ahorro positivo (mismo cálculo que core/pricing.js)
   for (const c of combos) {
+    const espaciosValidos = c.espacios.every((espacio) => ESPACIOS_VALIDOS.includes(espacio));
     for (const espacio of c.espacios) {
       if (!ESPACIOS_VALIDOS.includes(espacio)) {
         errores.push(`El combo "${c.id}" tiene un espacio inválido: ${espacio}.`);
       }
     }
-    const porSeparado = c.espacios.reduce((suma, espacio) => suma + (precioDescuentoPorTamano[espacio] ?? 0), 0);
-    if (c.precio >= porSeparado) {
-      errores.push(
-        `El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`
-      );
+    if (espaciosValidos) {
+      const { porSeparado, ahorro } = calcularAhorroCombo(c, config);
+      if (ahorro <= 0) {
+        errores.push(`El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`);
+      }
     }
   }
 
