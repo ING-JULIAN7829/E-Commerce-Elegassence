@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de perfumes inspirados · Elegassence</title>
+<meta name="description" content="Elige tu perfume inspirado, el tamaño y agrégalo al carrito. Envíos nacionales, pedido directo por WhatsApp.">
+<link rel="canonical" href="{{config.siteUrl}}/catalogo/">
+<meta property="og:title" content="Catálogo de perfumes inspirados · Elegassence">
+<meta property="og:description" content="Elige tu perfume inspirado, el tamaño y agrégalo al carrito.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{config.siteUrl}}/catalogo/">
+<meta property="og:locale" content="es_CO">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/catalogo.css">
+</head>
+<body>
+<!-- include:header -->
+<main id="contenido-principal">
+  <section class="catalogo-cabecera">
+    <div class="catalogo-cabecera__texto">
+      <h1 class="titulo-pagina"><span class="titulo-pagina__leve">Nuestro</span> catálogo</h1>
+      <p class="catalogo-cabecera__subtitulo">Elige el perfume, el tamaño y agrégalo al carrito.</p>
+      <p class="aviso-descuento" data-aviso-descuento></p>
+    </div>
+    <a class="boton boton--contorno" href="/combos/">Ver combos</a>
+  </section>
+
+  <div class="catalogo-buscador">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <label class="sr-solo" for="buscador-catalogo">Buscar productos</label>
+    <input type="search" id="buscador-catalogo" placeholder="Buscar productos…" data-buscador autocomplete="off">
+  </div>
+
+  <div class="catalogo-layout">
+    <div class="catalogo-filtros">
+      <button type="button" class="catalogo-filtros__resumen" aria-expanded="false" aria-controls="catalogo-filtros-cuerpo" data-boton-filtros>
+        Filtrar por <span class="catalogo-filtros__contador" data-contador-filtros hidden>0</span>
+      </button>
+      <div id="catalogo-filtros-cuerpo" class="catalogo-filtros__cuerpo" hidden data-filtros-cuerpo>
+        <fieldset class="catalogo-filtros__grupo">
+          <legend class="catalogo-filtros__titulo">Categoría</legend>
+          <label class="catalogo-filtros__opcion"><input type="radio" name="categoria" value="todas" checked data-filtro-categoria> Todos los perfumes</label>
+          <label class="catalogo-filtros__opcion"><input type="radio" name="categoria" value="femeninas" data-filtro-categoria> Fragancias femeninas</label>
+          <label class="catalogo-filtros__opcion"><input type="radio" name="categoria" value="masculinas" data-filtro-categoria> Fragancias masculinas</label>
+          <label class="catalogo-filtros__opcion"><input type="radio" name="categoria" value="unisex" data-filtro-categoria> Fragancias unisex</label>
+        </fieldset>
+        <fieldset class="catalogo-filtros__grupo">
+          <legend class="catalogo-filtros__titulo">Aroma</legend>
+          <label class="catalogo-filtros__opcion"><input type="checkbox" value="floral" data-filtro-aroma> Floral</label>
+          <label class="catalogo-filtros__opcion"><input type="checkbox" value="amaderado" data-filtro-aroma> Amaderado</label>
+          <label class="catalogo-filtros__opcion"><input type="checkbox" value="fresco" data-filtro-aroma> Fresco</label>
+          <label class="catalogo-filtros__opcion"><input type="checkbox" value="dulce" data-filtro-aroma> Dulce</label>
+          <label class="catalogo-filtros__opcion"><input type="checkbox" value="especiado" data-filtro-aroma> Especiado</label>
+        </fieldset>
+        <div class="catalogo-filtros__grupo">
+          <p class="catalogo-filtros__titulo">Tamaños</p>
+          <div class="catalogo-filtros__tamano"><span>30 ml</span><strong data-precio-tamano="30"></strong></div>
+          <div class="catalogo-filtros__tamano"><span>50 ml</span><strong data-precio-tamano="50"></strong></div>
+          <div class="catalogo-filtros__tamano"><span>100 ml</span><strong data-precio-tamano="100"></strong></div>
+        </div>
+        <button type="button" class="boton boton--contorno" data-limpiar-filtros>Limpiar filtros</button>
+      </div>
+    </div>
+
+    <div class="catalogo-resultados">
+      <p class="catalogo-conteo" data-conteo aria-live="polite"></p>
+      <div class="catalogo-grid" data-grid></div>
+      <div class="catalogo-sin-resultados" data-sin-resultados hidden>
+        <h2 class="catalogo-sin-resultados__titulo">No encontramos perfumes con esos filtros</h2>
+        <p class="catalogo-sin-resultados__texto">Prueba con otro aroma o con otra categoría.</p>
+        <button type="button" class="boton boton--oscuro" data-limpiar-filtros>Limpiar filtros</button>
+      </div>
+      <nav class="catalogo-paginacion" aria-label="Paginación" data-paginacion></nav>
+    </div>
+  </div>
+</main>
+<!-- include:footer -->
+<script type="module" src="/js/pages/catalog.js"></script>
+</body>
+</html>

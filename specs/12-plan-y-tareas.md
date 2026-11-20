@@ -28,8 +28,8 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T2.6 Tarjeta de perfume (CG-07).
 
 ## Fase 3 · Catálogo
-- [ ] T3.1 Página, filtros, búsqueda, paginación y URL (CA-01 a CA-04).
-- [ ] T3.2 Estado sin resultados y versión móvil (CA-06, CA-07).
+- [x] T3.1 Página, filtros, búsqueda, paginación y URL (CA-01 a CA-04).
+- [x] T3.2 Estado sin resultados y versión móvil (CA-06, CA-07).
 
 ## Fase 4 · Detalle (45 páginas generadas)
 - [ ] T4.1 `templates/perfume.html` y generación en el build (DE-05, JSON-LD).
