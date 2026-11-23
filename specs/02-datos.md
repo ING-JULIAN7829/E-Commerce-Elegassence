@@ -42,7 +42,7 @@ Los JSON de `data/` ya están generados y validados (45 perfumes, 7 combos). Có
 `nombreCampana` es interno: **no se muestra**. "Por separado" y "ahorro" se calculan, no se guardan.
 
 ## `envases.json`
-Mapa por tamaño (`"30"`, `"50"`, `"100"`) con `{ id, nombre, sobrecosto, incluido, imagen, provisional }`. Hoy provisional: nombres genéricos, sobrecosto 0, sin foto. Cuando Julián entregue los datos reales se reemplazan aquí y `provisional` pasa a `false`.
+Mapa por tamaño (`"30"`, `"50"`, `"100"`) con `{ id, nombre, sobrecosto, incluido, imagen, provisional }`. Nombres y fotos definidos (30 ml: Cristal · 50 ml: Ébano, Esfera · 100 ml: Azabache, Bruma). `ancho` y `alto` son los píxeles de la imagen (para evitar saltos de diseño). El envase `incluido` no suma; los otros llevan `sobrecosto`. `provisional: true` solo queda en los envases cuyo sobrecosto Julián aún no define; al definirlo pasa a `false`.
 
 ## `config.json`
 Marca, URL del sitio, WhatsApp (pedidos y reclamos), redes, `webhookUrl` (vacío = modo simulación), precios por tamaño, zonas y mínimos, tiempos, mensajes del banner, banderas (`resenas`, `blog`, `mostrarEtiquetasPlaceholder`, `pixelPurchaseCliente`), recomendados del inicio y combos del inicio. Todo el código lee de aquí; no se duplican números.

@@ -15,6 +15,7 @@ function cargarDatosReales() {
     combos: leer('combos.json'),
     envases: leer('envases.json'),
     config: leer('config.json'),
+    politicaTexto: readFileSync(path.join(raizProyecto, 'src', 'contenido', 'politica-de-datos.md'), 'utf8'),
   };
 }
 
@@ -129,6 +130,18 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
     datos.config.combosInicio = ['no-existe'];
     const { errores } = validarDatos(datos);
     assert.ok(errores.some((e) => e.includes('combosInicio')));
+  });
+
+  test('falla si el texto de la política no contiene config.politicas.datosVersion (LE-01)', () => {
+    const datos = cargarDatosReales();
+    datos.politicaTexto = datos.politicaTexto.replaceAll(datos.config.politicas.datosVersion, 'otra-version');
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('datosVersion')));
+  });
+
+  test('la política real contiene la versión vigente (LE-01)', () => {
+    const datos = cargarDatosReales();
+    assert.ok(datos.politicaTexto.includes(datos.config.politicas.datosVersion));
   });
 
   test('falla si aparece una palabra prohibida (con o sin tilde)', () => {

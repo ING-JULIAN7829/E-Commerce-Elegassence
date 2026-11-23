@@ -2,46 +2,56 @@
   "30": [
     {
       "id": "e30-1",
-      "nombre": "Envase estándar",
+      "nombre": "Cristal",
       "sobrecosto": 0,
       "incluido": true,
-      "imagen": null,
-      "provisional": true
+      "imagen": "img/envases/envase-30-cristal.webp",
+      "ancho": 1200,
+      "alto": 1200,
+      "provisional": false
     }
   ],
   "50": [
     {
       "id": "e50-1",
-      "nombre": "Envase 1",
+      "nombre": "Ébano",
       "sobrecosto": 0,
       "incluido": true,
-      "imagen": null,
-      "provisional": true
+      "imagen": "img/envases/envase-50-ebano.webp",
+      "ancho": 896,
+      "alto": 1200,
+      "provisional": false
     },
     {
       "id": "e50-2",
-      "nombre": "Envase 2",
+      "nombre": "Esfera",
       "sobrecosto": 0,
       "incluido": false,
-      "imagen": null,
+      "imagen": "img/envases/envase-50-esfera.webp",
+      "ancho": 670,
+      "alto": 1200,
       "provisional": true
     }
   ],
   "100": [
     {
       "id": "e100-1",
-      "nombre": "Envase 1",
+      "nombre": "Azabache",
       "sobrecosto": 0,
       "incluido": true,
-      "imagen": null,
-      "provisional": true
+      "imagen": "img/envases/envase-100-azabache.webp",
+      "ancho": 896,
+      "alto": 1200,
+      "provisional": false
     },
     {
       "id": "e100-2",
-      "nombre": "Envase 2",
+      "nombre": "Bruma",
       "sobrecosto": 0,
       "incluido": false,
-      "imagen": null,
+      "imagen": "img/envases/envase-100-bruma.webp",
+      "ancho": 670,
+      "alto": 1200,
       "provisional": true
     }
   ]

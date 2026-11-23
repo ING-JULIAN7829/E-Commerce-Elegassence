@@ -28,6 +28,7 @@ function validarDatosOFallar() {
     combos: leer('combos.json'),
     envases: leer('envases.json'),
     config: leer('config.json'),
+    politicaTexto: readFileSync(path.join(SRC, 'contenido', 'politica-de-datos.md'), 'utf8'),
   };
   const { errores, advertencias } = validarDatos(datos);
   for (const advertencia of advertencias) console.warn(`⚠ ${advertencia}`);
@@ -194,11 +195,15 @@ function renderizarTarjetasTamano(perfume, config) {
     .join('');
 }
 
-function renderizarEnvaseCard(envase, perfume) {
+function renderizarEnvaseCard(envase, perfume, tamano) {
   const deshabilitado = perfume.disponible === false ? 'disabled' : '';
   const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
+  // Con foto real: <img> con width/height del JSON (evita saltos de diseño). Sin foto: marcador.
+  const foto = envase.imagen
+    ? `<img class="detalle-envase__foto" src="/${envase.imagen}" alt="Envase ${envase.nombre} de ${tamano} ml" width="${envase.ancho}" height="${envase.alto}" loading="lazy" decoding="async">`
+    : `<span class="ph detalle-envase__foto" data-file="img/envases/${envase.id}.webp"></span>`;
   return `<button type="button" class="detalle-envase" role="radio" aria-checked="${envase.incluido}" data-envase-id="${envase.id}" data-sobrecosto="${envase.sobrecosto}" ${deshabilitado}>
-    <span class="ph detalle-envase__foto" data-file="${envase.imagen ?? `img/envases/${envase.id}.webp`}"></span>
+    ${foto}
     <span class="detalle-envase__nombre">${envase.nombre}</span>
     <span class="detalle-envase__costo">${nota}</span>
   </button>`;
@@ -211,7 +216,7 @@ function renderizarSeccionesEnvase(perfume, envases) {
   </div>`;
   const seccionesGrandes = [50, 100]
     .map((tamano) => {
-      const tarjetas = (envases[String(tamano)] ?? []).map((envase) => renderizarEnvaseCard(envase, perfume)).join('');
+      const tarjetas = (envases[String(tamano)] ?? []).map((envase) => renderizarEnvaseCard(envase, perfume, tamano)).join('');
       return `<div class="detalle-envase-seccion" data-tamano-contenido="${tamano}" hidden>
         <h2 class="detalle-info__subtitulo">Elige tu envase</h2>
         <div class="detalle-envases" role="radiogroup" aria-label="Envase">${tarjetas}</div>

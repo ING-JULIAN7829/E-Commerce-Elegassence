@@ -6,6 +6,7 @@ Dos páginas estáticas, con el mismo encabezado y pie. El texto final está en 
 - URL: `/politica-de-datos/`. Fuente: `contenido/politica-de-datos.md`.
 - Enlaces desde: casilla del checkout, pie ("Política de privacidad" y "Política de datos").
 - La versión (`config.politicas.datosVersion`, hoy `2026-11-v1`) se incluye en cada pedido como `consentimiento.version`.
+- Vigencia: indefinida desde el día de lanzamiento (25 de noviembre de 2026); cada cambio lleva versión y fecha nuevas. **Regla de cambios:** al editar `contenido/politica-de-datos.md` se sube `datosVersion` en `config.json` y la línea "Versión · Última actualización" del texto en el mismo commit. `npm run validate` falla si el texto no contiene el valor de `datosVersion`. Si el lanzamiento se mueve de día, se cambia la fecha "Vigente desde" y "Última actualización".
 - Indexable. Título: "Política de tratamiento de datos · Elegassence".
 
 ## LE-02 Cambios y entregas
@@ -16,4 +17,4 @@ Dos páginas estáticas, con el mismo encabezado y pie. El texto final está en 
 ## Criterios
 - Ambas páginas existen, se ven bien en móvil y desktop, tienen una sola `<h1>` y pasan Lighthouse ≥ 95 en accesibilidad y SEO.
 - Los números de WhatsApp salen de `config.whatsapp`; si cambian en el config, cambian en las páginas.
-- Los textos entre `<!-- CONFIRMAR -->` (hoy solo la fecha de vigencia de la política de datos) se muestran tal cual y quedan listados en `PENDIENTES.md`.
+- No quedan textos entre `<!-- CONFIRMAR -->`; si aparece alguno, se lista en `PENDIENTES.md`.

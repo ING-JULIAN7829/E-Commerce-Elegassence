@@ -32,9 +32,9 @@ export function buscarPalabrasProhibidas(valor, origen) {
 
 /**
  * Valida los 4 JSON de datos y devuelve errores (bloquean) y advertencias (no bloquean).
- * @param {{perfumes: any[], combos: any[], envases: Record<string, any[]>, config: any}} datos
+ * @param {{perfumes: any[], combos: any[], envases: Record<string, any[]>, config: any, politicaTexto?: string}} datos
  */
-export function validarDatos({ perfumes, combos, envases, config }) {
+export function validarDatos({ perfumes, combos, envases, config, politicaTexto }) {
   const errores = [];
   const advertencias = [];
 
@@ -106,6 +106,16 @@ export function validarDatos({ perfumes, combos, envases, config }) {
     }
   }
 
+  // LE-01: el texto de la política debe contener la versión vigente (config.politicas.datosVersion).
+  if (politicaTexto !== undefined) {
+    const version = config.politicas?.datosVersion;
+    if (!version) {
+      errores.push('config.politicas.datosVersion no está definido.');
+    } else if (!politicaTexto.includes(version)) {
+      errores.push(`contenido/politica-de-datos.md no contiene la versión "${version}" de config.politicas.datosVersion.`);
+    }
+  }
+
   // 5. Palabras prohibidas en cualquier texto de los 4 archivos
   errores.push(...buscarPalabrasProhibidas(perfumes, 'perfumes.json'));
   errores.push(...buscarPalabrasProhibidas(combos, 'combos.json'));
@@ -151,6 +161,7 @@ function cargarDatos(raizDatos) {
     combos: leer('combos.json'),
     envases: leer('envases.json'),
     config: leer('config.json'),
+    politicaTexto: readFileSync(path.join(raizDatos, '..', 'contenido', 'politica-de-datos.md'), 'utf8'),
   };
 }
 

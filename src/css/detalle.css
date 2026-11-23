@@ -183,9 +183,14 @@
   cursor: not-allowed;
 }
 .detalle-envase__foto {
-  width: 56px;
+  width: 72px;
+  height: auto; /* la proporción sale de width/height del <img> */
   aspect-ratio: 1 / 1;
+  object-fit: contain;
   border-radius: var(--radius-sm);
+}
+img.detalle-envase__foto {
+  aspect-ratio: auto;
 }
 .detalle-envase__nombre {
   font-size: 14px;

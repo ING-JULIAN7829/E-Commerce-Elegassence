@@ -3,7 +3,7 @@
 **Responsable del tratamiento:** Julian Joel Jimenez Cardenas, que opera la marca Elegassence.
 **Domicilio:** Bogotá D.C., Colombia.
 **Correo:** juliaaan7829@gmail.com
-**WhatsApp:** +57 3194316780
+**WhatsApp:** +57 3212760061
 
 ## Marco legal
 Esta política se rige por la Ley 1581 de 2012, el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y las demás normas que los modifiquen.
@@ -30,16 +30,24 @@ Usamos proveedores que tratan los datos por encargo nuestro: Google (hoja de cá
 Como titular puedes conocer, actualizar y rectificar tus datos; pedir prueba de la autorización que nos diste; saber cómo usamos tus datos; presentar quejas ante la Superintendencia de Industria y Comercio; revocar la autorización o pedir la supresión de tus datos cuando no exista un deber legal de conservarlos; y acceder gratis a tus datos.
 
 ## Cómo ejercer tus derechos
-Escribe a juliaaan7829@gmail.com o por WhatsApp al +57 3194316780, con tu nombre, tu celular y lo que solicitas.
+Escribe a juliaaan7829@gmail.com o por WhatsApp al +57 3212760061, con tu nombre, tu celular y lo que solicitas.
 - **Consultas:** respondemos en máximo 10 días hábiles (prorrogables 5 días hábiles más, avisándote).
 - **Reclamos:** respondemos en máximo 15 días hábiles (prorrogables 8 días hábiles más, avisándote).
 
 ## Cuánto tiempo guardamos tus datos
-El tiempo necesario para las finalidades de esta política y para cumplir obligaciones legales. Después los eliminamos o anonimizamos.
+- **Datos de contacto y entrega** (nombre, celular, dirección, ciudad): mientras tengas un pedido en curso y hasta 2 años después de tu último pedido, para atender consultas, soporte y reposiciones. Después los eliminamos o anonimizamos.
+- **Registro de ventas** (pedido y pago): el plazo que exijan las normas contables y tributarias. Si pides eliminar tus datos, borramos los de contacto, pero este registro se conserva por obligación legal.
+- **Datos de navegación y medición**: los trata Meta bajo sus propias políticas; nosotros no los guardamos.
 
 ## Seguridad
 Aplicamos medidas razonables para proteger tus datos: acceso restringido a los registros de pedidos y conexiones cifradas.
 
-## Vigencia
-Esta política rige desde el 25 de noviembre de 2026. <!-- CONFIRMAR: fecha real de publicación -->
-Versión: 2026-11-v1. Si la cambiamos, publicaremos la nueva versión en esta página.
+## Vigencia y cambios
+- **Vigente desde:** 25 de noviembre de 2026.
+- **Duración:** indefinida. Sigue vigente hasta que la reemplacemos por una nueva versión.
+- **Vigencia de la base de datos:** la base de datos de pedidos se mantiene mientras opere Elegassence, y cada dato se conserva solo el tiempo indicado en la sección anterior.
+- **Cambios menores** (redacción, canales de contacto, proveedores): publicamos la nueva versión en esta página, con su fecha y número.
+- **Cambios importantes** (quién es el responsable o para qué usamos tus datos): te avisamos por WhatsApp o correo antes de aplicarlos y te pedimos de nuevo tu autorización. En cada pedido nuevo vuelves a aceptar la versión vigente.
+- **Versiones anteriores:** las guardamos y puedes pedirlas por WhatsApp o correo.
+
+**Versión:** 2026-11-v1 · **Última actualización:** 25 de noviembre de 2026
