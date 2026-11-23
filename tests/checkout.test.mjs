@@ -173,9 +173,25 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-11-20T20:04:05.000Z') });
     const mensaje = construirMensajeWhatsApp(pedido);
     assert.ok(mensaje.includes('• Trío Esencia × 1 — $65.000'));
-    assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml)'));
-    assert.ok(mensaje.includes('   - Versace Eros (30 ml)'));
-    assert.ok(mensaje.includes('   - Dior Sauvage (30 ml)'));
+    assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml · Cristal)'));
+    assert.ok(mensaje.includes('   - Versace Eros (30 ml · Cristal)'));
+    assert.ok(mensaje.includes('   - Dior Sauvage (30 ml · Cristal)'));
+  });
+
+  test('un combo con envase por fragancia lo trae en el pedido y en el mensaje', () => {
+    const e2 = datos.envases['50'][1];
+    const e1 = datos.envases['50'][0];
+    const estado = estadoBase({
+      carrito: {
+        lineas: [{ key: 'c', tipo: 'combo', comboId: 'trio-elegante', fragancias: ['lattafa-khamrah', 'versace-eros', 'dior-sauvage'], envases: [e1.id, e2.id, e1.id], cantidad: 1 }],
+      },
+    });
+    const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-11-20T20:04:05.000Z') });
+    const [item] = pedido.items;
+    assert.deepEqual(item.fragancias.map((f) => f.envaseId), [e1.id, e2.id, e1.id]);
+    assert.equal(item.fragancias[1].envaseNombre, e2.nombre);
+    const mensaje = construirMensajeWhatsApp(pedido);
+    assert.ok(mensaje.includes(`   - Versace Eros (50 ml · ${e2.nombre})`));
   });
 
   test('con cantidad > 1 en un perfume suelto, se muestra "× cantidad"', () => {

@@ -210,3 +210,24 @@ describe('escucharCambiosEntrePestanas', () => {
     assert.doesNotThrow(limpiar);
   });
 });
+
+describe('combos con envases (RN-07b)', () => {
+  test('mismas fragancias con distintos envases son líneas distintas', () => {
+    let carrito = crearCarritoVacio();
+    carrito = agregarLineaCombo(carrito, { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], envases: ['e50-1', 'e50-1', 'e50-1'], cantidad: 1 });
+    carrito = agregarLineaCombo(carrito, { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], envases: ['e50-1', 'e50-2', 'e50-1'], cantidad: 1 });
+    assert.equal(carrito.lineas.length, 2);
+  });
+
+  test('mismas fragancias y mismos envases se funden', () => {
+    const datos = { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], envases: ['e50-1', 'e50-2', 'e50-1'], cantidad: 1 };
+    let carrito = agregarLineaCombo(crearCarritoVacio(), datos);
+    carrito = agregarLineaCombo(carrito, datos);
+    assert.equal(carrito.lineas.length, 1);
+    assert.equal(carrito.lineas[0].cantidad, 2);
+  });
+
+  test('la clave sin envases conserva el formato anterior (compatibilidad con carritos guardados)', () => {
+    assert.equal(idLineaCombo('trio-esencia', ['a', 'b']), 'combo:trio-esencia:a,b');
+  });
+});

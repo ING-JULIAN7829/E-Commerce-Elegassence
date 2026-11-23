@@ -40,14 +40,14 @@ Navegador ──(1) POST pedido──► Webhook n8n ──► Google Sheets (fi
       "envaseId": "e50-2", "envaseNombre": "Envase 2", "cantidad": 1,
       "precioUnitario": 37000, "sobrecosto": 0, "totalLinea": 37000, "precioAplicado": "descuento" },
     { "tipo": "combo", "comboId": "trio-esencia", "nombre": "Trío Esencia", "cantidad": 1,
-      "fragancias": [ { "perfumeId": "lattafa-khamrah", "nombre": "Lattafa Khamrah", "tamanoMl": 30 } ],
+      "fragancias": [ { "perfumeId": "lattafa-khamrah", "nombre": "Lattafa Khamrah", "tamanoMl": 30, "envaseId": "e30-1", "envaseNombre": "Cristal", "sobrecosto": 0 } ],
       "precioUnitario": 65000, "totalLinea": 65000, "precioAplicado": "fijo" }
   ],
   "totales": { "subtotal": 102000, "descuentoActivo": true, "ahorro": 0, "total": 102000 },
   "consentimiento": { "datos": true, "version": "2026-11-v1", "aceptadoEn": "2026-11-20T15:04:05-05:00" }
 }
 ```
-- `envio.costo`: `"gratis"` o `"por_confirmar"`. `envaseNombre`/`sobrecosto` solo en perfumes.
+- `envio.costo`: `"gratis"` o `"por_confirmar"`. En perfumes, `envaseNombre`/`sobrecosto` van en el item; en combos van en cada fragancia (envase por espacio, RN-07b) y el item trae el `sobrecosto` total de la línea.
 - `origen.fbp` y `fbc`: valor de las cookies `_fbp` y `_fbc`; si `_fbc` no existe y la URL trae `fbclid`, construir `fb.1.{timestamp ms}.{fbclid}`. UTM: de los parámetros de la primera visita (se guardan en `sessionStorage` al cargar cualquier página).
 - `pedidoId`: ver RN-11. Es también el `event_id` del evento Purchase.
 - `creadoEn` con zona horaria de Bogotá (`-05:00`).
@@ -67,8 +67,8 @@ Hola, quiero confirmar mi pedido {pedidoId} 🛍️
 *Pedido:*
 • {nombre} {tamaño} ml{ · envase}{ × cantidad} — {precio línea}
 • {combo} × {cantidad} — {precio línea}
-   - {fragancia 1} ({tamaño} ml)
-   - {fragancia 2} ({tamaño} ml)
+   - {fragancia 1} ({tamaño} ml · {envase})
+   - {fragancia 2} ({tamaño} ml · {envase})
 
 *Productos:* {subtotal}
 *Envío:* {Gratis | Se confirma por WhatsApp}

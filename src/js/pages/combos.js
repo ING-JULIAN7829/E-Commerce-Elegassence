@@ -5,7 +5,9 @@ import {
   obtenerComposicionCombo,
   generarDescripcionCombo,
   validarSeleccionCombo,
+  resolverEnvasesCombo,
 } from '../core/pricing.js';
+import { crearEstadoEnvases, idsEnvasesDe, renderizarEnvasesCombo } from '../ui/combo-envases.js';
 import { agregarLineaCombo, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { formatearPesos, formatearPorcentaje } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -44,7 +46,7 @@ export function iniciarCombos(raiz = document) {
   if (!grid || !panelCuerpo) return;
 
   cargarDatosTienda().then((datos) => {
-    const { combos, perfumes, config } = datos;
+    const { combos, perfumes, config, envases } = datos;
     const combosOrdenados = [...combos].sort((a, b) => a.orden - b.orden);
     const perfumesDisponibles = perfumes.filter((p) => p.disponible !== false);
 
@@ -53,11 +55,13 @@ export function iniciarCombos(raiz = document) {
     let filtro = 'todos';
     let seleccionFragancias = [];
     let erroresActuales = null;
+    let estadoEnvases = crearEstadoEnvases(); // RN-07b: mismo envase para todas o uno por fragancia
 
     function reiniciarSeleccion() {
       const combo = combosOrdenados.find((c) => c.id === comboElegidoId);
       seleccionFragancias = combo ? combo.espacios.map(() => null) : [];
       erroresActuales = null;
+      estadoEnvases = crearEstadoEnvases();
     }
     reiniciarSeleccion();
 
@@ -139,7 +143,7 @@ export function iniciarCombos(raiz = document) {
       ]);
     }
 
-    function renderizarPanel() {
+    function renderizarPanel(focoId) {
       panelCuerpo.textContent = '';
       const combo = combosOrdenados.find((c) => c.id === comboElegidoId);
       if (!combo) {
@@ -147,6 +151,8 @@ export function iniciarCombos(raiz = document) {
         return;
       }
       const { porSeparado, ahorro } = calcularAhorroCombo(combo, config);
+      const idsEnvases = idsEnvasesDe(combo, estadoEnvases, envases);
+      const sobrecosto = resolverEnvasesCombo(combo, idsEnvases, envases).reduce((suma, e) => suma + e.sobrecosto, 0);
 
       const selectores = combo.espacios.map((_, i) => renderizarSelectorFragancia(combo, i));
 
@@ -172,7 +178,7 @@ export function iniciarCombos(raiz = document) {
         }
         const actualizado = agregarLineaCombo(
           cargarCarrito(),
-          { comboId: combo.id, fragancias: [...seleccionFragancias], cantidad: 1 },
+          { comboId: combo.id, fragancias: [...seleccionFragancias], envases: idsEnvases, cantidad: 1 },
           config.carrito?.maxCantidadPorLinea ?? 10
         );
         guardarCarrito(actualizado);
@@ -187,6 +193,7 @@ export function iniciarCombos(raiz = document) {
         crear('p', { className: 'combos-panel__descripcion', texto: generarDescripcionCombo(combo) }),
         ...selectores,
         crear('p', { className: 'combos-panel__nota', texto: 'Cada fragancia del combo debe ser distinta.' }),
+        renderizarEnvasesCombo({ combo, envases, estado: estadoEnvases, alCambiar: renderizarPanel }),
         crear('div', { className: 'combos-resumen' }, [
           crear('div', { className: 'combos-resumen__fila' }, [
             crear('span', { texto: 'Por separado' }),
@@ -196,14 +203,21 @@ export function iniciarCombos(raiz = document) {
             crear('span', { texto: 'Ahorras' }),
             crear('span', { texto: formatearPesos(ahorro) }),
           ]),
+          sobrecosto > 0
+            ? crear('div', { className: 'combos-resumen__fila' }, [
+                crear('span', { texto: 'Envases con costo adicional' }),
+                crear('span', { texto: `+ ${formatearPesos(sobrecosto)}` }),
+              ])
+            : null,
           crear('div', { className: 'combos-resumen__fila combos-resumen__total' }, [
             crear('span', { texto: 'Total del combo' }),
-            crear('span', { texto: formatearPesos(combo.precio) }),
+            crear('span', { texto: formatearPesos(combo.precio + sobrecosto) }),
           ]),
         ]),
         errorGeneral,
         botonAgregar
       );
+      if (focoId) panelCuerpo.querySelector(`[data-foco="${focoId}"]`)?.focus();
     }
 
     function elegirCombo(comboId) {

@@ -9,6 +9,8 @@ import {
   obtenerComposicionCombo,
   generarDescripcionCombo,
   validarSeleccionCombo,
+  resolverEnvasesCombo,
+  calcularSobrecostoCombo,
 } from '../src/js/core/pricing.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,5 +245,60 @@ describe('validarSeleccionCombo (CB-04)', () => {
 
   test('con todas las fragancias distintas y completas, es válido', () => {
     assert.deepEqual(validarSeleccionCombo(['a', 'b', 'c']), { valido: true });
+  });
+});
+
+describe('combos con envase por fragancia o igual para todas (RN-07b)', () => {
+  const trio = combos.find((c) => c.id === 'trio-elegante'); // 3 × 50 ml
+  const trilogia = combos.find((c) => c.id === 'trilogia-elegassence'); // 30 + 50 + 100
+  const conSobrecosto = {
+    ...envases,
+    50: [envases['50'][0], { ...envases['50'][1], sobrecosto: 4000 }],
+    100: [envases['100'][0], { ...envases['100'][1], sobrecosto: 6000 }],
+  };
+  const datosSobre = { ...datos, envases: conSobrecosto };
+  const [inc50, extra50] = conSobrecosto['50'];
+  const [inc100, extra100] = conSobrecosto['100'];
+  const fragancias = (combo) => combo.espacios.map((_, i) => perfumes[i].id);
+
+  test('sin envases elegidos se usa el envase incluido de cada tamaño (sin sobrecosto)', () => {
+    const envs = resolverEnvasesCombo(trilogia, undefined, conSobrecosto);
+    assert.deepEqual(envs.map((e) => e.id), [envases['30'][0].id, inc50.id, inc100.id]);
+    assert.equal(calcularSobrecostoCombo(trilogia, undefined, conSobrecosto), 0);
+  });
+
+  test('el mismo envase para todos: 3 × 50 ml con el envase no incluido suma 3 sobrecostos', () => {
+    const ids = [extra50.id, extra50.id, extra50.id];
+    assert.equal(calcularSobrecostoCombo(trio, ids, conSobrecosto), 12000);
+  });
+
+  test('envase por fragancia: cada espacio suma solo su propio sobrecosto', () => {
+    const ids = [extra50.id, inc50.id, extra50.id];
+    assert.equal(calcularSobrecostoCombo(trio, ids, conSobrecosto), 8000);
+  });
+
+  test('un id de envase de otro tamaño se ignora y cae al incluido', () => {
+    const envs = resolverEnvasesCombo(trio, [extra100.id, inc50.id, inc50.id], conSobrecosto);
+    assert.equal(envs[0].id, inc50.id);
+    assert.equal(envs[0].sobrecosto, 0);
+  });
+
+  test('la línea suma los sobrecostos al precio fijo y la referencia también los cuenta', () => {
+    const linea = { key: 'c', tipo: 'combo', comboId: trilogia.id, fragancias: fragancias(trilogia), envases: [envases['30'][0].id, extra50.id, extra100.id], cantidad: 2 };
+    const r = calcularCarrito([linea], 'bogota', datosSobre);
+    const [l] = r.lineas;
+    assert.equal(l.precioAplicado, 'fijo');
+    assert.equal(l.precioUnitario, trilogia.precio);
+    assert.equal(l.sobrecosto, 10000);
+    assert.equal(l.totalLinea, (trilogia.precio + 10000) * 2);
+    assert.equal(r.referencia, (trilogia.precio + 10000) * 2);
+    assert.equal(l.envases.length, 3);
+    assert.match(l.detalle, new RegExp(`\(${extra50.nombre}\)`));
+  });
+
+  test('una línea antigua sin `envases` sigue calculándose con los envases incluidos', () => {
+    const linea = { key: 'old', tipo: 'combo', comboId: trio.id, fragancias: fragancias(trio), cantidad: 1 };
+    const r = calcularCarrito([linea], 'bogota', datosSobre);
+    assert.equal(r.lineas[0].totalLinea, trio.precio);
   });
 });

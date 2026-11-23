@@ -14,8 +14,10 @@ export function idLineaPerfume(perfumeId, tamano, envaseId) {
   return `perfume:${perfumeId}:${tamano}:${envaseId}`;
 }
 
-export function idLineaCombo(comboId, fragancias) {
-  return `combo:${comboId}:${fragancias.join(',')}`;
+/** Identidad de una línea de combo: fragancias en orden y, si se indican, el envase de cada espacio (RN-07b). */
+export function idLineaCombo(comboId, fragancias, envases = []) {
+  const base = `combo:${comboId}:${fragancias.join(',')}`;
+  return envases.length > 0 ? `${base}:${envases.join(',')}` : base;
 }
 
 export function crearCarritoVacio() {
@@ -39,10 +41,13 @@ export function agregarLineaPerfume(carrito, { perfumeId, tamano, envaseId, cant
   return agregarLinea(carrito, { key, tipo: 'perfume', perfumeId, tamano, envaseId, cantidad }, maxCantidad);
 }
 
-/** Agrega (o fusiona) una línea de combo; `fragancias` debe venir en el orden elegido. */
-export function agregarLineaCombo(carrito, { comboId, fragancias, cantidad = 1 }, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
-  const key = idLineaCombo(comboId, fragancias);
-  return agregarLinea(carrito, { key, tipo: 'combo', comboId, fragancias: [...fragancias], cantidad }, maxCantidad);
+/**
+ * Agrega (o fusiona) una línea de combo; `fragancias` debe venir en el orden elegido y `envases`
+ * (opcional) trae un id de envase por espacio, en el mismo orden.
+ */
+export function agregarLineaCombo(carrito, { comboId, fragancias, envases = [], cantidad = 1 }, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
+  const key = idLineaCombo(comboId, fragancias, envases);
+  return agregarLinea(carrito, { key, tipo: 'combo', comboId, fragancias: [...fragancias], envases: [...envases], cantidad }, maxCantidad);
 }
 
 export function establecerCantidad(carrito, key, cantidad, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
@@ -83,14 +88,14 @@ function serializar(carrito) {
   return carrito.lineas.map((linea) =>
     linea.tipo === 'perfume'
       ? { tipo: 'perfume', perfumeId: linea.perfumeId, tamano: linea.tamano, envaseId: linea.envaseId, cantidad: linea.cantidad }
-      : { tipo: 'combo', comboId: linea.comboId, fragancias: linea.fragancias, cantidad: linea.cantidad }
+      : { tipo: 'combo', comboId: linea.comboId, fragancias: linea.fragancias, envases: linea.envases ?? [], cantidad: linea.cantidad }
   );
 }
 
 function reconstruirLinea(guardada) {
   return guardada.tipo === 'perfume'
     ? { ...guardada, key: idLineaPerfume(guardada.perfumeId, guardada.tamano, guardada.envaseId) }
-    : { ...guardada, key: idLineaCombo(guardada.comboId, guardada.fragancias) };
+    : { ...guardada, envases: guardada.envases ?? [], key: idLineaCombo(guardada.comboId, guardada.fragancias, guardada.envases ?? []) };
 }
 
 /** Guarda solo ids y cantidades en `localStorage` (clave `eg_cart_v1`). No falla si no hay localStorage. */

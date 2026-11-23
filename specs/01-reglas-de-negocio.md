@@ -69,7 +69,16 @@ Ejemplos que deben ser pruebas automáticas:
 - El primero de cada tamaño está **incluido**; el segundo puede tener sobrecosto (`sobrecosto` en `envases.json`).
 - Hoy nombres, fotos y sobrecostos son provisionales (`provisional: true`).
 - El envase seleccionado forma parte de la identidad de la línea del carrito.
-- Los combos usan siempre el envase incluido (no hay selector de envase en combos).
+
+## RN-07b Envases en combos
+- Cada espacio de un combo tiene un envase del **tamaño de ese espacio** (los de `envases.json`). Por defecto rige el envase incluido de cada tamaño.
+- El cliente elige entre dos modos en el panel "Arma tu combo":
+  1. **Mismo envase para todas**: un envase por tamaño, que se aplica a todas las fragancias de ese tamaño (en `3 × 50 ml`, un solo envase de 50 ml para las tres).
+  2. **Elegir por fragancia**: un envase para cada fragancia (envase personalizado).
+- El selector de modo solo aparece cuando hay tamaños con varias fragancias y más de un envase; si cada tamaño aparece una sola vez (por ejemplo `30 + 50 + 100 ml`) se elige directamente el envase de cada tamaño, y si el combo solo tiene tamaños con un único envase (30 ml) no hay selector.
+- Al cambiar de modo se conserva lo ya elegido.
+- **Precio:** el combo mantiene su precio fijo; el **sobrecosto** de cada envase no incluido se suma por espacio (`precio + Σ sobrecostos`). El sobrecosto cuenta para la `referencia` del mínimo (RN-04) y nunca lleva descuento, igual que en perfumes sueltos. Sin sobrecosto definido (hoy P1) suma $0.
+- **Identidad de línea:** `comboId + fragancias (en orden) + envase de cada espacio`. Mismas fragancias con distintos envases son líneas distintas; iguales se fusionan. Las líneas guardadas sin `envases` se interpretan con los envases incluidos.
 
 ## RN-08 Combos
 - Hay 7 combos con precio fijo (ver `combos.json`). El nombre navideño (`nombreCampana`) **no se muestra** en la web.
@@ -78,7 +87,7 @@ Ejemplos que deben ser pruebas automáticas:
 - Los combos de 2 unidades que se usan en conversaciones de WhatsApp **no** forman parte de la web.
 
 ## RN-09 Carrito
-- Línea de perfume = `perfumeId + tamaño + envaseId`. Línea de combo = `comboId + fragancias elegidas (en orden)`. Agregar una línea igual suma cantidad.
+- Línea de perfume = `perfumeId + tamaño + envaseId`. Línea de combo = `comboId + fragancias elegidas (en orden) + envase de cada espacio` (RN-07b). Agregar una línea igual suma cantidad.
 - Cantidad por línea: de 1 a 10 (`config.carrito.maxCantidadPorLinea`).
 - Persistencia en `localStorage` con clave `eg_cart_v1`. Se guardan solo ids y cantidades. Al cargar se descartan líneas cuyo perfume ya no exista o no esté disponible, y se avisa con un toast.
 - Se sincroniza entre pestañas con el evento `storage`.

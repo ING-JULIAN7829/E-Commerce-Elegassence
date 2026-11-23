@@ -3,10 +3,36 @@
 // y devuelven números listos para pintar; nunca leen `fetch` ni `localStorage` por su cuenta.
 
 /**
+ * Envase de cada espacio de un combo (RN-07b). `envasesElegidos` es un arreglo de ids, uno por
+ * espacio y en el mismo orden que `combo.espacios`; si falta o no corresponde al tamaño del
+ * espacio, se usa el envase incluido de ese tamaño. Función pura.
+ * @returns {Array<{id: string, nombre: string, tamanoMl: number, sobrecosto: number, incluido: boolean}>}
+ */
+export function resolverEnvasesCombo(combo, envasesElegidos, envases) {
+  return combo.espacios.map((tamano, i) => {
+    const disponibles = envases[String(tamano)] ?? [];
+    const elegido = disponibles.find((e) => e.id === envasesElegidos?.[i]);
+    const envase = elegido ?? disponibles.find((e) => e.incluido) ?? disponibles[0];
+    return {
+      id: envase?.id ?? '',
+      nombre: envase?.nombre ?? '',
+      tamanoMl: tamano,
+      sobrecosto: envase?.sobrecosto ?? 0,
+      incluido: envase?.incluido ?? true,
+    };
+  });
+}
+
+/** Suma de sobrecostos de los envases elegidos de un combo (nunca lleva descuento). */
+export function calcularSobrecostoCombo(combo, envasesElegidos, envases) {
+  return resolverEnvasesCombo(combo, envasesElegidos, envases).reduce((suma, e) => suma + e.sobrecosto, 0);
+}
+
+/**
  * Calcula el carrito completo (RN-04, opción B).
  * @param {Array} items Líneas del carrito (forma de core/cart.js): perfume
  *   `{ key, tipo:'perfume', perfumeId, tamano, envaseId, cantidad }` o combo
- *   `{ key, tipo:'combo', comboId, fragancias, cantidad }`.
+ *   `{ key, tipo:'combo', comboId, fragancias, envases?, cantidad }` (`envases`: un id por espacio).
  * @param {'bogota'|'nacional'} zona
  * @param {{perfumes: any[], combos: any[], envases: Record<string, any[]>, config: any}} datos
  */
@@ -27,14 +53,16 @@ export function calcularCarrito(items, zona, datos) {
       return { item, envase, precios, sobrecosto };
     }
     const combo = combosPorId.get(item.comboId);
-    referencia += combo.precio * item.cantidad;
-    return { item, combo };
+    const envasesCombo = resolverEnvasesCombo(combo, item.envases, envases);
+    const sobrecostoCombo = envasesCombo.reduce((suma, e) => suma + e.sobrecosto, 0);
+    referencia += (combo.precio + sobrecostoCombo) * item.cantidad;
+    return { item, combo, envasesCombo, sobrecosto: sobrecostoCombo };
   });
 
   const descuentoActivo = referencia >= minimo;
 
   let deltaSueltos = 0;
-  const lineas = preparadas.map(({ item, envase, precios, sobrecosto, combo }) => {
+  const lineas = preparadas.map(({ item, envase, precios, sobrecosto, combo, envasesCombo }) => {
     if (item.tipo === 'perfume') {
       const perfume = perfumesPorId.get(item.perfumeId);
       const precioAplicado = descuentoActivo ? 'descuento' : 'regular';
@@ -55,7 +83,10 @@ export function calcularCarrito(items, zona, datos) {
         tachadoUnitario,
       };
     }
-    const nombresFragancias = item.fragancias.map((id) => perfumesPorId.get(id)?.nombre ?? id);
+    const nombresFragancias = item.fragancias.map((id, i) => {
+      const nombre = perfumesPorId.get(id)?.nombre ?? id;
+      return envasesCombo[i]?.nombre ? `${nombre} (${envasesCombo[i].nombre})` : nombre;
+    });
     return {
       key: item.key,
       tipo: 'combo',
@@ -63,10 +94,11 @@ export function calcularCarrito(items, zona, datos) {
       detalle: nombresFragancias.join(', '),
       cantidad: item.cantidad,
       precioUnitario: combo.precio,
-      sobrecosto: 0,
-      totalLinea: combo.precio * item.cantidad,
+      sobrecosto,
+      totalLinea: (combo.precio + sobrecosto) * item.cantidad,
       precioAplicado: 'fijo',
       tachadoUnitario: null,
+      envases: envasesCombo,
     };
   });
 

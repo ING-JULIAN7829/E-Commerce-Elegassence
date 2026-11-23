@@ -76,8 +76,12 @@ function construirItem(linea, calculada, perfumesPorId, envasesPorId, combosPorI
       perfumeId,
       nombre: perfumesPorId.get(perfumeId)?.nombre ?? perfumeId,
       tamanoMl: combo?.espacios?.[indice] ?? null,
+      envaseId: calculada.envases?.[indice]?.id ?? '',
+      envaseNombre: calculada.envases?.[indice]?.nombre ?? '',
+      sobrecosto: calculada.envases?.[indice]?.sobrecosto ?? 0,
     })),
     precioUnitario: calculada.precioUnitario,
+    sobrecosto: calculada.sobrecosto,
     totalLinea: calculada.totalLinea,
     precioAplicado: calculada.precioAplicado,
   };

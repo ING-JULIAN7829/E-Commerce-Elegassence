@@ -260,3 +260,97 @@
     top: var(--space-4);
   }
 }
+
+/* Envases del combo (RN-07b): mismo envase para todas o uno por fragancia. */
+.combos-envases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.combos-envases__titulo {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.combos-envases__modos {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.combos-envases__modo {
+  flex: 1 1 140px;
+  min-height: var(--target-min);
+  border-radius: var(--radius-pill);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.combos-envases__modo[aria-checked='true'] {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+}
+.combos-envases__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.combos-envases__etiqueta {
+  font-size: 14px;
+  font-weight: 600;
+}
+.combos-envases__opciones {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.combos-envase {
+  flex: 1 1 130px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.combos-envase[aria-checked='true'] {
+  border-color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+}
+.combos-envase__foto {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--white);
+}
+.combos-envase__nombre {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.combos-envase__costo {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.combos-envase:focus-visible,
+.combos-envases__modo:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
