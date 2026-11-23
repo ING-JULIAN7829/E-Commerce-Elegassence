@@ -18,9 +18,9 @@ Título: "Finalizar" (300) + "pedido" (500). Tres tarjetas numeradas:
 | Celular (placeholder "Ej. 300 000 0000") | se aceptan espacios, guiones y prefijo +57/57; debe quedar en 10 dígitos y empezar por 3 | "Escribe tu celular." (vacío) · "Escribe un celular válido: 10 dígitos que empiecen por 3." |
 
 **2 · Envío**
-- Selector de destino (CG-03): **Bogotá / Otra ciudad**. Es el mismo valor del carrito; cambiarlo aquí lo cambia allí.
+- Selector de destino (CG-03): **Bogotá / Otra ciudad**. Es el mismo valor del carrito: cambiarlo aquí lo cambia allí y, si se cambia desde el carrito desplegable estando en esta página, el checkout se actualiza solo (evento `eg:zone-changed`). Al repintarse conserva el foco.
 - Dirección de envío (placeholder "Calle, número y barrio"): obligatoria, ≥ 5 caracteres. Error: "Escribe la dirección."
-- Ciudad (placeholder "Tu ciudad"): solo visible con "Otra ciudad"; obligatoria. Error: "Escribe la ciudad." Con "Bogotá" la ciudad se envía como "Bogotá D.C.".
+- Ciudad (placeholder "Tu ciudad"): **siempre visible**, como en el diseño. Con "Bogotá" va fija en "Bogotá D.C." y de solo lectura; con "Otra ciudad" queda vacía y es obligatoria. Error: "Escribe la ciudad."
 - Texto de apoyo (dinámico):
   - Bogotá: "Domicilio en Bogotá. Preparación y entrega en máximo 3 días hábiles."
   - Otra ciudad: "Envíos nacionales. El tiempo y el costo del envío se confirman por WhatsApp."
@@ -31,7 +31,7 @@ Título: "Finalizar" (300) + "pedido" (500). Tres tarjetas numeradas:
 - Texto: "No pagas en esta página. Confirmamos el pago contigo por WhatsApp."
 
 **Autorización de datos** (debajo del método de pago, antes del botón)
-- Casilla **sin marcar por defecto**: "Autorizo a Elegassence (Julian Joel Jimenez Cardenas) a tratar mis datos personales para gestionar mi pedido y contactarme por WhatsApp, según la [Política de tratamiento de datos]." (el enlace abre `/politica-de-datos/` en pestaña nueva).
+- Casilla **sin marcar por defecto**: "Autorizo a Elegassence a tratar mis datos personales para gestionar mi pedido y contactarme por WhatsApp, según la [Política de tratamiento de datos]." (el enlace abre `/politica-de-datos/` en pestaña nueva).
 - Error: "Debes aceptar el tratamiento de datos para enviar tu pedido."
 
 **Campo trampa:** un input oculto `sitio_web` (fuera de pantalla, `tabindex="-1"`, `autocomplete="off"`). Si trae contenido, no se envía el pedido y se finge éxito.

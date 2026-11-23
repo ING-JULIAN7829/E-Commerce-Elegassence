@@ -14,6 +14,7 @@ import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
 
 const CLAVE_ENVIADO = 'eg_pedido_enviado';
+const CIUDAD_BOGOTA = 'Bogotá D.C.';
 
 function crear(etiqueta, props = {}, hijos = []) {
   const el = document.createElement(etiqueta);
@@ -146,6 +147,8 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   }
 
   function renderizarSelectorZona() {
+    // Al repintar el selector se conserva el foco (teclado y lectores de pantalla).
+    const focoPrevio = contenedorZona.contains(document.activeElement) ? document.activeElement.id : '';
     contenedorZona.textContent = '';
     const zona = obtenerZona();
     const grupo = crear('div', { className: 'selector-zona__grupo', role: 'group', 'aria-label': 'Destino del envío' });
@@ -164,6 +167,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       crear('span', { className: 'selector-zona__etiqueta', texto: 'Envío a:' }),
       grupo
     );
+    if (focoPrevio) contenedorZona.querySelector(`#${focoPrevio}`)?.focus();
   }
 
   function renderizarNotaEnvio(resultado) {
@@ -177,7 +181,17 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       ? 'Envío gratis en tu pedido.'
       : 'Envío gratis desde $45.000 (Bogotá) / $100.000 (otras ciudades). Si no llegas, el costo se confirma por WhatsApp.';
     notaEnvio.append(crear('p', { className: 'checkout-nota', texto: primera }), crear('p', { className: 'checkout-nota', texto: segunda }));
-    campoCiudadWrap.hidden = zona !== 'nacional';
+    // La ciudad siempre se ve (como en el diseño): con Bogotá va fija y de solo lectura;
+    // con "Otra ciudad" la escribe el cliente.
+    campoCiudadWrap.hidden = false;
+    if (zona === 'bogota') {
+      campos.ciudad.value = CIUDAD_BOGOTA;
+      campos.ciudad.readOnly = true;
+      mostrarError('ciudad', null);
+    } else {
+      if (campos.ciudad.readOnly || campos.ciudad.value === CIUDAD_BOGOTA) campos.ciudad.value = '';
+      campos.ciudad.readOnly = false;
+    }
   }
 
   function renderizarResumen(resultado) {
@@ -376,7 +390,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       cliente: { nombre: campos.nombre.value.trim(), celular: digitos },
       celularE164: valido ? e164 : '',
       envio: {
-        ciudad: zona === 'bogota' ? 'Bogotá D.C.' : campos.ciudad.value.trim(),
+        ciudad: zona === 'bogota' ? CIUDAD_BOGOTA : campos.ciudad.value.trim(),
         direccion: campos.direccion.value.trim(),
       },
       pago: { metodo: pagoInputs.find((i) => i.checked)?.value ?? '' },
@@ -408,6 +422,8 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   raiz.querySelector('[data-editar-carrito]')?.addEventListener('click', () => carritoDesplegable?.abrir());
 
   document.addEventListener('eg:cart-changed', renderizarTodo);
+  // El destino también se cambia desde el carrito desplegable: el checkout debe seguirlo.
+  document.addEventListener('eg:zone-changed', renderizarTodo);
   renderizarTodo();
 
   if (typeof IntersectionObserver !== 'undefined' && barraFija) {
