@@ -36,6 +36,14 @@ function leerEstadoEnviado() {
   }
 }
 
+function limpiarEstadoEnviado() {
+  try {
+    sessionStorage.removeItem(CLAVE_ENVIADO);
+  } catch {
+    // Sin sessionStorage no hay estado que limpiar.
+  }
+}
+
 function guardarEstadoEnviado(valor) {
   try {
     sessionStorage.setItem(CLAVE_ENVIADO, JSON.stringify(valor));
@@ -81,7 +89,14 @@ export function iniciarCheckout(raiz = document) {
   // JS (QA-01, CLS). Si no aplica, se oculta y se muestra el estado que corresponda.
 
   // 1. ¿Ya se envió un pedido en esta sesión? (CK-05 paso 5; recargar no reenvía nada).
-  const enviado = leerEstadoEnviado();
+  // La pantalla de "Gracias" solo se muestra mientras el carrito siga vacío (justo después de
+  // enviar, o al recargar). Si el cliente ya agregó productos para una compra nueva, se descarta
+  // el estado anterior y se muestra el formulario: antes quedaba pegada toda la sesión.
+  let enviado = leerEstadoEnviado();
+  if (enviado && cargarCarrito().lineas.length > 0) {
+    limpiarEstadoEnviado();
+    enviado = null;
+  }
   if (enviado) {
     estadoFormulario.hidden = true;
     estadoEnviado.hidden = false;

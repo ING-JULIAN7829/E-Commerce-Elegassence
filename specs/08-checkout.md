@@ -63,7 +63,7 @@ Al pulsar el botón con todo válido, **en el mismo manejador del clic** (para q
 2. Construir el objeto de pedido (ver `10-integraciones.md`), recalculado con `calcularCarrito` y con `pedidoId` nuevo.
 3. Enviar el pedido al webhook sin esperar respuesta (`navigator.sendBeacon`, con respaldo `fetch` con `keepalive`). Si `webhookUrl` está vacío: solo `console.info` del pedido (modo simulación).
 4. Abrir WhatsApp con el mensaje (`window.open(url, '_blank')`; si devuelve `null`, usar `location.href = url`).
-5. Guardar en `sessionStorage` el estado "enviado" (`pedidoId`, primer nombre, URL de WhatsApp), vaciar el carrito y mostrar CK-06.
+5. Guardar en `sessionStorage` el estado "enviado" (`pedidoId`, primer nombre, URL de WhatsApp), vaciar el carrito y mostrar CK-06. **El estado "enviado" solo vale mientras el carrito siga vacío:** si el cliente agrega productos para una compra nueva y vuelve al checkout, se descarta ese estado y se muestra el formulario (antes la pantalla de "Gracias" quedaba pegada toda la sesión y no dejaba hacer otro pedido).
 - El éxito **no depende** de que el webhook responda.
 - Recargar la página en estado "enviado" no reenvía nada.
 
