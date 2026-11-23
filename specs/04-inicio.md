@@ -16,7 +16,7 @@ Alto de pantalla en desktop (mín. 700 px) y alto de pantalla en móvil; fondo o
 | Slide | Título | Texto | Medio |
 |---|---|---|---|
 | 1 | Perfumes para cada día | Hombre, mujer y unisex. | Video de fondo `videos/intro.mp4` (marcador) |
-| 2 | Combos con fragancias distintas | Elige tus fragancias y ahorra hasta 20%. | Imagen de campaña `img/hero/combos*.webp` (ya trae título y precio): se ve entera sobre una copia desenfocada de sí misma y **debajo van el título, el texto y los botones "Ver perfumes" / "Ver combos"** como en los otros slides, sobre una franja oscura. Fuente original en `design/fuentes/hero/ImagenHero.jpg` |
+| 2 | Combos con fragancias distintas | Elige tus fragancias y ahorra hasta 20%. | Imagen de campaña `img/hero/combos*.webp` que **cubre todo el hero** (`object-fit: cover`); el título, el texto y los botones "Ver perfumes" / "Ver combos" van **encima**, sobre una franja oscura degradada en la parte baja que da el contraste. En celulares la imagen se recorta a la franja central. Fuente original en `design/fuentes/hero/ImagenHero.jpg` |
 | 3 | Encuentra tu aroma | Filtra por categoría y aroma en el catálogo. | Foto o video de campaña (marcador) |
 
 (El slide 2 del diseño decía "Combos de dos fragancias", pero los combos de la web son de 3 o más. Se corrige.)

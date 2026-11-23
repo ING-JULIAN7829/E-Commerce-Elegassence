@@ -7,6 +7,7 @@
 // templates/NOMBRE.html (sin la extensión en el comentario).
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, cpSync, statSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
@@ -608,11 +609,11 @@ function reconstruirConDebounce() {
   return () => {
     clearTimeout(pendiente);
     pendiente = setTimeout(() => {
-      try {
-        build();
-      } catch (error) {
-        console.error(error.message);
-      }
+      // Cada reconstrucción corre en un proceso nuevo: así recoge también los cambios hechos en
+      // scripts/ y en los módulos que importa el build (un `build()` en este mismo proceso usaría
+      // el código viejo en memoria y, por ejemplo, no pondría fotos nuevas en los JSON).
+      const resultado = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { stdio: 'inherit' });
+      if (resultado.status !== 0) console.error('✗ La reconstrucción falló (ver mensajes arriba).');
     }, 150);
   };
 }
@@ -623,8 +624,12 @@ function iniciarModoDev() {
   const reconstruir = reconstruirConDebounce();
   try {
     const watcher = watch(SRC, { recursive: true }, reconstruir);
-    process.on('exit', () => watcher.close());
-    console.log('Vigilando cambios en src/ ...');
+    const watcherScripts = watch(path.join(RAIZ, 'scripts'), { recursive: true }, reconstruir);
+    process.on('exit', () => {
+      watcher.close();
+      watcherScripts.close();
+    });
+    console.log('Vigilando cambios en src/ y scripts/ ...');
   } catch {
     console.warn('⚠ Este sistema no soporta vigilancia recursiva de archivos: reconstruye manualmente con "npm run build".');
   }

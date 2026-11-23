@@ -302,31 +302,10 @@
   }
 }
 
-/* Slide con imagen (combos): la imagen se ve entera (contain) sobre una copia desenfocada de sí
-   misma y, debajo, van el título, el texto y los botones de siempre sobre una franja oscura.
-   Columna: figura (ocupa el espacio que sobra) + contenido. */
-.hero__slide--imagen {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-}
+/* Slide con imagen (combos): la imagen cubre todo el hero (cover) y el texto va encima. Una
+   franja oscura degradada en la parte baja da el contraste para el título, el texto y los botones. */
 .hero__fondo--imagen {
-  background-color: #e6d3ba;
-  overflow: hidden;
-}
-.hero__imagen-fondo {
-  position: absolute;
-  inset: -8%;
-  width: 116%;
-  height: 116%;
-  object-fit: cover;
-  filter: blur(28px) saturate(1.08);
-}
-.hero__figura {
-  position: relative;
-  z-index: 0;
-  flex: 1 1 auto;
-  min-height: 0;
+  background-color: #2a2a2d;
   overflow: hidden;
 }
 .hero__imagen {
@@ -334,38 +313,26 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 30%;
 }
-.hero__slide--imagen .hero__contenido {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: none;
-  padding-top: var(--space-6);
-  background: linear-gradient(to top, rgba(28, 28, 30, 0.92) 55%, rgba(28, 28, 30, 0));
+.hero__fondo--imagen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(28, 28, 30, 1) 0%,
+    rgba(28, 28, 30, 0.97) 18%,
+    rgba(28, 28, 30, 0.9) 36%,
+    rgba(28, 28, 30, 0.6) 52%,
+    rgba(28, 28, 30, 0) 72%
+  );
 }
-.hero__slide--imagen .hero__titulo {
-  font-size: 32px;
-  line-height: 38px;
+.hero__slide--imagen .hero__titulo,
+.hero__slide--imagen .hero__texto {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
 }
-@media (min-width: 821px) {
-  .hero__slide--imagen .hero__titulo {
-    font-size: 44px;
-    line-height: 50px;
-  }
-}
-/* En celulares el bloque de texto es compacto para que la imagen conserve su altura completa
-   (sin zoom: así nunca se recorta el título de la imagen, ni a 320px). */
-@media (max-width: 520px) {
-  .hero__slide--imagen .hero__contenido {
-    padding-top: var(--space-4);
-    padding-bottom: 72px;
-    gap: var(--space-3);
-  }
-  .hero__slide--imagen .hero__titulo {
-    font-size: 26px;
-    line-height: 32px;
-  }
-  .hero__slide--imagen .hero__texto {
-    font-size: 15px;
-  }
+.hero__slide--imagen .hero__texto {
+  color: #ffffff;
 }

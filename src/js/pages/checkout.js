@@ -66,6 +66,9 @@ function enviarAWebhook(url, pedido) {
   if (!enviado) {
     fetch(url, { method: 'POST', body: cuerpo, keepalive: true, mode: 'no-cors' }).catch(() => {});
   }
+  // Rastro para depurar (el navegador no puede leer la respuesta de n8n): en la pestaña Red de
+  // las herramientas del navegador aparece la petición POST a esta URL.
+  console.info('[pedido enviado al webhook]', pedido.pedidoId, url);
 }
 
 function abrirWhatsApp(url) {
