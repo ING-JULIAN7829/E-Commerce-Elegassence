@@ -8,14 +8,15 @@
   },
   "siteUrl": "https://elegassence.netlify.app",
   "whatsapp": {
-    "pedidos": "573194316780",
-    "pedidosVisible": "+57 3194316780",
+    "pedidos": "573212760061",
+    "pedidosVisible": "+57 3212760061",
     "reclamos": "573178199636",
     "reclamosVisible": "+57 3178199636"
   },
   "redes": {
-    "instagram": "https://www.instagram.com/elegassence",
-    "tiktok": "https://www.tiktok.com/@elegassence"
+    "instagram": "https://www.instagram.com/elegassence/",
+    "tiktok": "https://www.tiktok.com/@elegassence",
+    "facebook": "https://www.facebook.com/profile.php?id=61596144041232"
   },
   "webhookUrl": "",
   "precios": {

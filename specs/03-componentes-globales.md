@@ -52,11 +52,11 @@ Mensaje breve abajo al centro (móvil) o abajo a la derecha (desktop), 3 s, `rol
 
 ## CG-06 Pie de página
 Fondo `--ink`, logotipo, columnas y fila inferior. Cambios respecto al diseño: se quitan los enlaces sin destino.
-- **Servicio al cliente:** "Contacta con nuestro equipo para resolver tus dudas." + enlace "Escríbenos por WhatsApp" (`+57 3194316780`).
+- **Servicio al cliente:** "Contacta con nuestro equipo para resolver tus dudas." + enlace "Escríbenos por WhatsApp" (`+57 3212760061`).
 - **Compra:** Catálogo, Combos.
 - **Ayuda:** Cambios y entregas, Política de datos.
 - **Síguenos:** Instagram y TikTok (`config.redes`).
-- Fila inferior: "© 2026 Elegassence Colombia. Todos los derechos reservados." · "Política de privacidad" (→ `/politica-de-datos/`) · "+57 3194316780".
+- Fila inferior: "© 2026 Elegassence Colombia. Todos los derechos reservados." · "Política de privacidad" (→ `/politica-de-datos/`) · "+57 3212760061".
 - Aviso de marca, en texto pequeño: "Elegassence es una marca independiente. Los nombres de perfumes y casas se mencionan solo para indicar la inspiración de cada fragancia; no tenemos relación con sus titulares."
 - Se eliminan: Nuestra historia, Aliados comerciales, Accesibilidad, Región y lenguaje, Términos de uso, Blog.
 
