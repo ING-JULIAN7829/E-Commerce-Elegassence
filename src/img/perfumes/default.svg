@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Frasco de perfume Elegassence">
+  <rect width="600" height="600" fill="#EDEDED"/>
+  <ellipse cx="300" cy="528" rx="130" ry="14" fill="#1C1C1E" opacity="0.12"/>
+  <rect x="268" y="82" width="64" height="70" rx="8" fill="#A67C52"/>
+  <rect x="268" y="82" width="64" height="14" rx="6" fill="#C69B6E"/>
+  <rect x="284" y="150" width="32" height="26" fill="#3A3A3D"/>
+  <rect x="190" y="172" width="220" height="350" rx="34" fill="#1C1C1E"/>
+  <rect x="204" y="186" width="192" height="322" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="222" y="318" width="156" height="104" rx="10" fill="#F6F6F6"/>
+  <text x="300" y="366" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#1C1C1E">Elegassence</text>
+  <rect x="262" y="384" width="76" height="2" fill="#A67C52"/>
+  <text x="300" y="406" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#5C5C5F">PERFUME</text>
+</svg>

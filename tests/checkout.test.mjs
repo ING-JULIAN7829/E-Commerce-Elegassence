@@ -154,7 +154,7 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
       '*Pago:* Nequi',
       '',
       '*Pedido:*',
-      `• Versace Eros 50 ml · ${pedido.items[0].envaseNombre} — $52.000`,
+      `• Inspirado en Versace Eros 50 ml · ${pedido.items[0].envaseNombre} — $52.000`,
       '',
       '*Productos:* $52.000',
       '*Envío:* Se confirma por WhatsApp',

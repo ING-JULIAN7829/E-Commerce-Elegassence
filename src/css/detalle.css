@@ -326,3 +326,61 @@ img.detalle-envase__foto {
     display: none;
   }
 }
+
+/* Galería: visor con flechas y foto por defecto. */
+.detalle-galeria__visor {
+  position: relative;
+}
+.detalle-galeria__principal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detalle-galeria__principal--envase img {
+  object-fit: contain;
+}
+.detalle-galeria__flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--target-min);
+  height: var(--target-min);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+.detalle-galeria__flecha--prev {
+  left: var(--space-3);
+}
+.detalle-galeria__flecha--next {
+  right: var(--space-3);
+}
+.detalle-galeria__flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.detalle-galeria__flecha:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.detalle-galeria__miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detalle-info__prefijo {
+  display: block;
+  font-family: var(--font-texto);
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}

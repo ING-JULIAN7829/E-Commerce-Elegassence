@@ -76,6 +76,7 @@ Los parciales (`header`, `footer`, `banner`) los inserta el build en cada págin
 - Tuteo, frases cortas, sin lenguaje de folleto corporativo.
 - **Palabras prohibidas:** réplica, imitación, copia, genérico, falso, clon (en cualquier mayúscula o acento). Aplica a contenido visible, `alt`, `title`, metadatos, JSON-LD y mensajes de WhatsApp. `scripts/validate-data.mjs` y el build las buscan y fallan.
 - Palabras correctas: inspiración, fragancia, perfume, preparación.
+- **"Inspirado en" siempre junto al nombre:** cada vez que se muestra el nombre de un perfume suelto (tarjetas, Detalle, carrito, resumen del checkout, mensaje de WhatsApp y pedido) va precedido de "Inspirado en" (`nombreInspirado` en `core/format.js`). Los nombres dentro de combos y las migas de pan van sin prefijo; el aviso de marca del pie cubre ese caso.
 - No existe "Intense" como producto ni opción. Aparece únicamente dentro de los nombres de 2 perfumes (`armaf-club-de-nuit-intense-man`, `valentino-uomo-born-in-roma-intense`).
 - Sin "más vendidos", sin copy de "domicilios en moto", sin menciones a la línea 1.1.
 - Aviso legal de marca en el pie (texto exacto en `03-componentes-globales.md`).

@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
-import { formatearPesos } from '../src/js/core/format.js';
+import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
 import { obtenerRelacionados } from '../src/js/core/catalog.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,15 +169,37 @@ function generarDescripcion(perfume) {
   return `Una fragancia ${perfume.genero} de la colección ${perfume.coleccion}. Notas: ${notas}. Inspirada en ${perfume.nombre}.`;
 }
 
-function renderizarGaleria(perfume, config) {
-  const principal = renderizarPlaceholder(`img/perfumes/${perfume.id}-1.webp`, config);
-  const miniaturas = [1, 2, 3, 4]
-    .map((n) => {
-      const archivo = `img/perfumes/${perfume.id}-${n}.webp`;
-      return `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${n === 1}" aria-label="Foto ${n} de ${perfume.nombre}" data-miniatura="${n}">${renderizarPlaceholder(archivo, config)}</button>`;
-    })
-    .join('');
-  return { principal, miniaturas };
+const ICONO_FLECHA = (direccion) =>
+  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direccion === 'prev' ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7'}" /></svg>`;
+
+function imgGaleria(src, alt, { principal = false } = {}) {
+  const carga = principal ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<img src="/${src}" alt="${alt}" width="1200" height="1200" ${carga} decoding="async">`;
+}
+
+// Galería (DE-01): foto principal grande, flechas anterior/siguiente y miniaturas si hay varias.
+// Sin fotos reales se muestra la imagen por defecto. El JS (pages/detail.js) lee `data-imagenes`.
+function renderizarGaleria(perfume) {
+  const imagenes = imagenesDePerfume(perfume);
+  const alt = nombreInspirado(perfume.nombre);
+  const unica = imagenes.length < 2;
+  const miniaturas = unica
+    ? ''
+    : imagenes
+        .map(
+          (src, i) =>
+            `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
+        )
+        .join('');
+  const flecha = (direccion, etiqueta) =>
+    `<button type="button" class="detalle-galeria__flecha detalle-galeria__flecha--${direccion}" aria-label="${etiqueta}" data-galeria-${direccion} ${unica ? 'disabled' : ''}>${ICONO_FLECHA(direccion)}</button>`;
+  const html = `<div class="detalle-galeria__visor">
+        <div class="detalle-galeria__principal" data-galeria-principal>${imgGaleria(imagenes[0], alt, { principal: true })}</div>
+        ${flecha('prev', 'Foto anterior')}
+        ${flecha('next', 'Foto siguiente')}
+      </div>
+      <div class="detalle-galeria__miniaturas" role="group" aria-label="Fotos de ${perfume.nombre}" ${unica ? 'hidden' : ''}>${miniaturas}</div>`;
+  return { html, imagenes };
 }
 
 function renderizarTarjetasTamano(perfume, config) {
@@ -251,10 +273,10 @@ function renderizarTarjetasNotas(perfume) {
 function renderizarTarjetaRelacionadaHTML(perfume, config) {
   const { descuento, regular } = config.precios['30'];
   return `<article class="tarjeta-perfume">
-    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${perfume.nombre}, ver detalle">${renderizarPlaceholder(`img/perfumes/${perfume.id}-1.webp`, config)}</a>
+    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle"><img class="tarjeta-perfume__foto" src="/${imagenesDePerfume(perfume)[0]}" alt="" width="600" height="600" loading="lazy" decoding="async"></a>
     <div class="tarjeta-perfume__cuerpo">
       <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
-      <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/">${perfume.nombre}</a></h3>
+      <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/"><span class="tarjeta-perfume__prefijo">Inspirado en</span> ${perfume.nombre}</a></h3>
       <div class="tarjeta-perfume__precios">
         <span class="tarjeta-perfume__precio">Desde ${formatearPesos(descuento)}</span>
         <s class="tarjeta-perfume__precio-regular" aria-hidden="true">${formatearPesos(regular)}</s>
@@ -274,7 +296,7 @@ function construirJSONLD(perfume, config) {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: perfume.nombre,
+    name: nombreInspirado(perfume.nombre),
     brand: { '@type': 'Brand', name: config.marca.nombre },
     description: generarDescripcion(perfume),
     offers: {
@@ -301,7 +323,7 @@ function construirContextoPerfume(perfume, datos) {
   const { config, envases, perfumes } = datos;
   const { descuento, regular } = config.precios['30'];
   const mensajeWhatsapp = `Hola, quiero preguntar por ${perfume.nombre} (30 ml).`;
-  const galeria = renderizarGaleria(perfume, config);
+  const galeria = renderizarGaleria(perfume);
   return {
     banner: { primerMensaje: config.banner.mensajes[0] },
     config,
@@ -317,8 +339,9 @@ function construirContextoPerfume(perfume, datos) {
       precioDescuento30: formatearPesos(descuento),
       precioRegular30: formatearPesos(regular),
       descripcion: generarDescripcion(perfume),
-      imagenPrincipal: galeria.principal,
-      miniaturas: galeria.miniaturas,
+      galeria: galeria.html,
+      imagenesJSON: JSON.stringify(galeria.imagenes).replace(/'/g, '&#39;'),
+      nombreInspirado: nombreInspirado(perfume.nombre),
       tarjetasTamano: renderizarTarjetasTamano(perfume, config),
       seccionesEnvase: renderizarSeccionesEnvase(perfume, envases),
       tarjetasNotas: renderizarTarjetasNotas(perfume),
@@ -483,10 +506,33 @@ function revisarPalabrasProhibidasEnDist() {
   console.log('✓ Sin palabras prohibidas en dist/.');
 }
 
+// Fotos de cada perfume: se detectan solas por nombre de archivo en src/img/perfumes/
+// ({id}-1.webp, {id}-2.webp, ...). Si el JSON ya trae `imagenes`, se respeta. Sin fotos, las
+// páginas y tarjetas usan la imagen por defecto. Agregar fotos no requiere editar ningún JSON.
+const EXTENSIONES_IMAGEN = /\.(webp|avif|jpe?g|png|svg)$/i;
+
+function detectarImagenesPerfumes(perfumes) {
+  const dir = path.join(SRC, 'img', 'perfumes');
+  const archivos = existsSync(dir) ? readdirSync(dir).filter((a) => EXTENSIONES_IMAGEN.test(a)) : [];
+  for (const perfume of perfumes) {
+    if (Array.isArray(perfume.imagenes) && perfume.imagenes.length > 0) continue;
+    // Los ids solo llevan minúsculas, números y guiones: basta comparar el prefijo `{id}-`.
+    perfume.imagenes = archivos
+      .filter((a) => a.startsWith(`${perfume.id}-`))
+      .map((a) => ({ a, n: Number(a.slice(perfume.id.length + 1).match(/^(\d+)\./)?.[1]) }))
+      .filter((x) => Number.isFinite(x.n) && x.n > 0)
+      .sort((x, y) => x.n - y.n)
+      .map((x) => `img/perfumes/${x.a}`);
+  }
+}
+
 export function build() {
   const datos = validarDatosOFallar();
+  detectarImagenesPerfumes(datos.perfumes);
   limpiarDist();
   copiarEstaticos();
+  // El navegador lee este JSON (catálogo, inicio, combos): lleva las fotos detectadas.
+  writeFileSync(path.join(DIST, 'data', 'perfumes.json'), JSON.stringify(datos.perfumes, null, 2));
   const parciales = cargarParciales();
   generarPaginas(parciales, datos.config);
   generarPaginasPerfume(parciales, datos);

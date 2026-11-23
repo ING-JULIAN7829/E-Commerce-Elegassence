@@ -1,6 +1,7 @@
 // Todo precio del carrito se calcula aquí (00-constitucion.md, regla de oro #1; RN-04, RN-08).
 // Funciones puras, sin DOM: reciben los datos de referencia (perfumes/combos/envases/config)
 // y devuelven números listos para pintar; nunca leen `fetch` ni `localStorage` por su cuenta.
+import { nombreInspirado } from './format.js';
 
 /**
  * Envase de cada espacio de un combo (RN-07b). `envasesElegidos` es un arreglo de ids, uno por
@@ -73,7 +74,7 @@ export function calcularCarrito(items, zona, datos) {
       return {
         key: item.key,
         tipo: 'perfume',
-        nombre: perfume?.nombre ?? item.perfumeId,
+        nombre: nombreInspirado(perfume?.nombre ?? item.perfumeId),
         detalle: `${item.tamano} ml · ${envase?.nombre ?? ''}`.trim(),
         cantidad: item.cantidad,
         precioUnitario,

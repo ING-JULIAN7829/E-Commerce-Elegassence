@@ -1,5 +1,5 @@
 // CG-07 · Tarjeta de perfume (Inicio, Catálogo, relacionados de Detalle).
-import { formatearPesos } from '../core/format.js';
+import { formatearPesos, nombreInspirado, imagenesDePerfume, PREFIJO_INSPIRACION } from '../core/format.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { mostrarToast } from './toast.js';
 
@@ -33,13 +33,26 @@ function urlDetalle(perfume) {
  * @param {{modo?: 'completo'|'desde'}} [opciones]
  */
 export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo' } = {}) {
-  const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen', href: urlDetalle(perfume), 'aria-label': `${perfume.nombre}, ver detalle` }, [
-    crear('div', { className: 'ph', 'data-file': `img/perfumes/${perfume.id}-1.webp` }),
+  const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
+    crear('img', {
+      className: 'tarjeta-perfume__foto',
+      src: `/${imagenesDePerfume(perfume)[0]}`,
+      alt: '',
+      width: 600,
+      height: 600,
+      loading: 'lazy',
+      decoding: 'async',
+    }),
   ]);
 
   const cuerpo = crear('div', { className: 'tarjeta-perfume__cuerpo' }, [
     crear('span', { className: 'tarjeta-perfume__categoria', texto: ETIQUETA_GENERO[perfume.genero] ?? '' }),
-    crear('h2', { className: 'tarjeta-perfume__nombre' }, [crear('a', { href: urlDetalle(perfume), texto: perfume.nombre })]),
+    crear('h2', { className: 'tarjeta-perfume__nombre' }, [
+      crear('a', { href: urlDetalle(perfume) }, [
+        crear('span', { className: 'tarjeta-perfume__prefijo', texto: PREFIJO_INSPIRACION }),
+        document.createTextNode(` ${perfume.nombre}`),
+      ]),
+    ]),
   ]);
 
   if (perfume.disponible === false) {

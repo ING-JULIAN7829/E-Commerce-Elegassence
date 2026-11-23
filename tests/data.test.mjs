@@ -182,3 +182,24 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
     assert.ok(advertencias.some((a) => a.includes('webhookUrl')));
   });
 });
+
+describe('imágenes de perfumes por defecto', () => {
+  test('imagenesDePerfume usa la imagen por defecto cuando no hay fotos y respeta las reales', async () => {
+    const { imagenesDePerfume, IMAGEN_PERFUME_DEFECTO } = await import('../src/js/core/format.js');
+    assert.deepEqual(imagenesDePerfume({ imagenes: [] }), [IMAGEN_PERFUME_DEFECTO]);
+    assert.deepEqual(imagenesDePerfume({}), [IMAGEN_PERFUME_DEFECTO]);
+    assert.deepEqual(imagenesDePerfume({ imagenes: ['img/perfumes/a-1.webp', 'img/perfumes/a-2.webp'] }), [
+      'img/perfumes/a-1.webp',
+      'img/perfumes/a-2.webp',
+    ]);
+  });
+
+  test('la imagen por defecto existe en src/img', () => {
+    assert.ok(readFileSync(path.join(raizProyecto, 'src', 'img', 'perfumes', 'default.svg'), 'utf8').includes('<svg'));
+  });
+
+  test('nombreInspirado antepone la palabra "Inspirado en"', async () => {
+    const { nombreInspirado } = await import('../src/js/core/format.js');
+    assert.equal(nombreInspirado('Versace Eros'), 'Inspirado en Versace Eros');
+  });
+});

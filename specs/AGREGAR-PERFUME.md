@@ -18,3 +18,11 @@ Borra su objeto de `perfumes.json` (ambas copias). Si estaba en `config.recomend
 
 ## Lo que NO cambia
 No hay números fijos de perfumes ni de género en el validador ni en las pruebas. Si agregas uno nuevo, el contador "Mostrando 1–12 de N", las páginas del catálogo y el sitemap se ajustan solos.
+
+## Fotos
+- Pon los archivos en `src/img/perfumes/` como `{id}-1.webp`, `{id}-2.webp`, … (también `.jpg`, `.png`, `.avif` o `.svg`). El build los detecta solo, en orden numérico, y los usa en la galería del detalle (con flechas y miniaturas) y en las tarjetas (la primera). No hay que editar ningún JSON.
+- Si un perfume no tiene fotos se usa `src/img/perfumes/default.svg` (cambia ese archivo para cambiar la imagen por defecto de todos).
+- Ideal: cuadradas, WebP, menos de 80 KB.
+
+## Nombre
+En pantalla el nombre siempre sale como "Inspirado en {nombre}"; escribe en `nombre` solo el nombre del perfume inspirador.

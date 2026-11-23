@@ -31,16 +31,13 @@
   </nav>
 
   <div class="detalle">
-    <div class="detalle-galeria">
-      <div class="detalle-galeria__principal" data-galeria-principal>{{perfume.imagenPrincipal}}</div>
-      <div class="detalle-galeria__miniaturas" role="group" aria-label="Fotos de {{perfume.nombre}}">
-        {{perfume.miniaturas}}
-      </div>
+    <div class="detalle-galeria" data-galeria data-imagenes='{{perfume.imagenesJSON}}'>
+      {{perfume.galeria}}
     </div>
 
     <div class="detalle-info">
       <span class="detalle-info__categoria">{{perfume.categoriaLabel}}</span>
-      <h1 class="detalle-info__nombre">{{perfume.nombre}}</h1>
+      <h1 class="detalle-info__nombre" data-nombre="{{perfume.nombre}}"><span class="detalle-info__prefijo">Inspirado en</span> {{perfume.nombre}}</h1>
       {{perfume.agotadoEtiqueta}}
 
       <p class="detalle-info__precio">

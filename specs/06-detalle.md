@@ -6,7 +6,7 @@ Una página estática por perfume: `/perfume/{id}/`, generada por el build (43 p
 ## DE-01 Contenido (columna derecha en desktop)
 1. Migas de pan: Inicio / Catálogo / {nombre}.
 2. Etiqueta de categoría: "Fragancia masculina | femenina | unisex".
-3. `<h1>` con el nombre del perfume.
+3. `<h1>` con el nombre del perfume precedido de la palabra **"Inspirado en"** en una línea pequeña encima (ver `00-constitucion.md` §6).
 4. Precio del tamaño elegido (grande) + precio regular tachado. Debajo, el aviso CG-08.
 5. Descripción (plantilla de `02-datos.md`).
 6. **Elige el tamaño**: tres tarjetas seleccionables (30, 50, 100 ml) con precio y tachado. 30 ml por defecto (o el de `?tamano=`).
@@ -16,7 +16,7 @@ Una página estática por perfume: `/perfume/{id}/`, generada por el build (43 p
 10. Nota: "Envíos nacionales. Pedido directo por WhatsApp."
 11. **Notas de la fragancia**: tarjetas "Notas de salida", "Notas de corazón", "Notas de fondo" y "Duración: 6 a 8 horas." con la aclaración "Varía según la piel de cada persona." Si el perfume usa `notasUnica`, se muestra una sola tarjeta "Notas" con ese texto, más la de duración.
 
-Columna izquierda: foto principal grande y 4 miniaturas (principal + 3). Al elegir una miniatura cambia la principal. Sin imágenes: marcadores.
+Columna izquierda: foto principal grande con **flechas anterior/siguiente** y miniaturas. Las fotos del perfume se detectan solas por nombre (`src/img/perfumes/{id}-1.webp`, `{id}-2.webp`, …; ver `AGREGAR-PERFUME.md`). Sin fotos se usa la **imagen por defecto** (`src/img/perfumes/default.svg`) y las flechas quedan inactivas. La foto grande **nunca queda vacía**: muestra la foto del perfume o, solo mientras haya un envase elegido con clic, la foto de ese envase; las flechas, las miniaturas o cambiar de tamaño devuelven la foto del perfume.
 
 ## DE-02 Relacionados ("También te puede gustar")
 Título: "También te" (300) + "puede gustar" (500). 4 tarjetas de perfume (modo "Desde $25.000"). Selección determinista, no aleatoria: puntaje = aromas compartidos + 1 si es la misma categoría; se excluye el propio perfume; desempate por `orden`.

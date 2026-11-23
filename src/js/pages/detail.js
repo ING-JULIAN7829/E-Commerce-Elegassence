@@ -3,7 +3,7 @@
 // relacionados, SEO) ya lo pintó el build; este script solo agrega interactividad.
 import { cargarConfig } from '../core/config.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
-import { formatearPesos, textoAvisoDescuento } from '../core/format.js';
+import { formatearPesos, textoAvisoDescuento, IMAGEN_PERFUME_DEFECTO } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
@@ -13,32 +13,71 @@ import { iniciarTracking } from '../integrations/tracking.js';
 const CANTIDAD_MIN = 1;
 const CANTIDAD_MAX = 10;
 
+// Galería (DE-01): la foto grande siempre muestra una imagen del perfume (o la imagen por
+// defecto) salvo cuando el cliente elige un envase concreto: entonces muestra ese envase.
+// Las flechas y las miniaturas recorren las fotos del perfume y sacan del modo "envase".
 function iniciarGaleria(raiz) {
+  const contenedor = raiz.querySelector('[data-galeria]');
   const principal = raiz.querySelector('[data-galeria-principal]');
-  const miniaturas = [...raiz.querySelectorAll('[data-miniatura]')];
-  if (!principal || miniaturas.length === 0) return { mostrarEnvase() {}, restaurar() {} };
+  if (!contenedor || !principal) return { mostrarEnvase() {}, restaurar() {} };
 
-  function mostrarMiniatura(boton) {
-    miniaturas.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-    principal.classList.remove('detalle-galeria__principal--envase');
-    principal.textContent = '';
-    principal.append(boton.querySelector('.ph').cloneNode(true));
+  let imagenes = [];
+  try {
+    imagenes = JSON.parse(contenedor.dataset.imagenes ?? '[]');
+  } catch {
+    imagenes = [];
+  }
+  if (imagenes.length === 0) imagenes = [IMAGEN_PERFUME_DEFECTO];
+
+  const miniaturas = [...raiz.querySelectorAll('[data-miniatura]')];
+  const botonPrev = raiz.querySelector('[data-galeria-prev]');
+  const botonNext = raiz.querySelector('[data-galeria-next]');
+  const alt = principal.querySelector('img')?.alt ?? '';
+  let indice = 0;
+  let mostrandoEnvase = false;
+
+  function actualizarFlechas() {
+    // Con una sola foto las flechas quedan inactivas, salvo para salir de la vista de un envase.
+    const deshabilitar = imagenes.length < 2 && !mostrandoEnvase;
+    if (botonPrev) botonPrev.disabled = deshabilitar;
+    if (botonNext) botonNext.disabled = deshabilitar;
   }
 
-  miniaturas.forEach((boton) => boton.addEventListener('click', () => mostrarMiniatura(boton)));
+  function mostrarFoto(nuevoIndice) {
+    indice = ((nuevoIndice % imagenes.length) + imagenes.length) % imagenes.length;
+    mostrandoEnvase = false;
+    principal.classList.remove('detalle-galeria__principal--envase');
+    const img = document.createElement('img');
+    img.src = `/${imagenes[indice]}`;
+    img.alt = alt;
+    img.width = 1200;
+    img.height = 1200;
+    img.decoding = 'async';
+    principal.textContent = '';
+    principal.append(img);
+    miniaturas.forEach((b, i) => b.setAttribute('aria-pressed', String(i === indice)));
+    actualizarFlechas();
+  }
+
+  miniaturas.forEach((boton, i) => boton.addEventListener('click', () => mostrarFoto(i)));
+  botonPrev?.addEventListener('click', () => mostrarFoto(mostrandoEnvase ? indice : indice - 1));
+  botonNext?.addEventListener('click', () => mostrarFoto(mostrandoEnvase ? indice : indice + 1));
+  actualizarFlechas();
 
   return {
     // Muestra en la foto grande la imagen del envase elegido (sin marcar ninguna miniatura).
     mostrarEnvase(foto) {
       if (!foto) return;
+      mostrandoEnvase = true;
       miniaturas.forEach((b) => b.setAttribute('aria-pressed', 'false'));
       principal.classList.add('detalle-galeria__principal--envase');
       principal.textContent = '';
       principal.append(foto.cloneNode(true));
+      actualizarFlechas();
     },
-    // Vuelve a la foto del perfume (la miniatura 1) al cambiar de tamaño.
+    // Vuelve a la foto del perfume que se estaba viendo (al cambiar de tamaño).
     restaurar() {
-      mostrarMiniatura(miniaturas[0]);
+      mostrarFoto(indice);
     },
   };
 }
@@ -159,7 +198,7 @@ export function iniciarDetalle(raiz = document) {
   const galeria = iniciarGaleria(raiz);
   const cantidadCtrl = iniciarCantidad(raiz);
 
-  const nombrePerfume = raiz.querySelector('.detalle-info__nombre')?.textContent ?? '';
+  const nombrePerfume = raiz.querySelector('.detalle-info__nombre')?.dataset.nombre ?? '';
   const perfumeIdMatch = window.location.pathname.match(/\/perfume\/([^/]+)\//);
   const perfumeId = perfumeIdMatch ? perfumeIdMatch[1] : '';
 

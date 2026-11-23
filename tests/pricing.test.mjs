@@ -129,7 +129,7 @@ describe('calcularCarrito — detalle de líneas, sobrecostos y combos', () => {
   test('la línea de perfume trae nombre, detalle "tamaño ml · envase" y tachado cuando hay descuento', () => {
     const r = calcularCarrito([lineaPerfume(30, 2)], 'bogota', datos);
     const [linea] = r.lineas;
-    assert.equal(linea.nombre, perfumes[0].nombre);
+    assert.equal(linea.nombre, `Inspirado en ${perfumes[0].nombre}`);
     assert.match(linea.detalle, /^30 ml · /);
     assert.equal(linea.tachadoUnitario, 35000);
     assert.equal(linea.precioUnitario, 25000);
