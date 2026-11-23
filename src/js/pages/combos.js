@@ -1,4 +1,5 @@
 // Página Combos (07-combos.md): filtros, tarjetas, panel "Arma tu combo" y validación.
+import { crearFotoCombo } from '../ui/combo-foto.js';
 import { cargarDatosTienda } from '../core/config.js';
 import {
   calcularAhorroCombo,
@@ -86,7 +87,7 @@ export function iniciarCombos(raiz = document) {
       return crear('article', { className: `combo-tarjeta${elegido ? ' combo-tarjeta--elegido' : ''}` }, [
         crear('div', { className: 'combo-tarjeta__imagen' }, [
           crear('span', { className: 'combo-tarjeta__insignia', texto: etiqueta }),
-          crear('div', { className: 'ph', 'data-file': `img/combos/${combo.id}.webp` }),
+          crearFotoCombo(combo),
         ]),
         crear('div', { className: 'combo-tarjeta__cuerpo' }, [
           crear('h2', { className: 'combo-tarjeta__nombre', texto: combo.nombre }),

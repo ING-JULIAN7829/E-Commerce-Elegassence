@@ -524,13 +524,27 @@ function detectarImagenesPerfumes(perfumes) {
   }
 }
 
+// Fotos de combos: `src/img/combos/{id}.webp` (o .jpg/.png/.avif). Se detectan solas y se escriben
+// como `imagen` en el JSON que lee el navegador; sin foto, la tarjeta pinta el marcador.
+function detectarImagenesCombos(combos) {
+  const dir = path.join(SRC, 'img', 'combos');
+  const archivos = existsSync(dir) ? readdirSync(dir).filter((a) => EXTENSIONES_IMAGEN.test(a)) : [];
+  for (const combo of combos) {
+    if (combo.imagen) continue;
+    const archivo = archivos.find((a) => a.replace(EXTENSIONES_IMAGEN, '') === combo.id);
+    combo.imagen = archivo ? `img/combos/${archivo}` : null;
+  }
+}
+
 export function build() {
   const datos = validarDatosOFallar();
   detectarImagenesPerfumes(datos.perfumes);
+  detectarImagenesCombos(datos.combos);
   limpiarDist();
   copiarEstaticos();
   // El navegador lee este JSON (catálogo, inicio, combos): lleva las fotos detectadas.
   writeFileSync(path.join(DIST, 'data', 'perfumes.json'), JSON.stringify(datos.perfumes, null, 2));
+  writeFileSync(path.join(DIST, 'data', 'combos.json'), JSON.stringify(datos.combos, null, 2));
   const parciales = cargarParciales();
   generarPaginas(parciales, datos.config);
   generarPaginasPerfume(parciales, datos);

@@ -1,4 +1,5 @@
 // Página Inicio (04-inicio.md): hero, recomendados, combos (teaser) y franjas.
+import { crearFotoCombo } from '../ui/combo-foto.js';
 import { cargarDatosTienda } from '../core/config.js';
 import { calcularAhorroCombo, obtenerComposicionCombo, generarDescripcionCombo } from '../core/pricing.js';
 import { formatearPesos, formatearPorcentaje } from '../core/format.js';
@@ -135,7 +136,7 @@ function renderizarTarjetaComboTeaser(combo, config) {
   return crear('article', { className: 'combo-tarjeta' }, [
     crear('div', { className: 'combo-tarjeta__imagen' }, [
       crear('span', { className: 'combo-tarjeta__insignia', texto: etiqueta }),
-      crear('div', { className: 'ph', 'data-file': `img/combos/${combo.id}.webp` }),
+      crearFotoCombo(combo),
     ]),
     crear('div', { className: 'combo-tarjeta__cuerpo' }, [
       crear('h3', { className: 'combo-tarjeta__nombre', texto: combo.nombre }),

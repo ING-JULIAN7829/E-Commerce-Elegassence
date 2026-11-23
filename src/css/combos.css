@@ -370,3 +370,13 @@
 .combos-panel [data-completar-cuerpo] > .boton {
   width: 100%;
 }
+
+/* Foto del combo (vertical, 3:4) dentro del recuadro 4:3: se recorta a la franja de los frascos. */
+.combo-tarjeta__foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 74%;
+  background: var(--surface);
+}
