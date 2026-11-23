@@ -380,3 +380,19 @@
     display: none;
   }
 }
+
+/* RN-07b: aviso cuando faltan envases de un combo y el botón queda bloqueado. */
+.checkout-resumen__bloqueo {
+  margin: 0;
+  font-size: 14px;
+  color: #ffb4ab;
+}
+.checkout-resumen__bloqueo a {
+  color: inherit;
+  text-decoration: underline;
+}
+.checkout-resumen__confirmar:disabled,
+.checkout-barra-fija .boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

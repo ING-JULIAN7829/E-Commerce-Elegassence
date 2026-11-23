@@ -1,31 +1,50 @@
-// Envases de un combo (RN-07b): el cliente elige un envase para todas las fragancias de cada
-// tamaño ("todos") o uno distinto para cada fragancia ("por-fragancia"). Sin elegir, rige el
-// envase incluido. El precio lo calcula core/pricing.js; aquí solo hay estado y DOM.
-import { resolverEnvasesCombo } from '../core/pricing.js';
+// Envases de un combo (RN-07b), usados en la página "Completar combo": el cliente elige un envase
+// para todas las fragancias de cada tamaño ("todos") o uno distinto para cada fragancia
+// ("por-fragancia"). No hay envase preseleccionado: hay que elegir. Los espacios que tienen un
+// único envase posible (30 ml) no se preguntan. El precio lo calcula core/pricing.js.
+import { resolverEnvasesCombo, envasesPendientesCombo } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 
-export function crearEstadoEnvases() {
-  return { modo: 'todos', porTamano: {}, porEspacio: [] };
+/** `porTamano` / `porEspacio` guardan solo lo que el cliente eligió (puede estar vacío). */
+export function crearEstadoEnvases(inicial = {}) {
+  return { modo: inicial.modo ?? 'todos', porTamano: { ...(inicial.porTamano ?? {}) }, porEspacio: [...(inicial.porEspacio ?? [])] };
 }
 
-/** Ids de envase efectivos, uno por espacio del combo, según el modo elegido. */
-export function idsEnvasesDe(combo, estado, envases) {
-  const elegidos = combo.espacios.map((tamano, i) =>
-    estado.modo === 'todos' ? estado.porTamano[tamano] : estado.porEspacio[i]
-  );
-  return resolverEnvasesCombo(combo, elegidos, envases).map((e) => e.id);
+/** Un id (o `undefined` si falta elegir) por espacio del combo, según el modo. */
+export function elegidosPorEspacio(combo, estado) {
+  return combo.espacios.map((tamano, i) => (estado.modo === 'todos' ? estado.porTamano[tamano] : estado.porEspacio[i]));
+}
+
+/** ¿Ya se eligió envase en todos los espacios que lo requieren? */
+export function envasesCompletos(combo, estado, envases) {
+  return envasesPendientesCombo(combo, elegidosPorEspacio(combo, estado), envases).length === 0;
+}
+
+/**
+ * Ids finales de envase para guardar en el carrito, uno por espacio. Los espacios de envase
+ * único toman ese envase. Solo se debe llamar cuando `envasesCompletos` es verdadero.
+ */
+export function idsFinalesEnvases(combo, estado, envases) {
+  return resolverEnvasesCombo(combo, elegidosPorEspacio(combo, estado), envases).map((e) => e.id);
+}
+
+/** Sobrecosto total de lo elegido hasta ahora (lo pendiente suma 0). */
+export function sobrecostoElegido(combo, estado, envases) {
+  const elegidos = elegidosPorEspacio(combo, estado);
+  const pendientes = envasesPendientesCombo(combo, elegidos, envases);
+  return resolverEnvasesCombo(combo, elegidos, envases).reduce((suma, e, i) => suma + (pendientes.includes(i) ? 0 : e.sobrecosto), 0);
 }
 
 /** Cambia de modo conservando lo que el cliente ya había elegido. */
-export function cambiarModoEnvases(combo, estado, envases, nuevoModo) {
+export function cambiarModoEnvases(combo, estado, nuevoModo) {
   if (nuevoModo === estado.modo) return;
-  const actuales = idsEnvasesDe(combo, estado, envases);
+  const actuales = elegidosPorEspacio(combo, estado);
   if (nuevoModo === 'por-fragancia') {
-    estado.porEspacio = actuales;
+    estado.porEspacio = [...actuales];
   } else {
     estado.porTamano = {};
     combo.espacios.forEach((tamano, i) => {
-      if (!(tamano in estado.porTamano)) estado.porTamano[tamano] = actuales[i];
+      if (actuales[i] && !(tamano in estado.porTamano)) estado.porTamano[tamano] = actuales[i];
     });
   }
   estado.modo = nuevoModo;
@@ -57,10 +76,13 @@ function tarjetaEnvase(envase, elegido, alElegir, foco) {
   const boton = crear(
     'button',
     { type: 'button', className: 'combos-envase', role: 'radio', 'aria-checked': String(elegido), 'data-foco': foco },
-    [foto, crear('span', {}, [
-      crear('span', { className: 'combos-envase__nombre', texto: envase.nombre }),
-      crear('span', { className: 'combos-envase__costo', texto: nota }),
-    ])]
+    [
+      foto,
+      crear('span', {}, [
+        crear('span', { className: 'combos-envase__nombre', texto: envase.nombre }),
+        crear('span', { className: 'combos-envase__costo', texto: nota }),
+      ]),
+    ]
   );
   boton.addEventListener('click', alElegir);
   return boton;
@@ -79,20 +101,21 @@ function grupoEnvases(etiqueta, opciones, idElegido, alElegir, clave) {
 }
 
 /**
- * Sección "Envases" del panel de combos.
+ * Sección "Envases" de la página Completar combo.
  * @param {{combo: any, envases: Record<string, any[]>, estado: ReturnType<typeof crearEstadoEnvases>,
- *          alCambiar: (focoId?: string) => void}} opciones `alCambiar` repinta el panel y devuelve el foco.
+ *          nombresFragancias?: string[], alCambiar: (focoId?: string) => void}} opciones
+ *   `alCambiar` repinta la página y devuelve el foco al control usado.
  */
-export function renderizarEnvasesCombo({ combo, envases, estado, alCambiar }) {
+export function renderizarEnvasesCombo({ combo, envases, estado, nombresFragancias = [], alCambiar }) {
   const opcionesDe = (tamano) => envases[String(tamano)] ?? [];
   const conOpciones = (tamano) => opcionesDe(tamano).length > 1;
   const tamanos = [...new Set(combo.espacios)];
+  const elegidos = elegidosPorEspacio(combo, estado);
 
   if (!tamanos.some(conOpciones)) {
-    return crear('p', { className: 'combos-panel__nota', texto: 'Cada fragancia va en su envase incluido.' });
+    return crear('p', { className: 'combos-panel__nota', texto: 'Este combo no necesita elegir envases.' });
   }
 
-  const ids = idsEnvasesDe(combo, estado, envases);
   const hayRepetidos = tamanos.some((t) => conOpciones(t) && combo.espacios.filter((e) => e === t).length > 1);
   const hijos = [crear('legend', { className: 'combos-envases__titulo', texto: 'Envases' })];
 
@@ -116,7 +139,7 @@ export function renderizarEnvasesCombo({ combo, envases, estado, alCambiar }) {
             texto,
           });
           boton.addEventListener('click', () => {
-            cambiarModoEnvases(combo, estado, envases, valor);
+            cambiarModoEnvases(combo, estado, valor);
             alCambiar(`modo-${valor}`);
           });
           return boton;
@@ -130,7 +153,7 @@ export function renderizarEnvasesCombo({ combo, envases, estado, alCambiar }) {
       const cuantas = combo.espacios.filter((e) => e === tamano).length;
       const etiqueta = cuantas > 1 ? `Envase para tus ${cuantas} fragancias de ${tamano} ml` : `Envase de ${tamano} ml`;
       hijos.push(
-        grupoEnvases(etiqueta, opcionesDe(tamano), ids[combo.espacios.indexOf(tamano)], (id) => {
+        grupoEnvases(etiqueta, opcionesDe(tamano), estado.porTamano[tamano], (id) => {
           estado.porTamano[tamano] = id;
           alCambiar(`t${tamano}-${id}`);
         }, `t${tamano}`)
@@ -139,8 +162,9 @@ export function renderizarEnvasesCombo({ combo, envases, estado, alCambiar }) {
   } else {
     combo.espacios.forEach((tamano, i) => {
       if (!conOpciones(tamano)) return;
+      const nombre = nombresFragancias[i] ? ` · ${nombresFragancias[i]}` : '';
       hijos.push(
-        grupoEnvases(`Fragancia ${i + 1} · ${tamano} ml`, opcionesDe(tamano), ids[i], (id) => {
+        grupoEnvases(`Fragancia ${i + 1} · ${tamano} ml${nombre}`, opcionesDe(tamano), elegidos[i], (id) => {
           estado.porEspacio[i] = id;
           alCambiar(`f${i}-${id}`);
         }, `f${i}`)

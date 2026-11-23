@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completa tu combo · Elegassence</title>
+<meta name="description" content="Elige los envases de tu combo para poder finalizar el pedido.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/combos.css">
+<link rel="stylesheet" href="/css/completar-combo.css">
+<!-- include:head-comun -->
+</head>
+<body>
+<!-- include:header -->
+<main id="contenido-principal">
+  <section class="combos-cabecera">
+    <h1 class="titulo-pagina"><span class="titulo-pagina__leve">Completa</span> tu combo</h1>
+    <p class="combos-cabecera__subtitulo">Elige los envases de tu combo. Sin este paso no se puede finalizar el pedido.</p>
+  </section>
+
+  <div class="completar-contenedor">
+    <div class="checkout-estado" data-completar-vacio hidden>
+      <p class="checkout-estado__titulo" data-completar-vacio-titulo>No hay combos por completar</p>
+      <p class="checkout-estado__texto" data-completar-vacio-texto>Todos los combos de tu carrito ya tienen sus envases.</p>
+      <div class="checkout-estado__botones">
+        <a class="boton boton--oscuro" href="/finalizar-pedido/" data-completar-ir-pedido>Finalizar pedido</a>
+        <a class="boton boton--contorno" href="/combos/">Ver combos</a>
+      </div>
+    </div>
+
+    <aside class="combos-panel" aria-labelledby="t-completar" data-completar-panel hidden>
+      <h2 id="t-completar" class="combos-panel__titulo">Detalle de tu combo</h2>
+      <div data-completar-cuerpo></div>
+    </aside>
+  </div>
+</main>
+<!-- include:footer -->
+<script type="module" src="/js/pages/complete-combo.js"></script>
+</body>
+</html>

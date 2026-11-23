@@ -6,6 +6,7 @@ import {
   crearCarritoVacio,
   agregarLineaPerfume,
   agregarLineaCombo,
+  establecerEnvasesCombo,
   establecerCantidad,
   quitarLinea,
   totalUnidades,
@@ -229,5 +230,32 @@ describe('combos con envases (RN-07b)', () => {
 
   test('la clave sin envases conserva el formato anterior (compatibilidad con carritos guardados)', () => {
     assert.equal(idLineaCombo('trio-esencia', ['a', 'b']), 'combo:trio-esencia:a,b');
+  });
+});
+
+describe('establecerEnvasesCombo (RN-07b)', () => {
+  test('guarda los envases, cambia la clave y conserva la cantidad', () => {
+    let carrito = agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], cantidad: 2 });
+    const keyAntes = carrito.lineas[0].key;
+    carrito = establecerEnvasesCombo(carrito, keyAntes, ['e50-1', 'e50-2', 'e50-1']);
+    assert.equal(carrito.lineas.length, 1);
+    assert.notEqual(carrito.lineas[0].key, keyAntes);
+    assert.deepEqual(carrito.lineas[0].envases, ['e50-1', 'e50-2', 'e50-1']);
+    assert.equal(carrito.lineas[0].cantidad, 2);
+  });
+
+  test('si ya existe una línea idéntica con esos envases, se fusionan', () => {
+    const base = { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'] };
+    let carrito = agregarLineaCombo(crearCarritoVacio(), { ...base, envases: ['e50-1', 'e50-1', 'e50-1'], cantidad: 1 });
+    carrito = agregarLineaCombo(carrito, { ...base, cantidad: 1 });
+    const pendiente = carrito.lineas.find((l) => l.envases.length === 0);
+    carrito = establecerEnvasesCombo(carrito, pendiente.key, ['e50-1', 'e50-1', 'e50-1']);
+    assert.equal(carrito.lineas.length, 1);
+    assert.equal(carrito.lineas[0].cantidad, 2);
+  });
+
+  test('una clave inexistente no cambia el carrito', () => {
+    const carrito = agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a'], cantidad: 1 });
+    assert.deepEqual(establecerEnvasesCombo(carrito, 'no-existe', ['e50-1']), carrito);
   });
 });

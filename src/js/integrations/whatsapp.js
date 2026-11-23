@@ -12,7 +12,7 @@ function lineaItem(item, incluirFragancias) {
   }
   const principal = `• ${item.nombre} × ${item.cantidad} — ${formatearPesos(item.totalLinea)}`;
   if (!incluirFragancias) return principal;
-  const fragancias = item.fragancias.map((f) => `   - ${f.nombre} (${f.tamanoMl} ml${f.envaseNombre ? ` · ${f.envaseNombre}` : ''})`);
+  const fragancias = item.fragancias.map((f) => `   - ${f.nombre} (${f.tamanoMl} ml${f.envaseElegido && f.envaseNombre ? ` · ${f.envaseNombre}` : ''})`);
   return [principal, ...fragancias].join('\n');
 }
 

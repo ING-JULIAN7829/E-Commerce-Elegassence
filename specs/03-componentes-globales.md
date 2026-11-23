@@ -38,7 +38,7 @@ Control segmentado de dos opciones: **Bogotá** y **Otra ciudad**, con la etique
 ## CG-04 Carrito desplegable
 Panel que sale del botón Carrito (no es una página).
 - Desktop: tarjeta flotante de unos 420 px anclada bajo el botón, con sombra. Móvil: hoja a pantalla completa bajo el encabezado.
-- Estructura: título "Tu carrito" + botón cerrar; lista de líneas; selector de destino; aviso de descuento (RN-04.5); subtotal; "Finalizar pedido" (enlaza a `/finalizar-pedido/`) y "Seguir comprando" (cierra el panel).
+- Estructura: título "Tu carrito" + botón cerrar; lista de líneas; selector de destino; aviso de descuento (RN-04.5); subtotal; "Finalizar pedido" (enlaza a `/finalizar-pedido/`; con combos incompletos queda deshabilitado, muestra "Completa el detalle de tu combo (elige sus envases) para finalizar el pedido." y un botón "Completar combo" a `/completar-combo/`, RN-07b) y "Seguir comprando" (cierra el panel).
 - Cada línea: miniatura (marcador), nombre, detalle (por ejemplo `50 ml · Envase 2`, o las fragancias del combo), selector de cantidad (− n +, mínimo 1, máximo 10), precio de la línea y botón quitar (ícono papelera con `aria-label="Quitar {nombre}"`). Si la línea está a precio regular y hay descuento posible, no se tacha nada; el aviso lo explica.
 - Estado vacío: "Tu carrito está vacío. Agrega perfumes o un combo para empezar." + botón "Ver el catálogo". "Finalizar pedido" no aparece.
 - Subtotal = suma de `totalLinea` (RN-04). Debajo, en pequeño: `Envío: Gratis` o `Envío: se confirma por WhatsApp`.

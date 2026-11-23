@@ -2,7 +2,7 @@
 // validación y el flujo de envío (CK-05).
 import { cargarDatosTienda } from '../core/config.js';
 import { obtenerZona, establecerZona } from '../core/zone.js';
-import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito } from '../core/cart.js';
+import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito, urlCompletarCombo } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 import { construirPedido, normalizarCelular, generarPedidoId } from '../integrations/order.js';
@@ -202,6 +202,12 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
           crear('span', {}, [
             crear('span', { className: 'checkout-resumen__linea-nombre', texto: `${linea.nombre} × ${linea.cantidad}` }),
             crear('span', { className: 'checkout-resumen__linea-detalle', texto: linea.detalle }),
+            linea.incompleto
+              ? crear('span', { className: 'checkout-resumen__pendiente' }, [
+                  document.createTextNode('Falta elegir los envases. '),
+                  crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
+                ])
+              : null,
           ]),
           crear('span', { className: 'checkout-resumen__linea-total', texto: formatearPesos(linea.totalLinea) }),
         ])
@@ -249,6 +255,22 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     }
 
     barraFijaTotal.textContent = `Total ${formatearPesos(resultado.total)}`;
+
+    // Combos sin envases (RN-07b): se bloquea finalizar y se explica cómo completarlos.
+    const incompletos = resultado.combosIncompletos;
+    const bloqueo = raiz.querySelector('[data-resumen-bloqueo]');
+    if (bloqueo) {
+      bloqueo.hidden = incompletos.length === 0;
+      bloqueo.textContent = '';
+      if (incompletos.length > 0) {
+        bloqueo.append(
+          document.createTextNode('Completa el detalle de tu combo (elige sus envases) para finalizar el pedido. '),
+          crear('a', { href: urlCompletarCombo(incompletos[0]), texto: 'Completar combo' })
+        );
+      }
+    }
+    botonConfirmar.disabled = incompletos.length > 0;
+    if (botonConfirmarFijo) botonConfirmarFijo.disabled = incompletos.length > 0;
   }
 
   function renderizarTodo() {
@@ -377,6 +399,11 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       return;
     }
 
+    // RN-07b: no se finaliza con combos a los que les faltan envases.
+    if (obtenerResultado().combosIncompletos.length > 0) {
+      renderizarTodo();
+      return;
+    }
     if (!validarTodo()) return;
 
     botonConfirmar.disabled = true;

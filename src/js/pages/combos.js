@@ -5,9 +5,9 @@ import {
   obtenerComposicionCombo,
   generarDescripcionCombo,
   validarSeleccionCombo,
+  envasesPendientesCombo,
   resolverEnvasesCombo,
 } from '../core/pricing.js';
-import { crearEstadoEnvases, idsEnvasesDe, renderizarEnvasesCombo } from '../ui/combo-envases.js';
 import { agregarLineaCombo, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { formatearPesos, formatearPorcentaje } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -55,13 +55,11 @@ export function iniciarCombos(raiz = document) {
     let filtro = 'todos';
     let seleccionFragancias = [];
     let erroresActuales = null;
-    let estadoEnvases = crearEstadoEnvases(); // RN-07b: mismo envase para todas o uno por fragancia
 
     function reiniciarSeleccion() {
       const combo = combosOrdenados.find((c) => c.id === comboElegidoId);
       seleccionFragancias = combo ? combo.espacios.map(() => null) : [];
       erroresActuales = null;
-      estadoEnvases = crearEstadoEnvases();
     }
     reiniciarSeleccion();
 
@@ -151,9 +149,6 @@ export function iniciarCombos(raiz = document) {
         return;
       }
       const { porSeparado, ahorro } = calcularAhorroCombo(combo, config);
-      const idsEnvases = idsEnvasesDe(combo, estadoEnvases, envases);
-      const sobrecosto = resolverEnvasesCombo(combo, idsEnvases, envases).reduce((suma, e) => suma + e.sobrecosto, 0);
-
       const selectores = combo.espacios.map((_, i) => renderizarSelectorFragancia(combo, i));
 
       const errorGeneral = crear('p', {
@@ -176,14 +171,18 @@ export function iniciarCombos(raiz = document) {
           renderizarPanel();
           return;
         }
+        // Los envases se eligen después, en "Completar combo" (RN-07b). Si el combo no tiene nada
+        // que elegir (todos sus espacios tienen un único envase) queda completo desde el inicio.
+        const requiereEleccion = envasesPendientesCombo(combo, [], envases).length > 0;
+        const envasesIniciales = requiereEleccion ? [] : resolverEnvasesCombo(combo, [], envases).map((e) => e.id);
         const actualizado = agregarLineaCombo(
           cargarCarrito(),
-          { comboId: combo.id, fragancias: [...seleccionFragancias], envases: idsEnvases, cantidad: 1 },
+          { comboId: combo.id, fragancias: [...seleccionFragancias], envases: envasesIniciales, cantidad: 1 },
           config.carrito?.maxCantidadPorLinea ?? 10
         );
         guardarCarrito(actualizado);
         document.dispatchEvent(new CustomEvent('eg:cart-changed'));
-        mostrarToast('Combo agregado al carrito');
+        mostrarToast(requiereEleccion ? 'Combo agregado. Falta elegir sus envases antes de finalizar.' : 'Combo agregado al carrito');
         reiniciarSeleccion();
         renderizarPanel();
       });
@@ -193,7 +192,9 @@ export function iniciarCombos(raiz = document) {
         crear('p', { className: 'combos-panel__descripcion', texto: generarDescripcionCombo(combo) }),
         ...selectores,
         crear('p', { className: 'combos-panel__nota', texto: 'Cada fragancia del combo debe ser distinta.' }),
-        renderizarEnvasesCombo({ combo, envases, estado: estadoEnvases, alCambiar: renderizarPanel }),
+        envasesPendientesCombo(combo, [], envases).length > 0
+          ? crear('p', { className: 'combos-panel__nota', texto: 'Los envases de tu combo los eliges en el carrito, antes de finalizar el pedido.' })
+          : null,
         crear('div', { className: 'combos-resumen' }, [
           crear('div', { className: 'combos-resumen__fila' }, [
             crear('span', { texto: 'Por separado' }),
@@ -203,15 +204,9 @@ export function iniciarCombos(raiz = document) {
             crear('span', { texto: 'Ahorras' }),
             crear('span', { texto: formatearPesos(ahorro) }),
           ]),
-          sobrecosto > 0
-            ? crear('div', { className: 'combos-resumen__fila' }, [
-                crear('span', { texto: 'Envases con costo adicional' }),
-                crear('span', { texto: `+ ${formatearPesos(sobrecosto)}` }),
-              ])
-            : null,
           crear('div', { className: 'combos-resumen__fila combos-resumen__total' }, [
             crear('span', { texto: 'Total del combo' }),
-            crear('span', { texto: formatearPesos(combo.precio + sobrecosto) }),
+            crear('span', { texto: formatearPesos(combo.precio) }),
           ]),
         ]),
         errorGeneral,

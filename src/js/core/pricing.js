@@ -20,8 +20,24 @@ export function resolverEnvasesCombo(combo, envasesElegidos, envases) {
       tamanoMl: tamano,
       sobrecosto: envase?.sobrecosto ?? 0,
       incluido: envase?.incluido ?? true,
+      conOpciones: disponibles.length > 1,
     };
   });
+}
+
+/**
+ * Espacios de un combo a los que aún les falta elegir envase (RN-07b): los que tienen más de un
+ * envase posible y no traen un id válido de su tamaño. Los espacios con un único envase (30 ml)
+ * nunca quedan pendientes. Devuelve los índices de espacio; vacío = combo completo.
+ */
+export function envasesPendientesCombo(combo, envasesElegidos, envases) {
+  const pendientes = [];
+  combo.espacios.forEach((tamano, i) => {
+    const disponibles = envases[String(tamano)] ?? [];
+    if (disponibles.length <= 1) return;
+    if (!disponibles.some((e) => e.id === envasesElegidos?.[i])) pendientes.push(i);
+  });
+  return pendientes;
 }
 
 /** Suma de sobrecostos de los envases elegidos de un combo (nunca lleva descuento). */
@@ -63,6 +79,7 @@ export function calcularCarrito(items, zona, datos) {
   const descuentoActivo = referencia >= minimo;
 
   let deltaSueltos = 0;
+  const combosIncompletos = []; // claves de líneas de combo a las que aún les faltan envases (RN-07b)
   const lineas = preparadas.map(({ item, envase, precios, sobrecosto, combo, envasesCombo }) => {
     if (item.tipo === 'perfume') {
       const perfume = perfumesPorId.get(item.perfumeId);
@@ -84,15 +101,21 @@ export function calcularCarrito(items, zona, datos) {
         tachadoUnitario,
       };
     }
+    // El envase solo se nombra donde el cliente lo eligió (espacios con más de un envase posible).
+    const pendientes = envasesPendientesCombo(combo, item.envases, envases);
     const nombresFragancias = item.fragancias.map((id, i) => {
       const nombre = perfumesPorId.get(id)?.nombre ?? id;
-      return envasesCombo[i]?.nombre ? `${nombre} (${envasesCombo[i].nombre})` : nombre;
+      const elegido = envasesCombo[i]?.conOpciones && !pendientes.includes(i);
+      return elegido ? `${nombre} (${envasesCombo[i].nombre})` : nombre;
     });
+    if (pendientes.length > 0) combosIncompletos.push(item.key);
     return {
       key: item.key,
       tipo: 'combo',
       nombre: combo.nombre,
       detalle: nombresFragancias.join(', '),
+      incompleto: pendientes.length > 0,
+      pendientes: pendientes.length,
       cantidad: item.cantidad,
       precioUnitario: combo.precio,
       sobrecosto,
@@ -116,6 +139,7 @@ export function calcularCarrito(items, zona, datos) {
     referencia,
     descuentoActivo,
     lineas,
+    combosIncompletos,
     subtotal,
     ahorro,
     ahorroPotencial,

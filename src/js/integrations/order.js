@@ -79,6 +79,7 @@ function construirItem(linea, calculada, perfumesPorId, envasesPorId, combosPorI
       envaseId: calculada.envases?.[indice]?.id ?? '',
       envaseNombre: calculada.envases?.[indice]?.nombre ?? '',
       sobrecosto: calculada.envases?.[indice]?.sobrecosto ?? 0,
+      envaseElegido: Boolean(calculada.envases?.[indice]?.conOpciones),
     })),
     precioUnitario: calculada.precioUnitario,
     sobrecosto: calculada.sobrecosto,

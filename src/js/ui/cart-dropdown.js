@@ -9,6 +9,7 @@ import {
   establecerCantidad,
   quitarLinea,
   escucharCambiosEntrePestanas,
+  urlCompletarCombo,
 } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
@@ -70,11 +71,9 @@ export function iniciarCarritoDesplegable(raiz = document) {
     }
     const zona = obtenerZona();
     const resultado = calcularCarrito(carrito.lineas, zona, datosTienda);
+    // `append(null)` escribiría el texto "null": se descartan los bloques vacíos.
     cuerpo.append(
-      renderizarLista(resultado),
-      renderizarSelectorZona(zona),
-      renderizarAviso(resultado),
-      renderizarSubtotal(resultado)
+      ...[renderizarLista(resultado), renderizarSelectorZona(zona), renderizarAviso(resultado), renderizarSubtotal(resultado)].filter(Boolean)
     );
   }
 
@@ -123,6 +122,12 @@ export function iniciarCarritoDesplegable(raiz = document) {
       crear('div', { className: 'carrito-linea__info' }, [
         crear('span', { className: 'carrito-linea__nombre', texto: linea.nombre }),
         crear('span', { className: 'carrito-linea__detalle', texto: linea.detalle }),
+        linea.incompleto
+          ? crear('span', { className: 'carrito-linea__pendiente' }, [
+              document.createTextNode('Falta elegir los envases. '),
+              crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
+            ])
+          : null,
         crear('div', { className: 'carrito-linea__controles' }, [
           grupoCantidad,
           crear('span', { className: 'carrito-linea__total', texto: formatearPesos(linea.totalLinea) }),
@@ -157,6 +162,24 @@ export function iniciarCarritoDesplegable(raiz = document) {
     return crear('p', { className: 'carrito-panel__aviso', texto });
   }
 
+  // Con combos sin envases elegidos no se puede finalizar (RN-07b): botón bloqueado, aviso y
+  // enlace a la página "Completar combo".
+  function botonFinalizarBloqueado(resultado) {
+    const boton = crear('button', { type: 'button', className: 'boton boton--oscuro', texto: 'Finalizar pedido', 'aria-describedby': 'carrito-bloqueo' });
+    boton.disabled = true;
+    const enlace = crear('a', { className: 'boton boton--oscuro', href: urlCompletarCombo(resultado.combosIncompletos[0]), texto: 'Completar combo' });
+    return crear('div', { className: 'carrito-panel__bloqueo-grupo' }, [
+      boton,
+      crear('p', {
+        id: 'carrito-bloqueo',
+        className: 'carrito-panel__bloqueo',
+        role: 'status',
+        texto: 'Completa el detalle de tu combo (elige sus envases) para finalizar el pedido.',
+      }),
+      enlace,
+    ]);
+  }
+
   function renderizarSubtotal(resultado) {
     return crear('div', {}, [
       crear('div', { className: 'carrito-panel__subtotal' }, [
@@ -167,7 +190,7 @@ export function iniciarCarritoDesplegable(raiz = document) {
         className: 'carrito-panel__envio',
         texto: resultado.envio === 'gratis' ? 'Envío: Gratis' : 'Envío: se confirma por WhatsApp',
       }),
-      crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }),
+      resultado.combosIncompletos.length > 0 ? botonFinalizarBloqueado(resultado) : crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }),
       (() => {
         const seguir = crear('button', { type: 'button', className: 'boton boton--contorno', texto: 'Seguir comprando' });
         seguir.addEventListener('click', cerrar);

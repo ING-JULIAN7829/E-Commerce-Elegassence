@@ -11,6 +11,7 @@ import {
   validarSeleccionCombo,
   resolverEnvasesCombo,
   calcularSobrecostoCombo,
+  envasesPendientesCombo,
 } from '../src/js/core/pricing.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -300,5 +301,51 @@ describe('combos con envase por fragancia o igual para todas (RN-07b)', () => {
     const linea = { key: 'old', tipo: 'combo', comboId: trio.id, fragancias: fragancias(trio), cantidad: 1 };
     const r = calcularCarrito([linea], 'bogota', datosSobre);
     assert.equal(r.lineas[0].totalLinea, trio.precio);
+  });
+});
+
+describe('combo incompleto: falta elegir envases (RN-07b)', () => {
+  const trio = combos.find((c) => c.id === 'trio-elegante'); // 3 × 50 ml (2 envases posibles)
+  const treinta = combos.find((c) => c.id === 'trio-esencia'); // 3 × 30 ml (1 envase)
+  const trilogia = combos.find((c) => c.id === 'trilogia-elegassence'); // 30 + 50 + 100
+  const fr = (combo) => combo.espacios.map((_, i) => perfumes[i].id);
+  const linea = (combo, extra = {}) => ({ key: `k-${combo.id}`, tipo: 'combo', comboId: combo.id, fragancias: fr(combo), cantidad: 1, ...extra });
+
+  test('sin envases elegidos, un combo con tamaños de varios envases queda pendiente en cada espacio', () => {
+    assert.deepEqual(envasesPendientesCombo(trio, [], envases), [0, 1, 2]);
+    assert.deepEqual(envasesPendientesCombo(trilogia, undefined, envases), [1, 2]);
+  });
+
+  test('un combo de solo 30 ml (un único envase) nunca queda pendiente', () => {
+    assert.deepEqual(envasesPendientesCombo(treinta, [], envases), []);
+  });
+
+  test('con todos los envases elegidos ya no hay pendientes', () => {
+    assert.deepEqual(envasesPendientesCombo(trio, [envases['50'][0].id, envases['50'][1].id, envases['50'][0].id], envases), []);
+  });
+
+  test('un id de otro tamaño no cuenta como elegido', () => {
+    assert.deepEqual(envasesPendientesCombo(trio, [envases['100'][0].id, envases['50'][0].id, envases['50'][0].id], envases), [0]);
+  });
+
+  test('calcularCarrito marca la línea incompleta y la lista en combosIncompletos', () => {
+    const r = calcularCarrito([linea(trio), linea(treinta)], 'bogota', datos);
+    assert.deepEqual(r.combosIncompletos, [`k-${trio.id}`]);
+    assert.equal(r.lineas[0].incompleto, true);
+    assert.equal(r.lineas[0].pendientes, 3);
+    assert.equal(r.lineas[1].incompleto, false);
+  });
+
+  test('el detalle no nombra envases que el cliente no ha elegido ni los de envase único (nada de "Cristal")', () => {
+    const r = calcularCarrito([linea(treinta), linea(trio)], 'bogota', datos);
+    assert.ok(!r.lineas[0].detalle.includes('('));
+    assert.ok(!r.lineas[1].detalle.includes('('));
+  });
+
+  test('completo: el detalle nombra el envase elegido y combosIncompletos queda vacío', () => {
+    const e = [envases['50'][1].id, envases['50'][1].id, envases['50'][1].id];
+    const r = calcularCarrito([linea(trio, { envases: e })], 'bogota', datos);
+    assert.deepEqual(r.combosIncompletos, []);
+    assert.ok(r.lineas[0].detalle.includes(`(${envases['50'][1].nombre})`));
   });
 });

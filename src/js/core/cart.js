@@ -131,3 +131,24 @@ export function escucharCambiosEntrePestanas(alCambiar) {
   window.addEventListener('storage', manejador);
   return () => window.removeEventListener('storage', manejador);
 }
+
+/**
+ * Guarda los envases elegidos de una línea de combo (página "Completar combo", RN-07b).
+ * La identidad de la línea cambia (incluye los envases), así que se vuelve a calcular la clave y,
+ * si ya existe otra línea idéntica, se fusionan sumando cantidad.
+ */
+export function establecerEnvasesCombo(carrito, key, envases, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
+  const objetivo = carrito.lineas.find((linea) => linea.key === key && linea.tipo === 'combo');
+  if (!objetivo) return carrito;
+  const sinObjetivo = { lineas: carrito.lineas.filter((linea) => linea !== objetivo) };
+  return agregarLineaCombo(
+    sinObjetivo,
+    { comboId: objetivo.comboId, fragancias: objetivo.fragancias, envases, cantidad: objetivo.cantidad },
+    maxCantidad
+  );
+}
+
+/** URL de la página "Completar combo" para una línea del carrito. */
+export function urlCompletarCombo(key) {
+  return `/completar-combo/?linea=${encodeURIComponent(key)}`;
+}
