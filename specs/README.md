@@ -4,7 +4,7 @@ Para quien implementa (Claude Code): este paquete es la fuente de verdad. Si alg
 
 - **Rama:** `rediseno-v2`, independiente de la versión actual. La rama principal no se toca hasta el lanzamiento.
 - **Meta:** en línea el **25 de noviembre de 2026**.
-- **Stack:** HTML + CSS + JS (módulos ES nativos), sin frameworks ni dependencias en el navegador. Un script de build en Node, sin dependencias, genera las 45 páginas de detalle.
+- **Stack:** HTML + CSS + JS (módulos ES nativos), sin frameworks ni dependencias en el navegador. Un script de build en Node, sin dependencias, genera las 43 páginas de detalle.
 - **Diseño aprobado:** capturas en `design/desktop` (1440 px) y `design/movil` (390 px), `design/diseno-vistas.pdf` y referencia de estilos en `design/fuentes/*.dc.html`. Ante duda de apariencia manda la captura.
 - **Idioma:** español de Colombia, tuteo.
 
@@ -25,7 +25,7 @@ Para quien implementa (Claude Code): este paquete es la fuente de verdad. Si alg
 | `11-calidad.md` | Lighthouse, SEO, accesibilidad, responsive, pruebas |
 | `12-plan-y-tareas.md` | Fases, tareas, dependencias y lista de salida |
 | `contenido/` | Textos finales de las páginas legales |
-| `data/` | `perfumes.json` (45), `combos.json` (7), `envases.json`, `config.json` |
+| `data/` | `perfumes.json` (43), `combos.json` (7), `envases.json`, `config.json` |
 | `PENDIENTES.md` | Qué falta y cómo lo maneja el código mientras tanto |
 
 ## Reglas de oro

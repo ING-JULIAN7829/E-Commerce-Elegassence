@@ -70,10 +70,10 @@ describe('validarDatos contra los datos reales de src/data', () => {
 });
 
 describe('validarDatos: reglas individuales (02-datos.md)', () => {
-  test('falla si no hay exactamente 45 perfumes', () => {
+  test('falla si no hay exactamente 43 perfumes', () => {
     const datos = datosMinimosValidos();
     const { errores } = validarDatos(datos);
-    assert.ok(errores.some((e) => e.includes('45 perfumes')));
+    assert.ok(errores.some((e) => e.includes('43 perfumes')));
   });
 
   test('falla si hay ids de perfume repetidos', () => {
@@ -83,7 +83,7 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
     assert.ok(errores.some((e) => e.includes('repetido')));
   });
 
-  test('falla si cambian los conteos 17/18/10 por género', () => {
+  test('falla si cambian los conteos 16/17/10 por género', () => {
     const datos = datosMinimosValidos();
     const { errores } = validarDatos(datos);
     assert.ok(errores.some((e) => e.includes('Conteo de "masculina"')));

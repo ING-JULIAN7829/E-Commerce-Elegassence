@@ -46,18 +46,18 @@ describe('búsqueda sin tildes (CA-02)', () => {
 });
 
 describe('filtro por categoría y aroma (CA-01)', () => {
-  test('"Fragancias femeninas" muestra 18 perfumes', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'femeninas' }).length, 18);
+  test('"Fragancias femeninas" muestra 17 perfumes', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'femeninas' }).length, 17);
   });
 
-  test('"Fragancias masculinas" muestra 17 y "unisex" muestra 10', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'masculinas' }).length, 17);
+  test('"Fragancias masculinas" muestra 16 y "unisex" muestra 10', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'masculinas' }).length, 16);
     assert.equal(filtrarCatalogo(perfumes, { categoria: 'unisex' }).length, 10);
   });
 
   test('"todas" (o sin categoría) no filtra por género', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'todas' }).length, 45);
-    assert.equal(filtrarCatalogo(perfumes, {}).length, 45);
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'todas' }).length, 43);
+    assert.equal(filtrarCatalogo(perfumes, {}).length, 43);
   });
 
   test('con aroma dulce + floral se muestran los que tengan al menos uno de los dos', () => {
@@ -80,7 +80,7 @@ describe('orden y paginación (CA-03)', () => {
     }
   });
 
-  test('45 perfumes en páginas de 12 dan 4 páginas (12,12,12,9)', () => {
+  test('43 perfumes en páginas de 12 dan 4 páginas (12,12,12,7)', () => {
     const p1 = paginar(perfumes, 1);
     const p2 = paginar(perfumes, 2);
     const p3 = paginar(perfumes, 3);
@@ -89,7 +89,7 @@ describe('orden y paginación (CA-03)', () => {
     assert.equal(p1.items.length, 12);
     assert.equal(p2.items.length, 12);
     assert.equal(p3.items.length, 12);
-    assert.equal(p4.items.length, 9);
+    assert.equal(p4.items.length, 7);
   });
 
   test('una página fuera de rango se ajusta al límite más cercano', () => {
@@ -99,9 +99,9 @@ describe('orden y paginación (CA-03)', () => {
 
   test('obtenerPaginaCatalogo combina filtro + orden + paginación', () => {
     const resultado = obtenerPaginaCatalogo(perfumes, { categoria: 'femeninas', pagina: 2 });
-    assert.equal(resultado.total, 18);
+    assert.equal(resultado.total, 17);
     assert.equal(resultado.totalPaginas, 2);
-    assert.equal(resultado.items.length, 6);
+    assert.equal(resultado.items.length, 5);
   });
 });
 

@@ -1,8 +1,8 @@
 # 02 · Datos y generación de páginas
 
-Los JSON de `data/` ya están generados y validados (45 perfumes, 7 combos). Cópialos a `src/data/`.
+Los JSON de `data/` ya están generados y validados (43 perfumes, 7 combos). Cópialos a `src/data/`.
 
-## `perfumes.json` (array de 45)
+## `perfumes.json` (array de 43)
 ```json
 {
   "id": "versace-eros",
@@ -49,7 +49,7 @@ Marca, URL del sitio, WhatsApp (pedidos y reclamos), redes, `webhookUrl` (vacío
 
 ## Validación (`scripts/validate-data.mjs`, corre en `npm run validate` y antes del build)
 Falla con error si:
-1. No hay exactamente 45 perfumes, o los `id` se repiten, o cambian los conteos 17/18/10.
+1. No hay exactamente 43 perfumes, o los `id` se repiten, o cambian los conteos 16/17/10.
 2. Un perfume no tiene `aromas`, o `aromas` contiene valores fuera de floral, amaderado, fresco, dulce, especiado.
 3. Un combo tiene espacios fuera de 30/50/100, o `precio` ≥ suma por separado (el ahorro debe ser positivo).
 4. `recomendados` o `combosInicio` referencian ids que no existen.

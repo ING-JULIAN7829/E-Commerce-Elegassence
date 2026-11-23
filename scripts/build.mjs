@@ -151,7 +151,7 @@ function generarPaginas(parciales, config) {
 }
 
 // ---------------------------------------------------------------------------
-// Fase 4 · Detalle (DE-01 a DE-05): 45 páginas generadas desde templates/perfume.html.
+// Fase 4 · Detalle (DE-01 a DE-05): 43 páginas generadas desde templates/perfume.html.
 // ---------------------------------------------------------------------------
 
 const ETIQUETA_GENERO = { masculina: 'Fragancia masculina', femenina: 'Fragancia femenina', unisex: 'Fragancia unisex' };

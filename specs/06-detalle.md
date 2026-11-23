@@ -1,7 +1,7 @@
 # 06 · Detalle de perfume
 
 Referencia: `design/desktop/03-detalle-desktop.png` y `16-detalle-100ml-envase-desktop.png` (mismo layout; en la 16 está seleccionado 100 ml con la sección de envase), y `design/movil/03` y `16`.
-Una página estática por perfume: `/perfume/{id}/`, generada por el build (45 páginas).
+Una página estática por perfume: `/perfume/{id}/`, generada por el build (43 páginas).
 
 ## DE-01 Contenido (columna derecha en desktop)
 1. Migas de pan: Inicio / Catálogo / {nombre}.

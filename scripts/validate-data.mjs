@@ -7,7 +7,7 @@ import { calcularAhorroCombo } from '../src/js/core/pricing.js';
 
 const AROMAS_VALIDOS = ['dulce', 'floral', 'amaderado', 'fresco', 'especiado'];
 const ESPACIOS_VALIDOS = [30, 50, 100];
-const CONTEO_GENERO_ESPERADO = { masculina: 17, femenina: 18, unisex: 10 };
+const CONTEO_GENERO_ESPERADO = { masculina: 16, femenina: 17, unisex: 10 };
 const RAICES_PROHIBIDAS = [
   'replic',
   'réplic',
@@ -39,8 +39,8 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
   const advertencias = [];
 
   // 1. Conteo de perfumes e ids únicos
-  if (perfumes.length !== 45) {
-    errores.push(`Se esperaban 45 perfumes y hay ${perfumes.length}.`);
+  if (perfumes.length !== 43) {
+    errores.push(`Se esperaban 43 perfumes y hay ${perfumes.length}.`);
   }
   const idsVistos = new Map();
   for (const p of perfumes) {

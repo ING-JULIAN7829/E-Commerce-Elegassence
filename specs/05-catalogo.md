@@ -22,8 +22,8 @@ Lógica: un perfume aparece si cumple la categoría **y** (si hay aromas marcado
 
 ## CA-03 Listado y paginación
 - Orden por `orden` ascendente.
-- 12 por página: con 45 perfumes son 4 páginas (12, 12, 12, 9).
-- Texto de conteo: `Mostrando 1–12 de 45 perfumes` (usa el total filtrado).
+- 12 por página: con 43 perfumes son 4 páginas (12, 12, 12, 7).
+- Texto de conteo: `Mostrando 1–12 de 43 perfumes` (usa el total filtrado).
 - Paginación: "Anterior", números y "Siguiente". Página actual con `aria-current="page"`. "Anterior" deshabilitado en la primera y "Siguiente" en la última. Cambiar de página lleva al inicio del listado.
 - Cualquier cambio de filtro o búsqueda vuelve a la página 1.
 - Cuadrícula: 3 columnas ≥ 1100 px, 2 columnas entre 821 y 1100 px, 2 columnas en móvil (≥ 360 px) o 1 columna por debajo de 360 px.

@@ -31,7 +31,7 @@ Marca cada tarea con `[x]` al terminarla. Cada fase termina con `npm test` y `np
 - [x] T3.1 Página, filtros, búsqueda, paginación y URL (CA-01 a CA-04).
 - [x] T3.2 Estado sin resultados y versión móvil (CA-06, CA-07).
 
-## Fase 4 · Detalle (45 páginas generadas)
+## Fase 4 · Detalle (43 páginas generadas)
 - [x] T4.1 `templates/perfume.html` y generación en el build (DE-05, JSON-LD).
 - [x] T4.2 Interacción de tamaño, envase, cantidad y agregar (DE-01, DE-03).
 - [x] T4.3 Relacionados (DE-02) y barra móvil (DE-04).
