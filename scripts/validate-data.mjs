@@ -7,7 +7,7 @@ import { calcularAhorroCombo } from '../src/js/core/pricing.js';
 
 const AROMAS_VALIDOS = ['dulce', 'floral', 'amaderado', 'fresco', 'especiado'];
 const ESPACIOS_VALIDOS = [30, 50, 100];
-const CONTEO_GENERO_ESPERADO = { masculina: 16, femenina: 17, unisex: 10 };
+const GENEROS_VALIDOS = ['masculina', 'femenina', 'unisex'];
 const RAICES_PROHIBIDAS = [
   'replic',
   'réplic',
@@ -38,9 +38,10 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
   const errores = [];
   const advertencias = [];
 
-  // 1. Conteo de perfumes e ids únicos
-  if (perfumes.length !== 43) {
-    errores.push(`Se esperaban 43 perfumes y hay ${perfumes.length}.`);
+  // 1. Ids únicos y género válido. La cantidad de perfumes NO es fija: agregar o quitar uno
+  // solo requiere editar perfumes.json (ver specs/AGREGAR-PERFUME.md).
+  if (perfumes.length === 0) {
+    errores.push('perfumes.json está vacío.');
   }
   const idsVistos = new Map();
   for (const p of perfumes) {
@@ -49,15 +50,9 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
   for (const [id, veces] of idsVistos) {
     if (veces > 1) errores.push(`El id de perfume "${id}" está repetido (${veces} veces).`);
   }
-  const conteoGenero = { masculina: 0, femenina: 0, unisex: 0 };
   for (const p of perfumes) {
-    if (p.genero in conteoGenero) conteoGenero[p.genero] += 1;
-  }
-  for (const genero of Object.keys(CONTEO_GENERO_ESPERADO)) {
-    if (conteoGenero[genero] !== CONTEO_GENERO_ESPERADO[genero]) {
-      errores.push(
-        `Conteo de "${genero}" cambió: se esperaban ${CONTEO_GENERO_ESPERADO[genero]} y hay ${conteoGenero[genero]}.`
-      );
+    if (!GENEROS_VALIDOS.includes(p.genero)) {
+      errores.push(`El perfume "${p.id}" tiene un género inválido: "${p.genero}" (usa masculina, femenina o unisex).`);
     }
   }
 

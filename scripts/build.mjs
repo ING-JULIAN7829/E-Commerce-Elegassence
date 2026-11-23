@@ -212,6 +212,8 @@ function renderizarEnvaseCard(envase, perfume, tamano) {
 function renderizarSeccionesEnvase(perfume, envases) {
   const envaseUnico30 = (envases['30'] ?? [])[0];
   const seccion30 = `<div class="detalle-envase-seccion" data-tamano-contenido="30" data-envase-unico="${envaseUnico30?.id ?? ''}">
+    <h2 class="detalle-info__subtitulo">Tu envase</h2>
+    <div class="detalle-envases" role="radiogroup" aria-label="Envase">${envaseUnico30 ? renderizarEnvaseCard(envaseUnico30, perfume, 30) : ''}</div>
     <p class="detalle-envase-nota">El tamaño de 30 ml se entrega en un solo envase.</p>
   </div>`;
   const seccionesGrandes = [50, 100]

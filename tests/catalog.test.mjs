@@ -46,18 +46,18 @@ describe('búsqueda sin tildes (CA-02)', () => {
 });
 
 describe('filtro por categoría y aroma (CA-01)', () => {
-  test('"Fragancias femeninas" muestra 17 perfumes', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'femeninas' }).length, 17);
-  });
+  // Los conteos se calculan desde los datos: agregar un perfume no obliga a editar estas pruebas.
+  const contar = (genero) => perfumes.filter((p) => p.genero === genero).length;
 
-  test('"Fragancias masculinas" muestra 16 y "unisex" muestra 10', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'masculinas' }).length, 16);
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'unisex' }).length, 10);
+  test('cada categoría muestra exactamente los perfumes de su género', () => {
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'femeninas' }).length, contar('femenina'));
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'masculinas' }).length, contar('masculina'));
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'unisex' }).length, contar('unisex'));
   });
 
   test('"todas" (o sin categoría) no filtra por género', () => {
-    assert.equal(filtrarCatalogo(perfumes, { categoria: 'todas' }).length, 43);
-    assert.equal(filtrarCatalogo(perfumes, {}).length, 43);
+    assert.equal(filtrarCatalogo(perfumes, { categoria: 'todas' }).length, perfumes.length);
+    assert.equal(filtrarCatalogo(perfumes, {}).length, perfumes.length);
   });
 
   test('con aroma dulce + floral se muestran los que tengan al menos uno de los dos', () => {
@@ -80,28 +80,30 @@ describe('orden y paginación (CA-03)', () => {
     }
   });
 
-  test('43 perfumes en páginas de 12 dan 4 páginas (12,12,12,7)', () => {
+  test('la paginación reparte todos los perfumes en páginas de 12', () => {
+    const totalPaginas = Math.ceil(perfumes.length / 12);
     const p1 = paginar(perfumes, 1);
-    const p2 = paginar(perfumes, 2);
-    const p3 = paginar(perfumes, 3);
-    const p4 = paginar(perfumes, 4);
-    assert.equal(p1.totalPaginas, 4);
-    assert.equal(p1.items.length, 12);
-    assert.equal(p2.items.length, 12);
-    assert.equal(p3.items.length, 12);
-    assert.equal(p4.items.length, 7);
+    assert.equal(p1.totalPaginas, totalPaginas);
+    let suma = 0;
+    for (let n = 1; n <= totalPaginas; n += 1) {
+      const pagina = paginar(perfumes, n);
+      assert.ok(pagina.items.length <= 12);
+      suma += pagina.items.length;
+    }
+    assert.equal(suma, perfumes.length);
   });
 
   test('una página fuera de rango se ajusta al límite más cercano', () => {
     assert.equal(paginar(perfumes, 0).pagina, 1);
-    assert.equal(paginar(perfumes, 999).pagina, 4);
+    assert.equal(paginar(perfumes, 999).pagina, Math.ceil(perfumes.length / 12));
   });
 
   test('obtenerPaginaCatalogo combina filtro + orden + paginación', () => {
     const resultado = obtenerPaginaCatalogo(perfumes, { categoria: 'femeninas', pagina: 2 });
-    assert.equal(resultado.total, 17);
-    assert.equal(resultado.totalPaginas, 2);
-    assert.equal(resultado.items.length, 5);
+    const femeninas = perfumes.filter((p) => p.genero === 'femenina').length;
+    assert.equal(resultado.total, femeninas);
+    assert.equal(resultado.totalPaginas, Math.ceil(femeninas / 12));
+    assert.equal(resultado.items.length, femeninas - 12);
   });
 });
 

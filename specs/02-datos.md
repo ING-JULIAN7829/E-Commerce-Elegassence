@@ -49,7 +49,7 @@ Marca, URL del sitio, WhatsApp (pedidos y reclamos), redes, `webhookUrl` (vacío
 
 ## Validación (`scripts/validate-data.mjs`, corre en `npm run validate` y antes del build)
 Falla con error si:
-1. No hay exactamente 43 perfumes, o los `id` se repiten, o cambian los conteos 16/17/10.
+1. `perfumes.json` está vacío, o los `id` se repiten, o un `genero` no es masculina/femenina/unisex. La cantidad de perfumes no es fija (ver `AGREGAR-PERFUME.md`).
 2. Un perfume no tiene `aromas`, o `aromas` contiene valores fuera de floral, amaderado, fresco, dulce, especiado.
 3. Un combo tiene espacios fuera de 30/50/100, o `precio` ≥ suma por separado (el ahorro debe ser positivo).
 4. `recomendados` o `combosInicio` referencian ids que no existen.

@@ -3,7 +3,7 @@
 Los valores numéricos viven en `src/data/config.json`; aquí se explica la lógica.
 
 ## RN-01 Catálogo
-- 43 perfumes: 16 masculinos, 17 femeninos, 10 unisex. Todos van en la web, incluidos los dos con "Intense" en el nombre (es el nombre del perfume que inspira, no un producto).
+- Los perfumes salen de `perfumes.json` (hoy 43: 16 masculinos, 17 femeninos, 10 unisex); la cantidad no es fija, ver `AGREGAR-PERFUME.md`. Todos van en la web, incluidos los dos con "Intense" en el nombre (es el nombre del perfume que inspira, no un producto).
 - Todos están disponibles por defecto (`disponible: true`). Con `false`: se muestra "Agotado" y no se puede agregar al carrito. No existe estado "bajo pedido" en v1.
 - Orden por defecto: campo `orden` (rotación hombre, mujer, unisex, como la página 1 del diseño).
 

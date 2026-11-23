@@ -10,7 +10,7 @@ Una página estática por perfume: `/perfume/{id}/`, generada por el build (43 p
 4. Precio del tamaño elegido (grande) + precio regular tachado. Debajo, el aviso CG-08.
 5. Descripción (plantilla de `02-datos.md`).
 6. **Elige el tamaño**: tres tarjetas seleccionables (30, 50, 100 ml) con precio y tachado. 30 ml por defecto (o el de `?tamano=`).
-7. **Elige tu envase** (solo 50 y 100 ml): tarjetas con foto (marcador), nombre y nota "Incluido" o `+ $X`. El primero está preseleccionado. Para 30 ml no se muestra el selector sino la nota "El tamaño de 30 ml se entrega en un solo envase."
+7. **Elige tu envase** (solo 50 y 100 ml): tarjetas con foto (marcador), nombre y nota "Incluido" o `+ $X`. El primero está preseleccionado. Para 30 ml se muestra una sola tarjeta (foto, nombre, "Incluido"; al hacer clic su foto va a la galería) y la nota "El tamaño de 30 ml se entrega en un solo envase."
 8. Cantidad (− n +, de 1 a 10) y botón **Agregar al carrito**.
 9. Botón secundario **Preguntar por WhatsApp**: abre `wa.me/{pedidos}?text=` con "Hola, quiero preguntar por {nombre} ({tamaño} ml)."
 10. Nota: "Envíos nacionales. Pedido directo por WhatsApp."

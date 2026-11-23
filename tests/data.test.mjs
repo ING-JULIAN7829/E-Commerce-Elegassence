@@ -70,10 +70,18 @@ describe('validarDatos contra los datos reales de src/data', () => {
 });
 
 describe('validarDatos: reglas individuales (02-datos.md)', () => {
-  test('falla si no hay exactamente 43 perfumes', () => {
+  test('no exige una cantidad fija de perfumes (agregar o quitar uno no rompe la validación)', () => {
     const datos = datosMinimosValidos();
+    datos.perfumes.push(perfumeBase({ id: 'perfume-nuevo', orden: 2, imagenes: ['y.webp'] }));
     const { errores } = validarDatos(datos);
-    assert.ok(errores.some((e) => e.includes('43 perfumes')));
+    assert.deepEqual(errores, []);
+  });
+
+  test('falla si perfumes.json queda vacío', () => {
+    const datos = datosMinimosValidos();
+    datos.perfumes = [];
+    const { errores } = validarDatos(datos);
+    assert.ok(errores.some((e) => e.includes('vacío')));
   });
 
   test('falla si hay ids de perfume repetidos', () => {
@@ -83,10 +91,11 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
     assert.ok(errores.some((e) => e.includes('repetido')));
   });
 
-  test('falla si cambian los conteos 16/17/10 por género', () => {
+  test('falla si un perfume tiene un género inválido', () => {
     const datos = datosMinimosValidos();
+    datos.perfumes[0].genero = 'otro';
     const { errores } = validarDatos(datos);
-    assert.ok(errores.some((e) => e.includes('Conteo de "masculina"')));
+    assert.ok(errores.some((e) => e.includes('género inválido')));
   });
 
   test('falla si un perfume no tiene aromas', () => {
