@@ -2,7 +2,7 @@
   "version": 1,
   "marca": {
     "nombre": "Elegassence",
-    "responsableDatos": "Julian Joel Jimenez Cardenas",
+    "responsableDatos": "Elegassence",
     "correo": "juliaaan7829@gmail.com",
     "ciudad": "Bogotá D.C., Colombia"
   },
@@ -92,6 +92,6 @@
     "trilogia-elegassence"
   ],
   "politicas": {
-    "datosVersion": "2026-11-v1"
+    "datosVersion": "2026-11-v2"
   }
 }

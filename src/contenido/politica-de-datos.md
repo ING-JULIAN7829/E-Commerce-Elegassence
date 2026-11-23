@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales
 
-**Responsable del tratamiento:** Julian Joel Jimenez Cardenas, que opera la marca Elegassence.
+**Responsable del tratamiento:** Elegassence.
 **Domicilio:** Bogotá D.C., Colombia.
 **Correo:** juliaaan7829@gmail.com
 **WhatsApp:** +57 3212760061
@@ -50,4 +50,4 @@ Aplicamos medidas razonables para proteger tus datos: acceso restringido a los r
 - **Cambios importantes** (quién es el responsable o para qué usamos tus datos): te avisamos por WhatsApp o correo antes de aplicarlos y te pedimos de nuevo tu autorización. En cada pedido nuevo vuelves a aceptar la versión vigente.
 - **Versiones anteriores:** las guardamos y puedes pedirlas por WhatsApp o correo.
 
-**Versión:** 2026-11-v1 · **Última actualización:** 25 de noviembre de 2026
+**Versión:** 2026-11-v2 · **Última actualización:** 25 de noviembre de 2026

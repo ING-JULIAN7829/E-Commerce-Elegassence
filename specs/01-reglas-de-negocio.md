@@ -107,7 +107,7 @@ Ejemplos que deben ser pruebas automáticas:
 - Único caso atendido: producto entregado en mal estado, con video grabado al recibir, reportado en máximo 24 horas. Texto final en `contenido/cambios-y-entregas.md`.
 
 ## RN-13 Datos personales
-- Responsable: Julian Joel Jimenez Cardenas, juliaaan7829@gmail.com, Bogotá D.C.
+- Responsable: Elegassence (sin nombre de persona), juliaaan7829@gmail.com, Bogotá D.C.
 - Autorización obligatoria con casilla sin marcar. Texto en `08-checkout.md`; política en `contenido/politica-de-datos.md`.
 
 ## RN-14 Medición

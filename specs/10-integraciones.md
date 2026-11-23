@@ -44,7 +44,7 @@ Navegador ──(1) POST pedido──► Webhook n8n ──► Google Sheets (fi
       "precioUnitario": 65000, "totalLinea": 65000, "precioAplicado": "fijo" }
   ],
   "totales": { "subtotal": 102000, "descuentoActivo": true, "ahorro": 0, "total": 102000 },
-  "consentimiento": { "datos": true, "version": "2026-11-v1", "aceptadoEn": "2026-11-20T15:04:05-05:00" }
+  "consentimiento": { "datos": true, "version": "2026-11-v2", "aceptadoEn": "2026-11-20T15:04:05-05:00" }
 }
 ```
 - `envio.costo`: `"gratis"` o `"por_confirmar"`. En perfumes, `envaseNombre`/`sobrecosto` van en el item; en combos van en cada fragancia (envase por espacio, RN-07b) y el item trae el `sobrecosto` total de la línea.
