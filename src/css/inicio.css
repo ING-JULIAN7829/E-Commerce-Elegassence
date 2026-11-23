@@ -336,3 +336,44 @@
 .hero__slide--imagen .hero__texto {
   color: #ffffff;
 }
+
+/* Escritorio ancho: la imagen se ve limpia, sin degradado ni difuminado encima. El texto va en un
+   recuadro oscuro en la esquina superior izquierda, que en la imagen es solo fondo vacío (no tapa
+   frascos ni el título de la imagen). En anchos menores se mantiene el degradado de arriba. */
+@media (min-width: 1200px) {
+  .hero__fondo--imagen::after {
+    display: none;
+  }
+  .hero__imagen {
+    object-position: 50% 50%;
+  }
+  .hero__slide--imagen {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .hero__slide--imagen .hero__contenido {
+    margin: var(--space-4) 0 0 var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    gap: var(--space-3);
+    max-width: 340px;
+    border-radius: var(--radius-lg);
+    background: rgba(28, 28, 30, 0.86);
+  }
+  .hero__slide--imagen .hero__titulo {
+    font-size: 30px;
+    line-height: 36px;
+    text-shadow: none;
+  }
+  .hero__slide--imagen .hero__botones {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+  .hero__slide--imagen .hero__botones .boton {
+    padding-inline: var(--space-4);
+    white-space: nowrap;
+  }
+  .hero__slide--imagen .hero__texto {
+    font-size: 15px;
+    text-shadow: none;
+  }
+}

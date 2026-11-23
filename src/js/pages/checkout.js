@@ -8,6 +8,7 @@ import { formatearPesos } from '../core/format.js';
 import { construirPedido, normalizarCelular, generarPedidoId } from '../integrations/order.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../integrations/whatsapp.js';
 import { obtenerOrigen, iniciarTracking } from '../integrations/tracking.js';
+import { enviarPedidoAWebhook, esperarEnvio } from '../integrations/webhook.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
@@ -51,24 +52,6 @@ function guardarEstadoEnviado(valor) {
     // Si falla, el usuario igual ve la pantalla de gracias en esta carga; al recargar
     // volvería al formulario con el carrito ya vacío (no se puede reenviar el mismo pedido).
   }
-}
-
-function enviarAWebhook(url, pedido) {
-  if (!url) {
-    console.info('[pedido simulado]', pedido);
-    return;
-  }
-  const cuerpo = new URLSearchParams({ payload: JSON.stringify(pedido) });
-  let enviado = false;
-  if (typeof navigator.sendBeacon === 'function') {
-    enviado = navigator.sendBeacon(url, cuerpo);
-  }
-  if (!enviado) {
-    fetch(url, { method: 'POST', body: cuerpo, keepalive: true, mode: 'no-cors' }).catch(() => {});
-  }
-  // Rastro para depurar (el navegador no puede leer la respuesta de n8n): en la pestaña Red de
-  // las herramientas del navegador aparece la petición POST a esta URL.
-  console.info('[pedido enviado al webhook]', pedido.pedidoId, url);
 }
 
 function abrirWhatsApp(url) {
@@ -449,7 +432,8 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     };
 
     const pedido = construirPedido(estado, datos);
-    enviarAWebhook(datos.config.webhookUrl, pedido);
+    // Se lanza ya (dentro del clic) pero se espera su resultado antes de recargar la página.
+    const envio = enviarPedidoAWebhook(datos.config.webhookUrl, pedido);
 
     const mensaje = construirMensajeWhatsApp(pedido);
     const urlWhatsApp = construirURLWhatsApp(datos.config.whatsapp.pedidos, mensaje);
@@ -464,7 +448,8 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     guardarCarrito(crearCarritoVacio());
     document.dispatchEvent(new CustomEvent('eg:cart-changed'));
 
-    window.location.reload();
+    // Recargar enseguida podría cancelar la petición en curso: se espera (máx. 2,5 s) a que n8n responda.
+    esperarEnvio(envio).then(() => window.location.reload());
   }
 
   botonConfirmar.addEventListener('click', confirmarPedido);

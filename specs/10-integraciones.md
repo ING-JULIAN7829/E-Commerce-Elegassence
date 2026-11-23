@@ -14,12 +14,13 @@ Navegador ──(1) POST pedido──► Webhook n8n ──► Google Sheets (fi
 
 ## IT-02 Envío del pedido al webhook
 - Destino: `config.webhookUrl`. Vacío = **modo simulación**: no se envía nada, se imprime el pedido con `console.info('[pedido simulado]', pedido)`.
-- Método: `navigator.sendBeacon(url, new URLSearchParams({ payload: JSON.stringify(pedido) }))`. Respaldo si no existe `sendBeacon` o devuelve `false`: `fetch(url, { method: 'POST', body: <mismo URLSearchParams>, keepalive: true, mode: 'no-cors' })`.
-- Motivo: `application/x-www-form-urlencoded` es una petición simple (sin preflight CORS), funciona aunque el navegador cambie de pestaña hacia WhatsApp y no requiere configurar CORS en n8n.
-- Una sola vez por pedido. No se reintenta. No se lee la respuesta.
-- No se envían cabeceras personalizadas ni secretos.
+- Método: `fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido), keepalive: true })` (`integrations/webhook.js`). **El cuerpo es el pedido plano** (IT-03): en n8n llega como `body.cliente.nombre`, `body.items[0].perfumeId`, `body.totales.total`… (ya no hay `body.payload` ni `JSON.parse`).
+- CORS: al ser JSON y otro dominio, el navegador hace una petición previa (OPTIONS). El nodo Webhook de n8n la atiende con su opción "Allowed Origins (CORS)" (por defecto `*`; si se restringe, incluir el dominio del sitio y `http://localhost:5173` para pruebas).
+- El navegador espera la respuesta como máximo 2,5 s antes de recargar la página (para no cancelar la petición); no la usa. No se reintenta. Si n8n responde distinto de 2xx o falla la red, solo se avisa en la consola del navegador (`[webhook] ...`); el pedido igual se abre en WhatsApp.
+- Una sola vez por pedido. No se envían cabeceras personalizadas ni secretos.
+- Nota: la versión anterior mandaba un formulario `application/x-www-form-urlencoded` con el JSON en el campo `payload` (`sendBeacon`); se cambió porque n8n espera los campos directamente.
 
-## IT-03 Esquema del pedido (campo `payload`, JSON)
+## IT-03 Esquema del pedido (cuerpo JSON de la petición)
 ```json
 {
   "version": 1,
@@ -84,7 +85,7 @@ Hola, quiero confirmar mi pedido {pedidoId} 🛍️
 - El navegador solo aporta `fbp`, `fbc`, UTM y `pedidoId` en el pedido.
 
 ## IT-06 Lo que debe hacer n8n (contrato para Julián)
-1. Webhook (POST, form-urlencoded): leer `body.payload`, `JSON.parse`, **tratar todo como no confiable**.
+1. Webhook (POST, JSON): leer los campos directamente de `body` (`body.pedidoId`, `body.cliente`, `body.items`…), **tratar todo como no confiable**.
 2. Validar: `version === 1`, `pedidoId` con el patrón `^EG-\d{6}-[A-Z2-9]{4}$`, celular de 10 dígitos que empiece por 3, `items` no vacío, longitudes máximas razonables. Descartar si el campo trampa vino lleno (el navegador ya no envía en ese caso).
 3. **Evitar inyección de fórmulas en Sheets:** antes de escribir, si una celda de texto empieza por `=`, `+`, `-` o `@`, anteponer `'`.
 4. Evitar duplicados por `pedidoId`.

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { construirPedido, generarPedidoId, normalizarCelular, fechaISOBogota } from '../src/js/integrations/order.js';
+import { enviarPedidoAWebhook, esperarEnvio } from '../src/js/integrations/webhook.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../src/js/integrations/whatsapp.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -232,5 +233,54 @@ describe('construirURLWhatsApp', () => {
   test('arma la URL de wa.me con el texto codificado', () => {
     const url = construirURLWhatsApp('573194316780', 'Hola mundo');
     assert.equal(url, 'https://wa.me/573194316780?text=Hola%20mundo');
+  });
+});
+
+describe('enviarPedidoAWebhook (IT-02)', () => {
+  const sinLog = { info() {}, warn() {} };
+  const pedido = { version: 1, pedidoId: 'EG-261122-ABCD', cliente: { nombre: 'Laura' }, items: [{ perfumeId: 'a' }], totales: { total: 1 } };
+
+  test('sin URL simula el envío y no llama a fetch', async () => {
+    let llamado = false;
+    const r = await enviarPedidoAWebhook('', pedido, { fetchFn: () => { llamado = true; }, log: sinLog });
+    assert.equal(r, 'simulado');
+    assert.equal(llamado, false);
+  });
+
+  test('envía el pedido como JSON plano (sin campo payload) por POST', async () => {
+    let capturado;
+    const fetchFalso = async (url, opciones) => {
+      capturado = { url, opciones };
+      return { ok: true, status: 200 };
+    };
+    const r = await enviarPedidoAWebhook('https://n8n.ejemplo/webhook/pedido', pedido, { fetchFn: fetchFalso, log: sinLog });
+    assert.equal(r, 'enviado');
+    assert.equal(capturado.url, 'https://n8n.ejemplo/webhook/pedido');
+    assert.equal(capturado.opciones.method, 'POST');
+    assert.equal(capturado.opciones.headers['Content-Type'], 'application/json');
+    assert.deepEqual(JSON.parse(capturado.opciones.body), pedido);
+    assert.equal(JSON.parse(capturado.opciones.body).payload, undefined);
+  });
+
+  test('si n8n responde 404 (webhook de prueba sin escuchar) devuelve "rechazado" sin lanzar', async () => {
+    const r = await enviarPedidoAWebhook('https://n8n.ejemplo/webhook-test/pedido', pedido, {
+      fetchFn: async () => ({ ok: false, status: 404 }),
+      log: sinLog,
+    });
+    assert.equal(r, 'rechazado');
+  });
+
+  test('si falla la red o el CORS devuelve "error" sin lanzar', async () => {
+    const r = await enviarPedidoAWebhook('https://n8n.ejemplo/webhook/pedido', pedido, {
+      fetchFn: async () => { throw new TypeError('Failed to fetch'); },
+      log: sinLog,
+    });
+    assert.equal(r, 'error');
+  });
+
+  test('esperarEnvio no espera más del máximo', async () => {
+    const lento = new Promise(() => {});
+    assert.equal(await esperarEnvio(lento, 20), 'tiempo');
+    assert.equal(await esperarEnvio(Promise.resolve('enviado'), 20), 'enviado');
   });
 });
