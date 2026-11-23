@@ -16,15 +16,31 @@ const CANTIDAD_MAX = 10;
 function iniciarGaleria(raiz) {
   const principal = raiz.querySelector('[data-galeria-principal]');
   const miniaturas = [...raiz.querySelectorAll('[data-miniatura]')];
-  if (!principal || miniaturas.length === 0) return;
-  miniaturas.forEach((boton) => {
-    boton.addEventListener('click', () => {
-      miniaturas.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-      const ph = boton.querySelector('.ph');
+  if (!principal || miniaturas.length === 0) return { mostrarEnvase() {}, restaurar() {} };
+
+  function mostrarMiniatura(boton) {
+    miniaturas.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+    principal.classList.remove('detalle-galeria__principal--envase');
+    principal.textContent = '';
+    principal.append(boton.querySelector('.ph').cloneNode(true));
+  }
+
+  miniaturas.forEach((boton) => boton.addEventListener('click', () => mostrarMiniatura(boton)));
+
+  return {
+    // Muestra en la foto grande la imagen del envase elegido (sin marcar ninguna miniatura).
+    mostrarEnvase(foto) {
+      if (!foto) return;
+      miniaturas.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      principal.classList.add('detalle-galeria__principal--envase');
       principal.textContent = '';
-      principal.append(ph.cloneNode(true));
-    });
-  });
+      principal.append(foto.cloneNode(true));
+    },
+    // Vuelve a la foto del perfume (la miniatura 1) al cambiar de tamaño.
+    restaurar() {
+      mostrarMiniatura(miniaturas[0]);
+    },
+  };
 }
 
 function iniciarCantidad(raiz) {
@@ -50,7 +66,7 @@ function iniciarCantidad(raiz) {
   return { obtener: () => cantidad };
 }
 
-function iniciarTamanoYEnvase(raiz, perfume, config) {
+function iniciarTamanoYEnvase(raiz, perfume, config, galeria) {
   const botonesTamano = [...raiz.querySelectorAll('.detalle-tamano')];
   const secciones = [...raiz.querySelectorAll('[data-tamano-contenido]')];
   const precioActual = raiz.querySelector('[data-precio-actual]');
@@ -94,13 +110,17 @@ function iniciarTamanoYEnvase(raiz, perfume, config) {
   }
 
   botonesTamano.forEach((boton) => {
-    boton.addEventListener('click', () => seleccionarTamano(Number(boton.dataset.tamano)));
+    boton.addEventListener('click', () => {
+      seleccionarTamano(Number(boton.dataset.tamano));
+      galeria.restaurar();
+    });
   });
 
   secciones.forEach((seccion) => {
     seccion.querySelectorAll('.detalle-envase').forEach((envaseBtn) => {
       envaseBtn.addEventListener('click', () => {
         seccion.querySelectorAll('.detalle-envase').forEach((b) => b.setAttribute('aria-checked', String(b === envaseBtn)));
+        galeria.mostrarEnvase(envaseBtn.querySelector('.detalle-envase__foto'));
       });
     });
   });
@@ -136,7 +156,7 @@ export function iniciarDetalle(raiz = document) {
   const datosPerfume = raiz.querySelector('[data-precio-actual]');
   if (!datosPerfume) return;
 
-  iniciarGaleria(raiz);
+  const galeria = iniciarGaleria(raiz);
   const cantidadCtrl = iniciarCantidad(raiz);
 
   const nombrePerfume = raiz.querySelector('.detalle-info__nombre')?.textContent ?? '';
@@ -147,7 +167,7 @@ export function iniciarDetalle(raiz = document) {
     const avisoEl = raiz.querySelector('[data-aviso-descuento]');
     if (avisoEl) avisoEl.textContent = textoAvisoDescuento(config);
 
-    const seleccion = iniciarTamanoYEnvase(raiz, { nombre: nombrePerfume, id: perfumeId }, config);
+    const seleccion = iniciarTamanoYEnvase(raiz, { nombre: nombrePerfume, id: perfumeId }, config, galeria);
 
     function agregarAlCarrito() {
       const envaseId = seleccion.obtenerEnvase();
