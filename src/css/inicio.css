@@ -301,3 +301,46 @@
     flex: 1 1 380px;
   }
 }
+
+/* Slide con imagen completa (combos): la imagen ya trae título, precio y llamada a la acción.
+   Se ve entera (contain) sobre una copia desenfocada de sí misma, así no se recorta en ningún
+   ancho; todo el slide es un enlace a /combos/. */
+.hero__slide--imagen {
+  align-items: stretch;
+}
+.hero__fondo--imagen {
+  background-color: #e6d3ba;
+  overflow: hidden;
+}
+.hero__imagen-fondo {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.08);
+}
+.hero__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero__enlace-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.hero__enlace-slide:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
+/* En pantallas angostas se amplía un poco la imagen (los bordes de la imagen son solo fondo)
+   para que el texto de la imagen se lea mejor sin cortar los frascos ni la llamada a la acción. */
+@media (max-width: 820px) {
+  .hero__imagen {
+    transform: scale(1.38);
+  }
+}
