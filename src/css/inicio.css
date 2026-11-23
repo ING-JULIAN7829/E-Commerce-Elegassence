@@ -337,43 +337,59 @@
   color: #ffffff;
 }
 
-/* Escritorio ancho: la imagen se ve limpia, sin degradado ni difuminado encima. El texto va en un
-   recuadro oscuro en la esquina superior izquierda, que en la imagen es solo fondo vacío (no tapa
-   frascos ni el título de la imagen). En anchos menores se mantiene el degradado de arriba. */
-@media (min-width: 1200px) {
+/* Escritorio (≥ 821px): la imagen se ve ENTERA y centrada (contain), sin degradado ni difuminado
+   encima, sobre un fondo liso del color de sus bordes. El texto va en una barra oscura a todo lo
+   ancho en la parte baja, justo sobre la zona baja de la imagen (su segunda línea de precio y su barra "Pídelo
+   ahora", que repiten lo de arriba), así no tapa frascos ni el título de la imagen.
+   En celulares se mantiene la imagen a pantalla completa con degradado. */
+@media (min-width: 821px) {
+  .hero__fondo--imagen {
+    background: linear-gradient(180deg, #e3ceb5 0%, #d2b693 50%, #e9d5bb 100%);
+  }
   .hero__fondo--imagen::after {
     display: none;
   }
   .hero__imagen {
+    object-fit: contain;
     object-position: 50% 50%;
   }
   .hero__slide--imagen {
-    align-items: flex-start;
-    justify-content: flex-start;
+    align-items: flex-end;
+    justify-content: center;
   }
   .hero__slide--imagen .hero__contenido {
-    margin: var(--space-4) 0 0 var(--space-5);
-    padding: var(--space-4) var(--space-5);
-    gap: var(--space-3);
-    max-width: 340px;
-    border-radius: var(--radius-lg);
-    background: rgba(28, 28, 30, 0.86);
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    /* los costados dejan libres los puntos y las flechas del carrusel */
+    padding: var(--space-3) max(190px, calc((100% - 860px) / 2));
+    border-radius: 0;
+    background: rgba(28, 28, 30, 0.94);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'titulo botones' 'texto botones';
+    align-items: center;
+    column-gap: var(--space-5);
+    row-gap: 2px;
   }
   .hero__slide--imagen .hero__titulo {
-    font-size: 30px;
-    line-height: 36px;
+    grid-area: titulo;
+    font-size: 24px;
+    line-height: 30px;
+    text-shadow: none;
+  }
+  .hero__slide--imagen .hero__texto {
+    grid-area: texto;
+    font-size: 15px;
     text-shadow: none;
   }
   .hero__slide--imagen .hero__botones {
+    grid-area: botones;
     flex-wrap: nowrap;
     gap: var(--space-2);
   }
   .hero__slide--imagen .hero__botones .boton {
     padding-inline: var(--space-4);
     white-space: nowrap;
-  }
-  .hero__slide--imagen .hero__texto {
-    font-size: 15px;
-    text-shadow: none;
   }
 }
