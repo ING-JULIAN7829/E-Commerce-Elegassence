@@ -18,7 +18,7 @@
     "tiktok": "https://www.tiktok.com/@elegassence",
     "facebook": "https://www.facebook.com/profile.php?id=61596144041232"
   },
-  "webhookUrl": "https://n8n.srv1958530.hstgr.cloud/webhook-test/pedido",
+  "webhookUrl": "https://n8n.srv1958530.hstgr.cloud/webhook/pedido",
   "precios": {
     "30": {
       "descuento": 25000,
