@@ -26,15 +26,15 @@ export function resolverEnvasesCombo(combo, envasesElegidos, envases) {
 }
 
 /**
- * Espacios de un combo a los que aún les falta elegir envase (RN-07b): los que tienen más de un
- * envase posible y no traen un id válido de su tamaño. Los espacios con un único envase (30 ml)
- * nunca quedan pendientes. Devuelve los índices de espacio; vacío = combo completo.
+ * Espacios de un combo a los que aún les falta elegir envase (RN-07b): TODOS los que no traen un
+ * id válido de su tamaño, incluso los de 30 ml (un solo envase posible): el cliente debe elegirlo
+ * de forma explícita. Devuelve los índices de espacio; vacío = combo completo.
  */
 export function envasesPendientesCombo(combo, envasesElegidos, envases) {
   const pendientes = [];
   combo.espacios.forEach((tamano, i) => {
     const disponibles = envases[String(tamano)] ?? [];
-    if (disponibles.length <= 1) return;
+    if (disponibles.length === 0) return;
     if (!disponibles.some((e) => e.id === envasesElegidos?.[i])) pendientes.push(i);
   });
   return pendientes;
@@ -101,11 +101,11 @@ export function calcularCarrito(items, zona, datos) {
         tachadoUnitario,
       };
     }
-    // El envase solo se nombra donde el cliente lo eligió (espacios con más de un envase posible).
+    // El envase se nombra solo donde el cliente ya lo eligió.
     const pendientes = envasesPendientesCombo(combo, item.envases, envases);
     const nombresFragancias = item.fragancias.map((id, i) => {
       const nombre = perfumesPorId.get(id)?.nombre ?? id;
-      const elegido = envasesCombo[i]?.conOpciones && !pendientes.includes(i);
+      const elegido = envasesCombo[i]?.nombre && !pendientes.includes(i);
       return elegido ? `${nombre} (${envasesCombo[i].nombre})` : nombre;
     });
     if (pendientes.length > 0) combosIncompletos.push(item.key);

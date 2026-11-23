@@ -173,9 +173,9 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-11-20T20:04:05.000Z') });
     const mensaje = construirMensajeWhatsApp(pedido);
     assert.ok(mensaje.includes('• Trío Esencia × 1 — $65.000'));
-    assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml)'));
-    assert.ok(mensaje.includes('   - Versace Eros (30 ml)'));
-    assert.ok(mensaje.includes('   - Dior Sauvage (30 ml)'));
+    assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml · Cristal)'));
+    assert.ok(mensaje.includes('   - Versace Eros (30 ml · Cristal)'));
+    assert.ok(mensaje.includes('   - Dior Sauvage (30 ml · Cristal)'));
   });
 
   test('un combo con envase por fragancia lo trae en el pedido y en el mensaje', () => {

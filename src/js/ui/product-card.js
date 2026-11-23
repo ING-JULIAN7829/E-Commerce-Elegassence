@@ -36,7 +36,7 @@ export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo
   const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
     crear('img', {
       className: 'tarjeta-perfume__foto',
-      src: `/${imagenesDePerfume(perfume)[0]}`,
+      src: `/${imagenesDePerfume(perfume, config)[0]}`,
       alt: '',
       width: 600,
       height: 600,

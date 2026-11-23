@@ -20,7 +20,7 @@ Cuadrícula de 2 columnas en desktop (1 en móvil) junto al panel "Arma tu combo
 - Título "Arma tu combo", nombre del combo y descripción ("3 fragancias distintas de 30 ml.").
 - Un selector por espacio con etiqueta `Fragancia {n} · {tamaño} ml` y la opción inicial "Elige una fragancia". Las opciones son todos los perfumes disponibles, ordenados por nombre y agrupados (`optgroup`) en Mujer, Hombre y Unisex.
 - Nota: "Cada fragancia del combo debe ser distinta."
-- **Envases (RN-07b):** el panel ya no pide envases. Debajo de las fragancias, si el combo tiene espacios con varios envases, una nota: "Los envases de tu combo los eliges en el carrito, antes de finalizar el pedido." Los envases se eligen en la página Completar combo (CB-08).
+- **Envases (RN-07b):** el panel ya no pide envases. Debajo de las fragancias, si el combo tiene espacios con varios envases, una nota: "El envase de cada fragancia lo eliges desde el carrito, antes de finalizar el pedido." Los envases se eligen en la página Completar combo (CB-08).
 - Resumen: **Por separado** (tachado) = suma de los precios con descuento de cada espacio (RN-08); **Ahorras** = diferencia; **Total del combo** = precio fijo (los sobrecostos de envase se muestran en Completar combo).
 - Botón "Agregar combo al carrito".
 - Sin combo elegido (no ocurre por defecto, pero se contempla): "Elige un combo de la lista para escoger tus fragancias."
@@ -38,7 +38,7 @@ Nombre del combo, fragancias separadas por comas en una línea de detalle; el en
 
 ## CB-08 Completar combo (`/completar-combo/`, noindex, fuera del sitemap)
 - Se llega desde el carrito, el checkout o el toast tras agregar un combo, con `?linea={clave}`; sin parámetro toma el primer combo incompleto. Sin combos incompletos muestra "No hay combos por completar" con botones "Finalizar pedido" y "Ver combos".
-- Panel oscuro "Detalle de tu combo": nombre del combo, lista de fragancias con su tamaño, sección **Envases** (tarjetas con foto, nombre y "Incluido" / `+ $X`; modos "Mismo envase para todas" / "Elegir por fragancia"), resumen (precio del combo, "Envases con costo adicional" si hay, total × cantidad) y botón **Guardar envases y continuar**, deshabilitado hasta elegir todo ("Elige el envase en cada grupo para continuar.").
+- Panel oscuro "Detalle de tu combo": nombre del combo, lista de fragancias con su tamaño, sección **Envases** (por defecto un grupo de tarjetas por cada fragancia, con foto, nombre y "Incluido" / `+ $X`; atajo "Mismo envase para todas"), resumen (precio del combo, "Envases con costo adicional" si hay, total × cantidad) y botón **Guardar envases y continuar**, deshabilitado hasta elegir todo ("Elige el envase en cada grupo para continuar."). Todo es apilado, centrado y con el mismo espaciado (16px) en cualquier ancho desde 320px.
 - Al guardar: toast "Envases guardados" y se va al siguiente combo incompleto o, si no quedan, a `/finalizar-pedido/`.
 - Con envase de la línea ya completo no se vuelve a pedir; el cliente puede quitar el combo y agregarlo de nuevo para cambiarlo.
 

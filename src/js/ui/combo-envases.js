@@ -1,13 +1,13 @@
-// Envases de un combo (RN-07b), usados en la página "Completar combo": el cliente elige un envase
-// para todas las fragancias de cada tamaño ("todos") o uno distinto para cada fragancia
-// ("por-fragancia"). No hay envase preseleccionado: hay que elegir. Los espacios que tienen un
-// único envase posible (30 ml) no se preguntan. El precio lo calcula core/pricing.js.
+// Envases de un combo (RN-07b), usados en la página "Completar combo": por defecto el cliente elige
+// un envase para CADA fragancia ("por-fragancia"); como atajo puede usar el mismo para todas las de
+// un tamaño ("todos"). No hay envase preseleccionado: hay que elegir, también en 30 ml (un solo
+// envase posible). El precio lo calcula core/pricing.js.
 import { resolverEnvasesCombo, envasesPendientesCombo } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 
 /** `porTamano` / `porEspacio` guardan solo lo que el cliente eligió (puede estar vacío). */
 export function crearEstadoEnvases(inicial = {}) {
-  return { modo: inicial.modo ?? 'todos', porTamano: { ...(inicial.porTamano ?? {}) }, porEspacio: [...(inicial.porEspacio ?? [])] };
+  return { modo: inicial.modo ?? 'por-fragancia', porTamano: { ...(inicial.porTamano ?? {}) }, porEspacio: [...(inicial.porEspacio ?? [])] };
 }
 
 /** Un id (o `undefined` si falta elegir) por espacio del combo, según el modo. */
@@ -108,22 +108,17 @@ function grupoEnvases(etiqueta, opciones, idElegido, alElegir, clave) {
  */
 export function renderizarEnvasesCombo({ combo, envases, estado, nombresFragancias = [], alCambiar }) {
   const opcionesDe = (tamano) => envases[String(tamano)] ?? [];
-  const conOpciones = (tamano) => opcionesDe(tamano).length > 1;
   const tamanos = [...new Set(combo.espacios)];
   const elegidos = elegidosPorEspacio(combo, estado);
 
-  if (!tamanos.some(conOpciones)) {
-    return crear('p', { className: 'combos-panel__nota', texto: 'Este combo no necesita elegir envases.' });
-  }
-
-  const hayRepetidos = tamanos.some((t) => conOpciones(t) && combo.espacios.filter((e) => e === t).length > 1);
+  const hayRepetidos = tamanos.some((t) => combo.espacios.filter((e) => e === t).length > 1);
   const hijos = [crear('legend', { className: 'combos-envases__titulo', texto: 'Envases' })];
 
   // El selector de modo solo tiene sentido si hay tamaños con varias fragancias y varios envases.
   if (hayRepetidos) {
     const modos = [
-      ['todos', 'Mismo envase para todas'],
       ['por-fragancia', 'Elegir por fragancia'],
+      ['todos', 'Mismo envase para todas'],
     ];
     hijos.push(
       crear(
@@ -149,7 +144,7 @@ export function renderizarEnvasesCombo({ combo, envases, estado, nombresFraganci
   }
 
   if (estado.modo === 'todos') {
-    for (const tamano of tamanos.filter(conOpciones)) {
+    for (const tamano of tamanos) {
       const cuantas = combo.espacios.filter((e) => e === tamano).length;
       const etiqueta = cuantas > 1 ? `Envase para tus ${cuantas} fragancias de ${tamano} ml` : `Envase de ${tamano} ml`;
       hijos.push(
@@ -161,7 +156,6 @@ export function renderizarEnvasesCombo({ combo, envases, estado, nombresFraganci
     }
   } else {
     combo.espacios.forEach((tamano, i) => {
-      if (!conOpciones(tamano)) return;
       const nombre = nombresFragancias[i] ? ` · ${nombresFragancias[i]}` : '';
       hijos.push(
         grupoEnvases(`Fragancia ${i + 1} · ${tamano} ml${nombre}`, opcionesDe(tamano), elegidos[i], (id) => {

@@ -3,7 +3,7 @@
 // relacionados, SEO) ya lo pintó el build; este script solo agrega interactividad.
 import { cargarConfig } from '../core/config.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
-import { formatearPesos, textoAvisoDescuento, IMAGEN_PERFUME_DEFECTO } from '../core/format.js';
+import { formatearPesos, textoAvisoDescuento, IMAGENES_PERFUME_DEFECTO } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
@@ -27,7 +27,7 @@ function iniciarGaleria(raiz) {
   } catch {
     imagenes = [];
   }
-  if (imagenes.length === 0) imagenes = [IMAGEN_PERFUME_DEFECTO];
+  if (imagenes.length === 0) imagenes = IMAGENES_PERFUME_DEFECTO;
 
   const miniaturas = [...raiz.querySelectorAll('[data-miniatura]')];
   const botonPrev = raiz.querySelector('[data-galeria-prev]');

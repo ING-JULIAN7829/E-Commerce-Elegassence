@@ -21,7 +21,7 @@ No hay números fijos de perfumes ni de género en el validador ni en las prueba
 
 ## Fotos
 - Pon los archivos en `src/img/perfumes/` como `{id}-1.webp`, `{id}-2.webp`, … (también `.jpg`, `.png`, `.avif` o `.svg`). El build los detecta solo, en orden numérico, y los usa en la galería del detalle (con flechas y miniaturas) y en las tarjetas (la primera). No hay que editar ningún JSON.
-- Si un perfume no tiene fotos se usa `src/img/perfumes/default.svg` (cambia ese archivo para cambiar la imagen por defecto de todos).
+- Si un perfume no tiene fotos se usan las de `imagenesPerfumeDefecto` en `src/data/config.json` (rutas dentro de `src/`, por defecto las fotos de los envases con Ébano primero). Cambia esa lista para usar otras imágenes de la carpeta.
 - Ideal: cuadradas, WebP, menos de 80 KB.
 
 ## Nombre

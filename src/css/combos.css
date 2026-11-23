@@ -354,3 +354,19 @@
   outline: 2px solid var(--white);
   outline-offset: 2px;
 }
+
+/* Espaciado consistente dentro de los paneles oscuros (Arma tu combo y Completar combo). */
+.combos-panel [data-panel-cuerpo],
+.combos-panel [data-completar-cuerpo] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.combos-panel [data-panel-cuerpo] > h3,
+.combos-panel [data-completar-cuerpo] > h3 {
+  margin-bottom: calc(var(--space-2) * -1);
+}
+.combos-panel [data-panel-cuerpo] > .boton,
+.combos-panel [data-completar-cuerpo] > .boton {
+  width: 100%;
+}

@@ -177,20 +177,18 @@ function imgGaleria(src, alt, { principal = false } = {}) {
   return `<img src="/${src}" alt="${alt}" width="1200" height="1200" ${carga} decoding="async">`;
 }
 
-// Galería (DE-01): foto principal grande, flechas anterior/siguiente y miniaturas si hay varias.
-// Sin fotos reales se muestra la imagen por defecto. El JS (pages/detail.js) lee `data-imagenes`.
-function renderizarGaleria(perfume) {
-  const imagenes = imagenesDePerfume(perfume);
+// Galería (DE-01): foto principal grande, flechas anterior/siguiente y miniaturas (una por foto).
+// Sin fotos propias se usan las de `config.imagenesPerfumeDefecto` (carpeta de imágenes). El JS (pages/detail.js) lee `data-imagenes`.
+function renderizarGaleria(perfume, config) {
+  const imagenes = imagenesDePerfume(perfume, config);
   const alt = nombreInspirado(perfume.nombre);
-  const unica = imagenes.length < 2;
-  const miniaturas = unica
-    ? ''
-    : imagenes
-        .map(
-          (src, i) =>
-            `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
-        )
-        .join('');
+  const unica = imagenes.length < 2; // con una sola foto las flechas quedan inactivas
+  const miniaturas = imagenes
+    .map(
+      (src, i) =>
+        `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
+    )
+    .join('');
   const flecha = (direccion, etiqueta) =>
     `<button type="button" class="detalle-galeria__flecha detalle-galeria__flecha--${direccion}" aria-label="${etiqueta}" data-galeria-${direccion} ${unica ? 'disabled' : ''}>${ICONO_FLECHA(direccion)}</button>`;
   const html = `<div class="detalle-galeria__visor">
@@ -198,7 +196,7 @@ function renderizarGaleria(perfume) {
         ${flecha('prev', 'Foto anterior')}
         ${flecha('next', 'Foto siguiente')}
       </div>
-      <div class="detalle-galeria__miniaturas" role="group" aria-label="Fotos de ${perfume.nombre}" ${unica ? 'hidden' : ''}>${miniaturas}</div>`;
+      <div class="detalle-galeria__miniaturas" role="group" aria-label="Fotos de ${perfume.nombre}">${miniaturas}</div>`;
   return { html, imagenes };
 }
 
@@ -273,7 +271,7 @@ function renderizarTarjetasNotas(perfume) {
 function renderizarTarjetaRelacionadaHTML(perfume, config) {
   const { descuento, regular } = config.precios['30'];
   return `<article class="tarjeta-perfume">
-    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle"><img class="tarjeta-perfume__foto" src="/${imagenesDePerfume(perfume)[0]}" alt="" width="600" height="600" loading="lazy" decoding="async"></a>
+    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle"><img class="tarjeta-perfume__foto" src="/${imagenesDePerfume(perfume, config)[0]}" alt="" width="600" height="600" loading="lazy" decoding="async"></a>
     <div class="tarjeta-perfume__cuerpo">
       <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
       <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/"><span class="tarjeta-perfume__prefijo">Inspirado en</span> ${perfume.nombre}</a></h3>
@@ -323,7 +321,7 @@ function construirContextoPerfume(perfume, datos) {
   const { config, envases, perfumes } = datos;
   const { descuento, regular } = config.precios['30'];
   const mensajeWhatsapp = `Hola, quiero preguntar por ${perfume.nombre} (30 ml).`;
-  const galeria = renderizarGaleria(perfume);
+  const galeria = renderizarGaleria(perfume, config);
   return {
     banner: { primerMensaje: config.banner.mensajes[0] },
     config,

@@ -30,10 +30,16 @@ export function nombreInspirado(nombre) {
   return `${PREFIJO_INSPIRACION} ${nombre}`;
 }
 
-/** Imagen que se usa cuando un perfume aún no tiene fotos (src/img/perfumes/default.svg). */
-export const IMAGEN_PERFUME_DEFECTO = 'img/perfumes/default.svg';
+/**
+ * Fotos que se usan cuando un perfume aún no tiene las suyas: salen de la carpeta de imágenes
+ * (por defecto las fotos de los envases, empezando por Ébano). Se cambian en
+ * `config.imagenesPerfumeDefecto` (rutas relativas a la raíz del sitio, sin editar código).
+ */
+export const IMAGENES_PERFUME_DEFECTO = ['img/envases/envase-50-ebano.webp'];
 
-/** Fotos de un perfume (rutas relativas a la raíz del sitio); si no tiene, solo la imagen por defecto. */
-export function imagenesDePerfume(perfume) {
-  return Array.isArray(perfume.imagenes) && perfume.imagenes.length > 0 ? perfume.imagenes : [IMAGEN_PERFUME_DEFECTO];
+/** Fotos de un perfume (rutas relativas a la raíz del sitio); sin fotos propias, las de por defecto. */
+export function imagenesDePerfume(perfume, config) {
+  if (Array.isArray(perfume.imagenes) && perfume.imagenes.length > 0) return perfume.imagenes;
+  const porDefecto = config?.imagenesPerfumeDefecto;
+  return Array.isArray(porDefecto) && porDefecto.length > 0 ? porDefecto : IMAGENES_PERFUME_DEFECTO;
 }

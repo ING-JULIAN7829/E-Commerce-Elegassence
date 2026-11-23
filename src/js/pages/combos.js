@@ -5,8 +5,6 @@ import {
   obtenerComposicionCombo,
   generarDescripcionCombo,
   validarSeleccionCombo,
-  envasesPendientesCombo,
-  resolverEnvasesCombo,
 } from '../core/pricing.js';
 import { agregarLineaCombo, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { formatearPesos, formatearPorcentaje } from '../core/format.js';
@@ -171,18 +169,16 @@ export function iniciarCombos(raiz = document) {
           renderizarPanel();
           return;
         }
-        // Los envases se eligen después, en "Completar combo" (RN-07b). Si el combo no tiene nada
-        // que elegir (todos sus espacios tienen un único envase) queda completo desde el inicio.
-        const requiereEleccion = envasesPendientesCombo(combo, [], envases).length > 0;
-        const envasesIniciales = requiereEleccion ? [] : resolverEnvasesCombo(combo, [], envases).map((e) => e.id);
+        // Los envases siempre se eligen después, en "Completar combo" (RN-07b): el combo entra
+        // al carrito sin envases y hay que completarlo antes de finalizar el pedido.
         const actualizado = agregarLineaCombo(
           cargarCarrito(),
-          { comboId: combo.id, fragancias: [...seleccionFragancias], envases: envasesIniciales, cantidad: 1 },
+          { comboId: combo.id, fragancias: [...seleccionFragancias], envases: [], cantidad: 1 },
           config.carrito?.maxCantidadPorLinea ?? 10
         );
         guardarCarrito(actualizado);
         document.dispatchEvent(new CustomEvent('eg:cart-changed'));
-        mostrarToast(requiereEleccion ? 'Combo agregado. Falta elegir sus envases antes de finalizar.' : 'Combo agregado al carrito');
+        mostrarToast('Combo agregado. Falta elegir el envase de cada fragancia antes de finalizar.');
         reiniciarSeleccion();
         renderizarPanel();
       });
@@ -192,9 +188,7 @@ export function iniciarCombos(raiz = document) {
         crear('p', { className: 'combos-panel__descripcion', texto: generarDescripcionCombo(combo) }),
         ...selectores,
         crear('p', { className: 'combos-panel__nota', texto: 'Cada fragancia del combo debe ser distinta.' }),
-        envasesPendientesCombo(combo, [], envases).length > 0
-          ? crear('p', { className: 'combos-panel__nota', texto: 'Los envases de tu combo los eliges en el carrito, antes de finalizar el pedido.' })
-          : null,
+        crear('p', { className: 'combos-panel__nota', texto: 'El envase de cada fragancia lo eliges desde el carrito, antes de finalizar el pedido.' }),
         crear('div', { className: 'combos-resumen' }, [
           crear('div', { className: 'combos-resumen__fila' }, [
             crear('span', { texto: 'Por separado' }),

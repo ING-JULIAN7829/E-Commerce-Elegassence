@@ -91,6 +91,12 @@
     "seis-esencias",
     "trilogia-elegassence"
   ],
+  "imagenesPerfumeDefecto": [
+    "img/envases/envase-50-ebano.webp",
+    "img/envases/envase-100-azabache.webp",
+    "img/envases/envase-30-cristal.webp",
+    "img/envases/envase-50-esfera.webp"
+  ],
   "politicas": {
     "datosVersion": "2026-11-v2"
   }

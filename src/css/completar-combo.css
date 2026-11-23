@@ -32,3 +32,12 @@
 .combos-panel__error-general:empty {
   display: none;
 }
+.completar-volver {
+  display: block;
+  text-align: center;
+  padding: var(--space-2) 0;
+}
+.completar-fragancias + .combos-envases,
+.completar-fragancias + p {
+  margin-top: 0;
+}

@@ -328,8 +328,12 @@
 
 /* =========================================================
    CG-04 · Carrito desplegable
+   Estructura: cabecera fija · zona con scroll (líneas y aviso) · pie fijo (subtotal y botones).
+   En móvil ocupa toda la pantalla y el contenido se centra con un ancho máximo de 560px;
+   en escritorio es un panel flotante de 440px.
    ========================================================= */
 .carrito-panel {
+  --carrito-margen: max(var(--space-5), calc((100% - 560px) / 2));
   position: fixed;
   inset: 0;
   z-index: 71;
@@ -337,22 +341,24 @@
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  overflow-y: auto;
+  overflow: hidden;
 }
 .carrito-panel[hidden] {
   display: none;
 }
 
 .carrito-panel__cabecera {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-4) var(--carrito-margen);
+  border-bottom: 1px solid var(--placeholder);
 }
 
 .carrito-panel__titulo {
+  margin: 0;
   font-size: 20px;
   line-height: 26px;
   font-weight: 600;
@@ -362,8 +368,10 @@
 }
 
 .carrito-panel__cerrar {
+  flex: 0 0 auto;
   width: var(--target-min);
   height: var(--target-min);
+  margin-right: calc(var(--space-2) * -1);
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
@@ -371,23 +379,48 @@
   color: var(--ink);
 }
 
-.carrito-lista {
+.carrito-panel__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+}
+
+.carrito-panel__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--carrito-margen);
+}
+
+.carrito-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .carrito-linea {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
   background: var(--surface);
   border-radius: var(--radius-lg);
-  padding: var(--space-3);
+  padding: var(--space-4);
+}
+.carrito-linea--pendiente {
+  box-shadow: inset 0 0 0 1.5px var(--error);
 }
 
 .carrito-linea__miniatura {
+  width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-sm);
 }
@@ -396,27 +429,38 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2);
+}
+
+.carrito-linea__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .carrito-linea__nombre {
+  min-width: 0;
   font-size: 15px;
   line-height: 22px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .carrito-linea__detalle {
   font-size: 13px;
-  line-height: 18px;
+  line-height: 20px;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .carrito-linea__controles {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
   flex-wrap: wrap;
-  margin-top: var(--space-1);
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .carrito-linea__cantidad {
@@ -433,6 +477,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-size: 18px;
   color: var(--ink);
 }
 .carrito-linea__cantidad button:disabled {
@@ -441,7 +486,7 @@
 }
 
 .carrito-linea__cantidad-valor {
-  min-width: 24px;
+  min-width: 28px;
   text-align: center;
   font-family: var(--font-titular);
   font-size: 16px;
@@ -449,20 +494,26 @@
 }
 
 .carrito-linea__total {
-  flex: 1 1 auto;
+  margin-left: auto;
   text-align: right;
   font-family: var(--font-titular);
   font-size: 17px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .carrito-linea__quitar {
+  flex: 0 0 auto;
   width: var(--target-min);
   height: var(--target-min);
+  margin: -10px -10px -10px 0;
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--muted);
+}
+.carrito-linea__quitar:hover {
   color: var(--ink);
 }
 
@@ -476,12 +527,28 @@
   padding: var(--space-3) var(--space-4);
 }
 
+.carrito-panel__pie {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--carrito-margen) max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--placeholder);
+  background: var(--white);
+}
+.carrito-panel__pie .boton {
+  width: 100%;
+}
+.carrito-panel__pie .boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .carrito-panel__subtotal {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  border-top: 1px solid var(--placeholder);
-  padding-top: var(--space-3);
+  gap: var(--space-3);
 }
 
 .carrito-panel__subtotal-etiqueta {
@@ -497,14 +564,23 @@
 }
 
 .carrito-panel__envio {
-  margin: calc(var(--space-3) * -1) 0 0;
+  margin: 0;
   font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
+}
+
+.carrito-panel__bloqueo {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--error);
 }
 
 .carrito-panel__vacio {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: var(--space-4);
   padding: var(--space-3) 0;
 }
@@ -516,17 +592,40 @@
   color: var(--muted);
 }
 
+/* Pantallas bajas: pie más compacto para que la lista siga visible. */
+@media (max-height: 720px) {
+  .carrito-panel__pie {
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+  }
+  .carrito-panel__pie .boton {
+    min-height: 44px;
+  }
+  .carrito-panel__scroll {
+    padding-block: var(--space-4);
+  }
+}
+
+/* Pantallas muy angostas (320px): miniatura más pequeña para dar aire al texto. */
+@media (max-width: 380px) {
+  .carrito-linea {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+}
+
 @media (min-width: 821px) {
   .carrito-panel {
+    --carrito-margen: var(--space-5);
     position: absolute;
     inset: auto;
     right: 0;
     top: calc(100% + 8px);
-    width: min(420px, calc(100vw - 40px));
-    max-height: 80vh;
+    width: min(440px, calc(100vw - 40px));
+    max-height: min(80vh, 720px);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card), 0 24px 64px rgba(28, 28, 30, 0.2);
-    padding: var(--space-5);
   }
 }
 
@@ -806,6 +905,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  background: var(--surface);
   border-radius: inherit;
 }
 .tarjeta-perfume__prefijo {
@@ -840,13 +941,4 @@
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
-}
-.carrito-panel__bloqueo-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.carrito-panel__bloqueo-grupo .boton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }

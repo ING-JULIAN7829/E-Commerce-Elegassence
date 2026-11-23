@@ -50,7 +50,7 @@ Título: "Finalizar" (300) + "pedido" (500). Tres tarjetas numeradas:
 Móvil: el resumen va después del formulario. Para que el total y el botón estén siempre al alcance, una barra inferior fija muestra el total y el botón "Confirmar pedido por WhatsApp"; si hay errores, el foco va al primer campo inválido.
 
 ## CK-03b Combos incompletos (RN-07b)
-Si el carrito tiene combos sin envases elegidos: la línea del resumen muestra "Falta elegir los envases. Completar combo", sobre el botón aparece "Completa el detalle de tu combo (elige sus envases) para finalizar el pedido." con enlace a `/completar-combo/` y **tanto el botón del resumen como el de la barra fija móvil quedan deshabilitados**. `confirmarPedido` también lo verifica por si se fuerza el clic.
+Si el carrito tiene combos sin envases elegidos: la línea del resumen muestra "Falta elegir los envases. Completar combo", sobre el botón aparece "Completa el detalle de tu combo (elige sus envases) para finalizar el pedido." con enlace a `/completar-combo/` y el botón del resumen queda **deshabilitado** y el de la barra fija móvil pasa a decir "Completar combo" y lleva a esa página (no se puede finalizar desde ninguno). `confirmarPedido` también lo verifica por si se fuerza el clic.
 
 ## CK-04 Validación
 - Al pulsar el botón se validan todos los campos. Los que fallen se marcan en rojo con su mensaje (`aria-invalid="true"`, `aria-describedby`), el foco va al primer inválido y aparece el mensaje general.

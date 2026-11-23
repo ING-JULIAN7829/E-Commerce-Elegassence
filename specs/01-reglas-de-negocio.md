@@ -71,13 +71,13 @@ Ejemplos que deben ser pruebas automáticas:
 - El envase seleccionado forma parte de la identidad de la línea del carrito.
 
 ## RN-07b Envases en combos
-- Cada espacio de un combo tiene un envase del **tamaño de ese espacio** (los de `envases.json`). **No hay envase por defecto:** el cliente debe elegirlo. Los espacios con un único envase posible (30 ml) no se preguntan y el carrito no muestra su nombre.
-- **Cuándo se elige:** el combo se agrega al carrito sin envases (línea *incompleta*). Antes de finalizar el pedido hay que completarlo en la página **Completar combo** (`/completar-combo/`, ver CB-08). Los combos cuyos espacios son todos de envase único quedan completos al agregarlos.
-- **Bloqueo:** mientras haya combos incompletos, el botón "Finalizar pedido" del carrito y el botón "Confirmar pedido por WhatsApp" del checkout quedan **deshabilitados** y se muestra "Completa el detalle de tu combo (elige sus envases) para finalizar el pedido." con un enlace "Completar combo".
-- En la página se elige entre dos modos: **Mismo envase para todas** (un envase por tamaño, aplicado a todas las fragancias de ese tamaño) o **Elegir por fragancia** (envase personalizado para cada una). El selector de modo solo aparece si hay tamaños con varias fragancias y más de un envase; al cambiar de modo se conserva lo ya elegido. Guardar solo se habilita con todo elegido.
+- Cada fragancia de un combo lleva un envase del **tamaño de su espacio** (los de `envases.json`). **No hay envase por defecto ni se muestra uno sin que el cliente lo haya elegido:** incluso en los combos de 30 ml (un solo envase posible, Cristal) hay que elegirlo de forma explícita.
+- **Cuándo se elige:** todo combo entra al carrito sin envases (línea *incompleta*). Antes de finalizar el pedido hay que completarlo en la página **Completar combo** (`/completar-combo/`, ver CB-08).
+- **Bloqueo:** mientras haya combos incompletos, el botón "Finalizar pedido" del carrito y el botón "Confirmar pedido por WhatsApp" del checkout quedan **deshabilitados**, con el aviso "Completa el detalle de tu combo (envase de cada fragancia) para finalizar." y un botón/enlace "Completar combo". En la barra fija móvil del checkout el botón pasa a decir "Completar combo" y lleva a esa página.
+- En la página se elige **un envase por cada fragancia** (modo por defecto, "Elegir por fragancia"). Como atajo hay "Mismo envase para todas" (un envase por tamaño, aplicado a todas las fragancias de ese tamaño), disponible cuando hay tamaños con varias fragancias. Al cambiar de modo se conserva lo ya elegido. Guardar solo se habilita con todo elegido.
 - **Precio:** el combo mantiene su precio fijo; el **sobrecosto** de cada envase no incluido se suma por espacio (`precio + Σ sobrecostos`). Cuenta para la `referencia` del mínimo (RN-04) y nunca lleva descuento, igual que en perfumes sueltos. Sin sobrecosto definido (hoy P1) suma $0.
 - **Identidad de línea:** `comboId + fragancias (en orden) + envase de cada espacio`. Al guardar los envases la línea cambia de identidad; si ya había otra idéntica se fusionan sumando cantidad. Las líneas guardadas sin `envases` se tratan como incompletas.
-- `calcularCarrito` devuelve `combosIncompletos` (claves de línea) y, por línea de combo, `incompleto` y `pendientes`.
+- `calcularCarrito` devuelve `combosIncompletos` (claves de línea) y, por línea de combo, `incompleto` y `pendientes`. El detalle de la línea nombra el envase solo donde ya se eligió.
 
 ## RN-08 Combos
 - Hay 7 combos con precio fijo (ver `combos.json`). El nombre navideño (`nombreCampana`) **no se muestra** en la web.

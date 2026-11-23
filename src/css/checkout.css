@@ -396,3 +396,8 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.checkout-resumen__cabecera {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

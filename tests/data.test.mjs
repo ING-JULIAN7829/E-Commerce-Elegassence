@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos } from '../scripts/validate-data.mjs';
@@ -184,18 +184,25 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
 });
 
 describe('imágenes de perfumes por defecto', () => {
-  test('imagenesDePerfume usa la imagen por defecto cuando no hay fotos y respeta las reales', async () => {
-    const { imagenesDePerfume, IMAGEN_PERFUME_DEFECTO } = await import('../src/js/core/format.js');
-    assert.deepEqual(imagenesDePerfume({ imagenes: [] }), [IMAGEN_PERFUME_DEFECTO]);
-    assert.deepEqual(imagenesDePerfume({}), [IMAGEN_PERFUME_DEFECTO]);
-    assert.deepEqual(imagenesDePerfume({ imagenes: ['img/perfumes/a-1.webp', 'img/perfumes/a-2.webp'] }), [
-      'img/perfumes/a-1.webp',
-      'img/perfumes/a-2.webp',
-    ]);
+  test('imagenesDePerfume usa las de config.imagenesPerfumeDefecto cuando no hay fotos y respeta las reales', async () => {
+    const { imagenesDePerfume } = await import('../src/js/core/format.js');
+    const config = { imagenesPerfumeDefecto: ['img/envases/envase-50-ebano.webp', 'img/envases/envase-100-azabache.webp'] };
+    assert.deepEqual(imagenesDePerfume({ imagenes: [] }, config), config.imagenesPerfumeDefecto);
+    assert.deepEqual(imagenesDePerfume({}, config), config.imagenesPerfumeDefecto);
+    assert.deepEqual(imagenesDePerfume({ imagenes: ['img/perfumes/a-1.webp'] }, config), ['img/perfumes/a-1.webp']);
   });
 
-  test('la imagen por defecto existe en src/img', () => {
-    assert.ok(readFileSync(path.join(raizProyecto, 'src', 'img', 'perfumes', 'default.svg'), 'utf8').includes('<svg'));
+  test('sin config usa Ébano como imagen por defecto', async () => {
+    const { imagenesDePerfume } = await import('../src/js/core/format.js');
+    assert.deepEqual(imagenesDePerfume({}), ['img/envases/envase-50-ebano.webp']);
+  });
+
+  test('las imágenes por defecto de config.json existen en src/img y la primera es Ébano', () => {
+    const { config } = cargarDatosReales();
+    assert.equal(config.imagenesPerfumeDefecto[0], 'img/envases/envase-50-ebano.webp');
+    for (const ruta of config.imagenesPerfumeDefecto) {
+      assert.ok(existsSync(path.join(raizProyecto, 'src', ruta)), `${ruta} no existe`);
+    }
   });
 
   test('nombreInspirado antepone la palabra "Inspirado en"', async () => {

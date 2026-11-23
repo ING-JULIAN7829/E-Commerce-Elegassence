@@ -204,7 +204,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
             crear('span', { className: 'checkout-resumen__linea-detalle', texto: linea.detalle }),
             linea.incompleto
               ? crear('span', { className: 'checkout-resumen__pendiente' }, [
-                  document.createTextNode('Falta elegir los envases. '),
+                  document.createTextNode('Falta elegir el envase de cada fragancia. '),
                   crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
                 ])
               : null,
@@ -264,13 +264,17 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       bloqueo.textContent = '';
       if (incompletos.length > 0) {
         bloqueo.append(
-          document.createTextNode('Completa el detalle de tu combo (elige sus envases) para finalizar el pedido. '),
+          document.createTextNode('Completa el detalle de tu combo (envase de cada fragancia) para finalizar. '),
           crear('a', { href: urlCompletarCombo(incompletos[0]), texto: 'Completar combo' })
         );
       }
     }
     botonConfirmar.disabled = incompletos.length > 0;
-    if (botonConfirmarFijo) botonConfirmarFijo.disabled = incompletos.length > 0;
+    // En móvil, la barra fija no puede finalizar: su botón pasa a llevar a "Completar combo".
+    if (botonConfirmarFijo) {
+      botonConfirmarFijo.disabled = false;
+      botonConfirmarFijo.textContent = incompletos.length > 0 ? 'Completar combo' : 'Confirmar pedido';
+    }
   }
 
   function renderizarTodo() {
@@ -400,8 +404,9 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     }
 
     // RN-07b: no se finaliza con combos a los que les faltan envases.
-    if (obtenerResultado().combosIncompletos.length > 0) {
-      renderizarTodo();
+    const pendientes = obtenerResultado().combosIncompletos;
+    if (pendientes.length > 0) {
+      window.location.assign(urlCompletarCombo(pendientes[0]));
       return;
     }
     if (!validarTodo()) return;

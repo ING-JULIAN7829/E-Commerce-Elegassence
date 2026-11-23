@@ -1,7 +1,7 @@
 // CG-04 · Carrito desplegable: abrir/cerrar, construir el contenido desde core/cart.js +
 // core/pricing.js + core/zone.js, y mantenerlo sincronizado con `eg:cart-changed` / `eg:zone-changed`.
 import { cargarDatosTienda } from '../core/config.js';
-import { obtenerZona, establecerZona } from '../core/zone.js';
+import { obtenerZona } from '../core/zone.js';
 import {
   cargarCarrito,
   guardarCarrito,
@@ -66,14 +66,14 @@ export function iniciarCarritoDesplegable(raiz = document) {
     if (!datosTienda) return;
     const carrito = cargarCarrito();
     if (carrito.lineas.length === 0) {
-      cuerpo.append(renderizarVacio());
+      cuerpo.append(crear('div', { className: 'carrito-panel__scroll' }, [renderizarVacio()]));
       return;
     }
-    const zona = obtenerZona();
-    const resultado = calcularCarrito(carrito.lineas, zona, datosTienda);
-    // `append(null)` escribiría el texto "null": se descartan los bloques vacíos.
+    // El destino (Bogotá / otra ciudad) se confirma en el checkout; aquí solo se usa el guardado.
+    const resultado = calcularCarrito(carrito.lineas, obtenerZona(), datosTienda);
     cuerpo.append(
-      ...[renderizarLista(resultado), renderizarSelectorZona(zona), renderizarAviso(resultado), renderizarSubtotal(resultado)].filter(Boolean)
+      crear('div', { className: 'carrito-panel__scroll' }, [renderizarLista(resultado), renderizarAviso(resultado)]),
+      renderizarPie(resultado)
     );
   }
 
@@ -91,6 +91,9 @@ export function iniciarCarritoDesplegable(raiz = document) {
     }
     return lista;
   }
+
+  const ICONO_QUITAR =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>';
 
   function renderizarLinea(linea) {
     const miniatura = crear('div', { className: 'ph carrito-linea__miniatura', 'aria-hidden': 'true' });
@@ -113,46 +116,29 @@ export function iniciarCarritoDesplegable(raiz = document) {
       type: 'button',
       className: 'carrito-linea__quitar',
       'aria-label': `Quitar ${linea.nombre}`,
-      texto: '🗑',
     });
+    botonQuitar.innerHTML = ICONO_QUITAR;
     botonQuitar.addEventListener('click', () => quitar(linea.key));
 
-    return crear('li', { className: 'carrito-linea' }, [
+    return crear('li', { className: `carrito-linea${linea.incompleto ? ' carrito-linea--pendiente' : ''}` }, [
       miniatura,
       crear('div', { className: 'carrito-linea__info' }, [
-        crear('span', { className: 'carrito-linea__nombre', texto: linea.nombre }),
+        crear('div', { className: 'carrito-linea__cabecera' }, [
+          crear('span', { className: 'carrito-linea__nombre', texto: linea.nombre }),
+          botonQuitar,
+        ]),
         crear('span', { className: 'carrito-linea__detalle', texto: linea.detalle }),
         linea.incompleto
           ? crear('span', { className: 'carrito-linea__pendiente' }, [
-              document.createTextNode('Falta elegir los envases. '),
+              document.createTextNode('Falta elegir el envase de cada fragancia. '),
               crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
             ])
           : null,
         crear('div', { className: 'carrito-linea__controles' }, [
           grupoCantidad,
           crear('span', { className: 'carrito-linea__total', texto: formatearPesos(linea.totalLinea) }),
-          botonQuitar,
         ]),
       ]),
-    ]);
-  }
-
-  function renderizarSelectorZona(zona) {
-    const grupo = crear('div', { className: 'selector-zona__grupo', role: 'group', 'aria-label': 'Destino del envío' });
-    for (const [valorZona, texto] of [['bogota', 'Bogotá'], ['nacional', 'Otra ciudad']]) {
-      const id = `zona-carrito-${valorZona}`;
-      const input = crear('input', { type: 'radio', name: 'zona-carrito', id, className: 'selector-zona__input' });
-      input.checked = zona === valorZona;
-      input.addEventListener('change', () => {
-        establecerZona(valorZona);
-        renderizar();
-      });
-      const etiqueta = crear('label', { for: id, className: 'selector-zona__etiqueta-opcion', texto });
-      grupo.append(crear('span', { className: 'selector-zona__opcion' }, [input, etiqueta]));
-    }
-    return crear('div', { className: 'selector-zona' }, [
-      crear('span', { className: 'selector-zona__etiqueta', texto: 'Envío a:' }),
-      grupo,
     ]);
   }
 
@@ -162,41 +148,45 @@ export function iniciarCarritoDesplegable(raiz = document) {
     return crear('p', { className: 'carrito-panel__aviso', texto });
   }
 
-  // Con combos sin envases elegidos no se puede finalizar (RN-07b): botón bloqueado, aviso y
-  // enlace a la página "Completar combo".
-  function botonFinalizarBloqueado(resultado) {
-    const boton = crear('button', { type: 'button', className: 'boton boton--oscuro', texto: 'Finalizar pedido', 'aria-describedby': 'carrito-bloqueo' });
-    boton.disabled = true;
-    const enlace = crear('a', { className: 'boton boton--oscuro', href: urlCompletarCombo(resultado.combosIncompletos[0]), texto: 'Completar combo' });
-    return crear('div', { className: 'carrito-panel__bloqueo-grupo' }, [
-      boton,
-      crear('p', {
-        id: 'carrito-bloqueo',
-        className: 'carrito-panel__bloqueo',
-        role: 'status',
-        texto: 'Completa el detalle de tu combo (elige sus envases) para finalizar el pedido.',
-      }),
-      enlace,
-    ]);
-  }
-
-  function renderizarSubtotal(resultado) {
-    return crear('div', {}, [
+  // Pie fijo del carrito: subtotal, nota de envío y botones. El destino y el costo del envío se
+  // confirman en el checkout. Con combos sin envases elegidos no se puede finalizar (RN-07b):
+  // botón bloqueado, aviso y enlace a la página "Completar combo".
+  function renderizarPie(resultado) {
+    const incompletos = resultado.combosIncompletos;
+    const hijos = [
       crear('div', { className: 'carrito-panel__subtotal' }, [
         crear('span', { className: 'carrito-panel__subtotal-etiqueta', texto: 'Subtotal' }),
         crear('span', { className: 'carrito-panel__subtotal-valor', texto: formatearPesos(resultado.subtotal) }),
       ]),
-      crear('p', {
-        className: 'carrito-panel__envio',
-        texto: resultado.envio === 'gratis' ? 'Envío: Gratis' : 'Envío: se confirma por WhatsApp',
-      }),
-      resultado.combosIncompletos.length > 0 ? botonFinalizarBloqueado(resultado) : crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }),
-      (() => {
-        const seguir = crear('button', { type: 'button', className: 'boton boton--contorno', texto: 'Seguir comprando' });
-        seguir.addEventListener('click', cerrar);
-        return seguir;
-      })(),
-    ]);
+      crear('p', { className: 'carrito-panel__envio', texto: 'El envío se confirma al finalizar el pedido.' }),
+    ];
+
+    if (incompletos.length > 0) {
+      const finalizar = crear('button', {
+        type: 'button',
+        className: 'boton boton--oscuro',
+        texto: 'Finalizar pedido',
+        'aria-describedby': 'carrito-bloqueo',
+      });
+      finalizar.disabled = true;
+      hijos.push(
+        crear('p', {
+          id: 'carrito-bloqueo',
+          className: 'carrito-panel__bloqueo',
+          role: 'status',
+          texto: 'Completa el detalle de tu combo (envase de cada fragancia) para finalizar.',
+        }),
+        crear('a', { className: 'boton boton--oscuro', href: urlCompletarCombo(incompletos[0]), texto: 'Completar combo' }),
+        finalizar
+      );
+    } else {
+      hijos.push(crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }));
+    }
+
+    const seguir = crear('button', { type: 'button', className: 'boton boton--contorno', texto: 'Seguir comprando' });
+    seguir.addEventListener('click', cerrar);
+    hijos.push(seguir);
+    return crear('div', { className: 'carrito-panel__pie' }, hijos);
   }
 
   function cambiarCantidad(key, cantidad) {
