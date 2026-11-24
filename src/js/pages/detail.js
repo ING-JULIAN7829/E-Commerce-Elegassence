@@ -2,6 +2,7 @@
 // galería (DE-01) y barra fija móvil (DE-04). El contenido (notas, descripción,
 // relacionados, SEO) ya lo pintó el build; este script solo agrega interactividad.
 import { cargarConfig } from '../core/config.js';
+import { crearImagen } from '../core/imagen.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { formatearPesos, textoAvisoDescuento, IMAGENES_PERFUME_DEFECTO } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -47,14 +48,8 @@ function iniciarGaleria(raiz) {
     indice = ((nuevoIndice % imagenes.length) + imagenes.length) % imagenes.length;
     mostrandoEnvase = false;
     principal.classList.remove('detalle-galeria__principal--envase');
-    const img = document.createElement('img');
-    img.src = `/${imagenes[indice]}`;
-    img.alt = alt;
-    img.width = 1200;
-    img.height = 1200;
-    img.decoding = 'async';
     principal.textContent = '';
-    principal.append(img);
+    principal.append(crearImagen({ ruta: imagenes[indice], alt, width: 1200, height: 1200, cargar: 'eager' }));
     miniaturas.forEach((b, i) => b.setAttribute('aria-pressed', String(i === indice)));
     actualizarFlechas();
   }
@@ -72,7 +67,11 @@ function iniciarGaleria(raiz) {
       miniaturas.forEach((b) => b.setAttribute('aria-pressed', 'false'));
       principal.classList.add('detalle-galeria__principal--envase');
       principal.textContent = '';
-      principal.append(foto.cloneNode(true));
+      // Se copia el <picture> completo (AVIF/WebP/JPG), no solo su <img>.
+      const copia = (foto.closest('picture') ?? foto).cloneNode(true);
+      const imgCopia = copia.matches('img') ? copia : copia.querySelector('img');
+      if (imgCopia) imgCopia.loading = 'eager'; // ya está a la vista: que cargue enseguida
+      principal.append(copia);
       actualizarFlechas();
     },
     // Vuelve a la foto del perfume que se estaba viendo (al cambiar de tamaño).

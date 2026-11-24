@@ -3,6 +3,7 @@
 // un tamaño ("todos"). No hay envase preseleccionado: hay que elegir, también en 30 ml (un solo
 // envase posible). El precio lo calcula core/pricing.js.
 import { resolverEnvasesCombo, envasesPendientesCombo } from '../core/pricing.js';
+import { crearImagen } from '../core/imagen.js';
 import { formatearPesos } from '../core/format.js';
 
 /** `porTamano` / `porEspacio` guardan solo lo que el cliente eligió (puede estar vacío). */
@@ -64,14 +65,7 @@ function crear(etiqueta, props = {}, hijos = []) {
 function tarjetaEnvase(envase, elegido, alElegir, foco) {
   const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
   const foto = envase.imagen
-    ? crear('img', {
-        className: 'combos-envase__foto',
-        src: `/${envase.imagen}`,
-        alt: '',
-        width: envase.ancho,
-        height: envase.alto,
-        loading: 'lazy',
-      })
+    ? crearImagen({ ruta: envase.imagen, width: envase.ancho, height: envase.alto, clase: 'combos-envase__foto' })
     : crear('span', { className: 'ph combos-envase__foto', 'data-file': `img/envases/${envase.id}.webp` });
   const boton = crear(
     'button',

@@ -15,7 +15,7 @@ Si una página de Inicio no llega a 90 por el video del hero, se acepta ≥ 85 c
 - JS propio: ≤ 60 KB (sin el script del Pixel).
 - CSS: ≤ 40 KB.
 - Fuentes: ≤ 120 KB en total (`woff2`, subconjunto latino, máximo 3 familias; usar variables si existen). Precargar solo la fuente del texto principal y el logotipo.
-- Imágenes: WebP (o AVIF con respaldo), tamaños responsivos con `srcset`/`sizes`, `width` y `height` siempre. `loading="lazy"` salvo la imagen del LCP (`fetchpriority="high"`). Ninguna imagen de tarjeta > 80 KB.
+- Imágenes: **siempre en 3 formatos con el mismo nombre — AVIF (la más liviana), WebP y JPG (respaldo)** — servidas con `<picture>` (`core/imagen.js`: el navegador usa la primera que entienda). Se generan con `python scripts/generar-imagenes.py` y `npm run build` falla si a alguna imagen de `src/img` le falta un formato (un `<source>` con archivo faltante no cae al siguiente formato). En los datos se escribe una sola ruta (la `.webp`) y las otras dos se derivan. Tamaños responsivos con `srcset`/`sizes` donde la imagen es grande (hero: 640/1280/1920), `width` y `height` siempre. `loading="lazy"` salvo la imagen del LCP (`fetchpriority="high"`). Ninguna imagen de tarjeta > 80 KB en WebP (hoy ~45 KB; el AVIF ~30 KB y el JPG ~90 KB).
 - Video del hero: ≤ 3 MB, H.264, sin audio, con póster. No se descarga con `saveData`.
 - Sin librerías de terceros (jQuery, carruseles, etc.). Sin fuentes desde CDN externo.
 - JS cargado con `type="module"` (diferido por naturaleza). Nada bloqueante en `<head>` salvo el Pixel, que se carga con el patrón asíncrono oficial.

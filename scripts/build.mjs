@@ -14,6 +14,7 @@ import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
 import { obtenerRelacionados } from '../src/js/core/catalog.js';
 import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
+import { htmlImagen, rutaBase } from '../src/js/core/imagen.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(RAIZ, 'src');
@@ -179,8 +180,7 @@ const ICONO_FLECHA = (direccion) =>
   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direccion === 'prev' ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7'}" /></svg>`;
 
 function imgGaleria(src, alt, { principal = false } = {}) {
-  const carga = principal ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<img src="/${src}" alt="${alt}" width="1200" height="1200" ${carga} decoding="async">`;
+  return htmlImagen({ ruta: src, alt, width: 1200, height: 1200, cargar: principal ? 'eager' : 'lazy', prioridad: principal ? 'high' : undefined });
 }
 
 // Galería (DE-01): foto principal grande, flechas anterior/siguiente y miniaturas (una por foto).
@@ -226,7 +226,7 @@ function renderizarEnvaseCard(envase, perfume, tamano) {
   const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
   // Con foto real: <img> con width/height del JSON (evita saltos de diseño). Sin foto: marcador.
   const foto = envase.imagen
-    ? `<img class="detalle-envase__foto" src="/${envase.imagen}" alt="Envase ${envase.nombre} de ${tamano} ml" width="${envase.ancho}" height="${envase.alto}" loading="lazy" decoding="async">`
+    ? htmlImagen({ ruta: envase.imagen, alt: `Envase ${envase.nombre} de ${tamano} ml`, width: envase.ancho, height: envase.alto, clase: 'detalle-envase__foto' })
     : `<span class="ph detalle-envase__foto" data-file="img/envases/${envase.id}.webp"></span>`;
   return `<button type="button" class="detalle-envase" role="radio" aria-checked="${envase.incluido}" data-envase-id="${envase.id}" data-sobrecosto="${envase.sobrecosto}" ${deshabilitado}>
     ${foto}
@@ -277,7 +277,7 @@ function renderizarTarjetasNotas(perfume) {
 function renderizarTarjetaRelacionadaHTML(perfume, config) {
   const { descuento, regular } = config.precios['30'];
   return `<article class="tarjeta-perfume">
-    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle"><img class="tarjeta-perfume__foto" src="/${imagenesDePerfume(perfume, config)[0]}" alt="" width="600" height="600" loading="lazy" decoding="async"></a>
+    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle">${htmlImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 600, clase: 'tarjeta-perfume__foto' })}</a>
     <div class="tarjeta-perfume__cuerpo">
       <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
       <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/"><span class="tarjeta-perfume__prefijo">Inspirado en</span> ${perfume.nombre}</a></h3>
@@ -513,33 +513,76 @@ function revisarPalabrasProhibidasEnDist() {
 // Fotos de cada perfume: se detectan solas por nombre de archivo en src/img/perfumes/
 // ({id}-1.webp, {id}-2.webp, ...). Si el JSON ya trae `imagenes`, se respeta. Sin fotos, las
 // páginas y tarjetas usan la imagen por defecto. Agregar fotos no requiere editar ningún JSON.
-const EXTENSIONES_IMAGEN = /\.(webp|avif|jpe?g|png|svg)$/i;
+const EXTENSIONES_IMAGEN = /\.(webp|avif|jpe?g|png)$/i;
+
+// Nombres base (sin extensión) de las imágenes de una carpeta: "versace-eros-1.avif" y
+// "versace-eros-1.webp" cuentan como UNA imagen ("versace-eros-1"). La ruta que se guarda en los
+// datos es la .webp; las otras dos variantes se derivan de ella (core/imagen.js).
+function basesDeImagenes(carpeta) {
+  const dir = path.join(SRC, 'img', carpeta);
+  if (!existsSync(dir)) return [];
+  return [...new Set(readdirSync(dir).filter((a) => EXTENSIONES_IMAGEN.test(a)).map((a) => a.replace(EXTENSIONES_IMAGEN, '')))];
+}
 
 function detectarImagenesPerfumes(perfumes) {
-  const dir = path.join(SRC, 'img', 'perfumes');
-  const archivos = existsSync(dir) ? readdirSync(dir).filter((a) => EXTENSIONES_IMAGEN.test(a)) : [];
+  const bases = basesDeImagenes('perfumes');
   for (const perfume of perfumes) {
     if (Array.isArray(perfume.imagenes) && perfume.imagenes.length > 0) continue;
     // Los ids solo llevan minúsculas, números y guiones: basta comparar el prefijo `{id}-`.
-    perfume.imagenes = archivos
-      .filter((a) => a.startsWith(`${perfume.id}-`))
-      .map((a) => ({ a, n: Number(a.slice(perfume.id.length + 1).match(/^(\d+)\./)?.[1]) }))
+    perfume.imagenes = bases
+      .filter((b) => b.startsWith(`${perfume.id}-`))
+      .map((b) => ({ b, n: Number(b.slice(perfume.id.length + 1).match(/^(\d+)$/)?.[1]) }))
       .filter((x) => Number.isFinite(x.n) && x.n > 0)
       .sort((x, y) => x.n - y.n)
-      .map((x) => `img/perfumes/${x.a}`);
+      .map((x) => `img/perfumes/${x.b}.webp`);
   }
 }
 
-// Fotos de combos: `src/img/combos/{id}.webp` (o .jpg/.png/.avif). Se detectan solas y se escriben
+// Fotos de combos: `src/img/combos/{id}.webp` (+ .avif y .jpg). Se detectan solas y se escriben
 // como `imagen` en el JSON que lee el navegador; sin foto, la tarjeta pinta el marcador.
 function detectarImagenesCombos(combos) {
-  const dir = path.join(SRC, 'img', 'combos');
-  const archivos = existsSync(dir) ? readdirSync(dir).filter((a) => EXTENSIONES_IMAGEN.test(a)) : [];
+  const bases = basesDeImagenes('combos');
   for (const combo of combos) {
     if (combo.imagen) continue;
-    const archivo = archivos.find((a) => a.replace(EXTENSIONES_IMAGEN, '') === combo.id);
-    combo.imagen = archivo ? `img/combos/${archivo}` : null;
+    combo.imagen = bases.includes(combo.id) ? `img/combos/${combo.id}.webp` : null;
   }
+}
+
+// Respaldo de formatos: toda imagen de dist/img debe existir en AVIF, WebP y JPG con el mismo
+// nombre, porque se sirven con <picture> (un <source> con archivo faltante NO cae al siguiente
+// formato: la imagen se vería rota). logo.jpg es solo el icono del sitio.
+const IMAGENES_SOLO_JPG = new Set(['logo.jpg']);
+
+function revisarVariantesDeImagenes() {
+  const dir = path.join(DIST, 'img');
+  if (!existsSync(dir)) return;
+  const formatosPorBase = new Map();
+  const recorrer = (carpeta) => {
+    for (const nombre of readdirSync(carpeta)) {
+      const ruta = path.join(carpeta, nombre);
+      if (statSync(ruta).isDirectory()) {
+        recorrer(ruta);
+        continue;
+      }
+      if (IMAGENES_SOLO_JPG.has(nombre) || !EXTENSIONES_IMAGEN.test(nombre)) continue;
+      const base = rutaBase(path.relative(dir, ruta).split(path.sep).join('/'));
+      const ext = path.extname(nombre).slice(1).toLowerCase().replace('jpeg', 'jpg');
+      formatosPorBase.set(base, (formatosPorBase.get(base) ?? new Set()).add(ext));
+    }
+  };
+  recorrer(dir);
+  const errores = [];
+  for (const [base, formatos] of formatosPorBase) {
+    const faltan = ['avif', 'webp', 'jpg'].filter((f) => !formatos.has(f));
+    if (faltan.length > 0) errores.push(`img/${base}: faltan ${faltan.join(', ')}`);
+  }
+  if (errores.length > 0) {
+    for (const e of errores) console.error(`✗ ${e}`);
+    throw new Error(
+      `Hay ${errores.length} imagen(es) sin las 3 variantes (avif, webp, jpg). Genera las que faltan con: python scripts/generar-imagenes.py ORIGEN src/img/RUTA_SIN_EXTENSION --ancho 1000`
+    );
+  }
+  console.log(`✓ ${formatosPorBase.size} imagen(es), cada una en AVIF + WebP + JPG.`);
 }
 
 export function build() {
@@ -562,6 +605,7 @@ export function build() {
   generarPaginasLegales(parciales, datos.config);
   generarSitemapYRobots(datos);
   revisarPalabrasProhibidasEnDist();
+  revisarVariantesDeImagenes();
   console.log('Build terminado en dist/.');
 }
 

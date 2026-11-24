@@ -92,6 +92,10 @@ button {
   cursor: pointer;
 }
 
+picture {
+  display: contents; /* el <img> de adentro es el que se maqueta */
+}
+
 img, svg, video {
   display: block;
   max-width: 100%;

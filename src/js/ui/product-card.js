@@ -1,4 +1,5 @@
 // CG-07 · Tarjeta de perfume (Inicio, Catálogo, relacionados de Detalle).
+import { crearImagen } from '../core/imagen.js';
 import { formatearPesos, nombreInspirado, imagenesDePerfume, PREFIJO_INSPIRACION } from '../core/format.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { mostrarToast } from './toast.js';
@@ -34,15 +35,7 @@ function urlDetalle(perfume) {
  */
 export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo' } = {}) {
   const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
-    crear('img', {
-      className: 'tarjeta-perfume__foto',
-      src: `/${imagenesDePerfume(perfume, config)[0]}`,
-      alt: '',
-      width: 600,
-      height: 600,
-      loading: 'lazy',
-      decoding: 'async',
-    }),
+    crearImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 600, clase: 'tarjeta-perfume__foto' }),
   ]);
 
   const cuerpo = crear('div', { className: 'tarjeta-perfume__cuerpo' }, [
