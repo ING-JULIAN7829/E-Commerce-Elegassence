@@ -30,6 +30,8 @@ TODO = [
     ('design/fuentes/combos/TrioEsencia.jpg', 'src/img/combos/trio-esencia', [1000]),
     ('design/fuentes/combos/SeisEsencias.jpg', 'src/img/combos/seis-esencias', [1000]),
     ('design/fuentes/combos/TrilogiaElegassence.jpg', 'src/img/combos/trilogia-elegassence', [1000]),
+    ('design/fuentes/combos/TrioElegante.jpg', 'src/img/combos/trio-elegante', [1000]),
+    ('design/fuentes/combos/CuartetoElegante.jpg', 'src/img/combos/cuarteto-elegante', [1000]),
 ]
 # Envases: solo existía el WebP; se generan el AVIF y el JPG a partir de él.
 for nombre in ['envase-30-cristal', 'envase-50-ebano', 'envase-50-esfera', 'envase-100-azabache', 'envase-100-bruma']:

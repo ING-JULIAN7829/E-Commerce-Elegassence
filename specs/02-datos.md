@@ -39,7 +39,7 @@ Los JSON de `data/` ya están generados y validados (43 perfumes, 7 combos). Có
 { "id": "trio-esencia", "nombre": "Trío Esencia", "nombreCampana": "Aguinaldo",
   "espacios": [30, 30, 30], "precio": 65000, "orden": 1 }
 ```
-`nombreCampana` es interno: **no se muestra**. "Por separado" y "ahorro" se calculan, no se guardan.
+`nombreCampana` es interno: **no se muestra**. `posicionImagen` (opcional, p. ej. `"50% 12%"`) es el `object-position` con que se recorta la foto del combo dentro del recuadro 4:3 de la tarjeta; sin ese campo se usa `50% 74%` (pensado para fotos verticales 3:4; las cuadradas necesitan su propio valor). "Por separado" y "ahorro" se calculan, no se guardan.
 
 ## `envases.json`
 Mapa por tamaño (`"30"`, `"50"`, `"100"`) con `{ id, nombre, sobrecosto, incluido, imagen, provisional }`. Nombres y fotos definidos (30 ml: Cristal · 50 ml: Ébano, Esfera · 100 ml: Azabache, Bruma). `ancho` y `alto` son los píxeles de la imagen (para evitar saltos de diseño). El envase `incluido` no suma; los otros llevan `sobrecosto`. `provisional: true` solo queda en los envases cuyo sobrecosto Julián aún no define; al definirlo pasa a `false`.

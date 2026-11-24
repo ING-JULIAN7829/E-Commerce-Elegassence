@@ -36,7 +36,8 @@
       50
     ],
     "precio": 99000,
-    "orden": 3
+    "orden": 3,
+    "posicionImagen": "50% 70%"
   },
   {
     "id": "cuarteto-elegante",
@@ -49,7 +50,8 @@
       50
     ],
     "precio": 130000,
-    "orden": 4
+    "orden": 4,
+    "posicionImagen": "50% 12%"
   },
   {
     "id": "trio-de-lujo",
