@@ -380,3 +380,10 @@
   object-position: center 74%;
   background: var(--surface);
 }
+
+/* Con foto, la insignia de composición pasa a la esquina inferior izquierda: las fotos traen su
+   título arriba y la insignia lo taparía. Sin foto (marcador) queda arriba como en el diseño. */
+.combo-tarjeta__imagen:has(.combo-tarjeta__foto) .combo-tarjeta__insignia {
+  top: auto;
+  bottom: var(--space-3);
+}

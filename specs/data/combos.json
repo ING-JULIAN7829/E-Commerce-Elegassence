@@ -63,7 +63,8 @@
       100
     ],
     "precio": 160000,
-    "orden": 5
+    "orden": 5,
+    "posicionImagen": "50% 20%"
   },
   {
     "id": "trilogia-elegassence",
@@ -87,6 +88,7 @@
       30
     ],
     "precio": 88000,
-    "orden": 7
+    "orden": 7,
+    "posicionImagen": "50% 20%"
   }
 ]
