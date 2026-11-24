@@ -150,15 +150,27 @@ export function calcularCarrito(items, zona, datos) {
 }
 
 /**
- * "Por separado" y "ahorras" de un combo (RN-08): siempre a precio con descuento por espacio.
+ * "Por separado" y "ahorras" de un combo (RN-08). "Por separado" es la suma de los precios SIN
+ * descuento (los regulares, los mismos que aparecen tachados en cada perfume) de cada espacio; el
+ * precio final del combo es fijo. `sumaConDescuento` (los mismos espacios a precio con descuento)
+ * no se muestra: solo sirve para validar que el combo siga siendo más barato que comprar así.
  * @param {{espacios: number[], precio: number}} combo
- * @param {{precios: Record<string, {descuento: number}>}} config
+ * @param {{precios: Record<string, {descuento: number, regular: number}>}} config
  */
 export function calcularAhorroCombo(combo, config) {
-  const porSeparado = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].descuento, 0);
+  const porSeparado = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].regular, 0);
+  const sumaConDescuento = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].descuento, 0);
   const ahorro = porSeparado - combo.precio;
   const porcentaje = porSeparado > 0 ? (ahorro / porSeparado) * 100 : 0;
-  return { porSeparado, ahorro, porcentaje };
+  return { porSeparado, ahorro, porcentaje, sumaConDescuento };
+}
+
+/**
+ * Mayor ahorro porcentual entre los combos, redondeado hacia abajo (para "ahorra hasta N%": nunca
+ * promete más de lo real). Se calcula con `calcularAhorroCombo`, no se escribe a mano.
+ */
+export function calcularAhorroMaximoCombos(combos, config) {
+  return Math.floor(Math.max(0, ...combos.map((combo) => calcularAhorroCombo(combo, config).porcentaje)));
 }
 
 // Grupos de espacios por tamaño, ordenados por cantidad descendente y tamaño ascendente

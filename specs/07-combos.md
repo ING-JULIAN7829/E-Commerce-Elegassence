@@ -21,7 +21,7 @@ Cuadrícula de 2 columnas en desktop (1 en móvil) junto al panel "Arma tu combo
 - Un selector por espacio con etiqueta `Fragancia {n} · {tamaño} ml` y la opción inicial "Elige una fragancia". Las opciones son todos los perfumes disponibles, ordenados por nombre y agrupados (`optgroup`) en Mujer, Hombre y Unisex.
 - Nota: "Cada fragancia del combo debe ser distinta."
 - **Envases (RN-07b):** el panel ya no pide envases. Debajo de las fragancias, si el combo tiene espacios con varios envases, una nota: "El envase de cada fragancia lo eliges desde el carrito, antes de finalizar el pedido." Los envases se eligen en la página Completar combo (CB-08).
-- Resumen: **Por separado** (tachado) = suma de los precios con descuento de cada espacio (RN-08); **Ahorras** = diferencia; **Total del combo** = precio fijo (los sobrecostos de envase se muestran en Completar combo).
+- Resumen: **Por separado** (tachado) = suma de los precios sin descuento de cada espacio (RN-08); **Ahorras** = diferencia; **Total del combo** = precio fijo (los sobrecostos de envase se muestran en Completar combo).
 - Botón "Agregar combo al carrito".
 - Sin combo elegido (no ocurre por defecto, pero se contempla): "Elige un combo de la lista para escoger tus fragancias."
 
@@ -53,5 +53,5 @@ Nombre del combo, fragancias separadas por comas en una línea de detalle; el en
 - Trío Esencia sin elegir nada → "Elige las 3 fragancias para agregar el combo." y no cambia el carrito.
 - Dos selectores con la misma fragancia → "Cada fragancia del combo debe ser distinta."
 - Tres fragancias distintas → línea "Trío Esencia × 1 — $65.000" con las tres fragancias; el contador sube 1.
-- Seis Esencias muestra Por separado $150.000, Ahorras $30.000 (20%).
+- Trío Esencia muestra Por separado $105.000, Ahorras $40.000 (38,1%), con precio final $65.000. Seis Esencias muestra Por separado $210.000, Ahorras $90.000 (42,9%).
 - El filtro "Mezcla de tamaños" deja 2 combos.

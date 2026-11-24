@@ -78,9 +78,13 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
       }
     }
     if (espaciosValidos) {
-      const { porSeparado, ahorro } = calcularAhorroCombo(c, config);
+      const { porSeparado, ahorro, sumaConDescuento } = calcularAhorroCombo(c, config);
       if (ahorro <= 0) {
         errores.push(`El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`);
+      }
+      // Además debe costar menos que comprar los mismos tamaños con el precio con descuento.
+      if (c.precio >= sumaConDescuento) {
+        errores.push(`El combo "${c.id}" no ahorra frente al precio con descuento: precio ${c.precio} >= ${sumaConDescuento}.`);
       }
     }
   }

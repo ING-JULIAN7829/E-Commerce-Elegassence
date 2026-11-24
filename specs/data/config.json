@@ -59,7 +59,7 @@
     "mensajes": [
       "Envíos nacionales. Haz tu pedido por WhatsApp.",
       "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000.",
-      "Combos con fragancias distintas: ahorra hasta 20%.",
+      "Combos con fragancias distintas: ahorra hasta {ahorroMaximoCombos}%.",
       "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
     ]
   },

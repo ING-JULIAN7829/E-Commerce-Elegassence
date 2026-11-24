@@ -6,6 +6,7 @@ import path from 'node:path';
 import {
   calcularCarrito,
   calcularAhorroCombo,
+  calcularAhorroMaximoCombos,
   obtenerComposicionCombo,
   generarDescripcionCombo,
   validarSeleccionCombo,
@@ -171,20 +172,43 @@ describe('calcularCarrito — detalle de líneas, sobrecostos y combos', () => {
   });
 });
 
-describe('calcularAhorroCombo — RN-08, redondeo a un decimal', () => {
-  test('Trío Esencia: por separado 75.000, ahorras 10.000 (13,3%)', () => {
+describe('calcularAhorroCombo — RN-08: "por separado" a precio SIN descuento', () => {
+  test('Trío Esencia: por separado 105.000 (3 × $35.000), ahorras 40.000 (38,1%); el precio final sigue en 65.000', () => {
     const combo = combos.find((c) => c.id === idTrioEsencia);
-    const { porSeparado, ahorro, porcentaje } = calcularAhorroCombo(combo, config);
-    assert.equal(porSeparado, 75000);
-    assert.equal(ahorro, 10000);
-    assert.equal(porcentaje.toFixed(1), '13.3');
+    const { porSeparado, ahorro, porcentaje, sumaConDescuento } = calcularAhorroCombo(combo, config);
+    assert.equal(combo.precio, 65000);
+    assert.equal(porSeparado, 105000);
+    assert.equal(ahorro, 40000);
+    assert.equal(porcentaje.toFixed(1), '38.1');
+    assert.equal(sumaConDescuento, 75000);
   });
 
-  test('todos los combos de combos.json ahorran más de 0 frente a comprar por separado', () => {
+  test('"por separado" usa los mismos precios regulares que los perfumes sueltos (config.precios)', () => {
     for (const combo of combos) {
-      const { ahorro } = calcularAhorroCombo(combo, config);
-      assert.ok(ahorro > 0, `${combo.id} debería ahorrar`);
+      const esperado = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].regular, 0);
+      assert.equal(calcularAhorroCombo(combo, config).porSeparado, esperado, combo.id);
     }
+  });
+
+  test('Seis Esencias: por separado 210.000, ahorras 90.000 (42,9%)', () => {
+    const combo = combos.find((c) => c.id === 'seis-esencias');
+    const { porSeparado, ahorro, porcentaje } = calcularAhorroCombo(combo, config);
+    assert.equal(porSeparado, 210000);
+    assert.equal(ahorro, 90000);
+    assert.equal(porcentaje.toFixed(1), '42.9');
+  });
+
+  test('todos los combos ahorran frente al precio regular y también frente al precio con descuento', () => {
+    for (const combo of combos) {
+      const { ahorro, sumaConDescuento } = calcularAhorroCombo(combo, config);
+      assert.ok(ahorro > 0, `${combo.id} debería ahorrar`);
+      assert.ok(combo.precio < sumaConDescuento, `${combo.id} debería costar menos que comprar con descuento`);
+    }
+  });
+
+  test('"ahorra hasta N%" se calcula del mayor ahorro y se redondea hacia abajo', () => {
+    assert.equal(calcularAhorroMaximoCombos(combos, config), 42);
+    assert.equal(calcularAhorroMaximoCombos([], config), 0);
   });
 });
 

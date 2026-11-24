@@ -82,7 +82,7 @@ Ejemplos que deben ser pruebas automáticas:
 ## RN-08 Combos
 - Hay 7 combos con precio fijo (ver `combos.json`). El nombre navideño (`nombreCampana`) **no se muestra** en la web.
 - Cada espacio lleva una fragancia **distinta**; se pueden mezclar categorías.
-- "Por separado" = suma de los precios con descuento de cada espacio. "Ahorras" = por separado − precio del combo; porcentaje con un decimal y coma (por ejemplo `13,3%`).
+- "Por separado" = suma de los precios **sin descuento** (los regulares, los mismos que salen tachados en cada perfume: 30 ml $35.000 · 50 ml $52.000 · 100 ml $84.000) de cada espacio. El precio final del combo es fijo y no cambia. "Ahorras" = por separado − precio del combo; porcentaje con un decimal y coma (por ejemplo `13,3%`).
 - Los combos de 2 unidades que se usan en conversaciones de WhatsApp **no** forman parte de la web.
 
 ## RN-09 Carrito

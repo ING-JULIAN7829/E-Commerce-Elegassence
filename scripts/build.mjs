@@ -13,6 +13,7 @@ import path from 'node:path';
 import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
 import { obtenerRelacionados } from '../src/js/core/catalog.js';
+import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(RAIZ, 'src');
@@ -121,6 +122,9 @@ function construirJSONLDOrganizacion(config) {
   return JSON.stringify(datos).replace(/</g, '\\u003c');
 }
 
+// "ahorra hasta N%": se calcula desde combos.json y los precios (nunca se escribe a mano).
+let AHORRO_MAXIMO_COMBOS = 0;
+
 function construirContexto(config, nombrePagina) {
   const activa = NAV_POR_PAGINA[nombrePagina];
   const atributoActivo = (clave) => (clave === activa ? 'aria-current="page"' : '');
@@ -129,6 +133,7 @@ function construirContexto(config, nombrePagina) {
     config,
     nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
     inicio: { jsonLd: nombrePagina === 'index' ? construirJSONLDOrganizacion(config) : '' },
+    combos: { ahorroMaximo: String(AHORRO_MAXIMO_COMBOS) },
   };
 }
 
@@ -539,6 +544,9 @@ function detectarImagenesCombos(combos) {
 
 export function build() {
   const datos = validarDatosOFallar();
+  AHORRO_MAXIMO_COMBOS = calcularAhorroMaximoCombos(datos.combos, datos.config);
+  // Los mensajes del banner pueden usar {ahorroMaximoCombos}; se reemplaza antes de generar páginas.
+  datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => m.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)));
   detectarImagenesPerfumes(datos.perfumes);
   detectarImagenesCombos(datos.combos);
   limpiarDist();
@@ -546,6 +554,8 @@ export function build() {
   // El navegador lee este JSON (catálogo, inicio, combos): lleva las fotos detectadas.
   writeFileSync(path.join(DIST, 'data', 'perfumes.json'), JSON.stringify(datos.perfumes, null, 2));
   writeFileSync(path.join(DIST, 'data', 'combos.json'), JSON.stringify(datos.combos, null, 2));
+  // El banner del navegador lee este JSON: lleva el "hasta N%" ya calculado.
+  writeFileSync(path.join(DIST, 'data', 'config.json'), JSON.stringify(datos.config, null, 2));
   const parciales = cargarParciales();
   generarPaginas(parciales, datos.config);
   generarPaginasPerfume(parciales, datos);

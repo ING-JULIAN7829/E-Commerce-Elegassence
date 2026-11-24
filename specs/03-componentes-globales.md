@@ -11,7 +11,7 @@ Barra oscura superior (`--ink`, texto blanco, centrado) que rota los mensajes de
 - Mensajes iniciales:
   1. "Envíos nacionales. Haz tu pedido por WhatsApp."
   2. "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000."
-  3. "Combos con fragancias distintas: ahorra hasta 20%."
+  3. "Combos con fragancias distintas: ahorra hasta {N}%." (`N` = mayor ahorro de los combos, redondeado hacia abajo; se calcula en el build, hoy 42; en `config.json` el mensaje lleva `{ahorroMaximoCombos}`)
   4. "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
 
 Criterios: en 5 s cambia al siguiente; al pasar el mouse se detiene; con movimiento reducido no cambia; los importes del mensaje 2 salen de `config.zonas` (no escritos a mano).

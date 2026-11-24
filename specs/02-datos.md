@@ -51,7 +51,7 @@ Marca, URL del sitio, WhatsApp (pedidos y reclamos), redes, `webhookUrl` (vacío
 Falla con error si:
 1. `perfumes.json` está vacío, o los `id` se repiten, o un `genero` no es masculina/femenina/unisex. La cantidad de perfumes no es fija (ver `AGREGAR-PERFUME.md`).
 2. Un perfume no tiene `aromas`, o `aromas` contiene valores fuera de floral, amaderado, fresco, dulce, especiado.
-3. Un combo tiene espacios fuera de 30/50/100, o `precio` ≥ suma por separado (el ahorro debe ser positivo).
+3. Un combo tiene espacios fuera de 30/50/100, o `precio` ≥ suma por separado a precio sin descuento, o `precio` ≥ la suma de los mismos tamaños a precio con descuento (el combo debe ser más barato que comprar así).
 4. `recomendados` o `combosInicio` referencian ids que no existen.
 5. Algún texto contiene palabras prohibidas.
 6. Un perfume está `disponible: false` sin que el listado de pendientes lo mencione (solo advertencia).
