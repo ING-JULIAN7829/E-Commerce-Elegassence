@@ -10,9 +10,6 @@ export function crearFotoCombo(combo) {
     ph.dataset.file = `img/combos/${combo.id}.webp`;
     return ph;
   }
-  const foto = crearImagen({ ruta: combo.imagen, alt: `Combo ${nombreCombo(combo)}`, width: 1000, height: 1339, clase: 'combo-tarjeta__foto' });
-  // Cada foto se recorta distinto dentro del recuadro 4:3 (las hay verticales y cuadradas):
-  // `posicionImagen` en combos.json, p. ej. "50% 70%" (por defecto el CSS usa "50% 74%").
-  if (combo.posicionImagen) foto.querySelector('img').style.objectPosition = combo.posicionImagen;
+  const foto = crearImagen({ ruta: combo.imagen, alt: `Combo ${nombreCombo(combo)}`, width: 1000, height: 1000, clase: 'combo-tarjeta__foto' });
   return foto;
 }

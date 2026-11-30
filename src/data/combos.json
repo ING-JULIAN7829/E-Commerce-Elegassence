@@ -62,8 +62,7 @@
       "descripcion": "3 fragancias distintas de 50 ml",
       "precio": 99000,
       "porSeparado": 111000,
-      "lineaExtra": null,
-      "posicionImagen": "50% 70%"
+      "lineaExtra": null
     },
     {
       "id": "cuarteto-elegante",
@@ -82,8 +81,7 @@
       "descripcion": "4 fragancias distintas de 50 ml",
       "precio": 130000,
       "porSeparado": 148000,
-      "lineaExtra": null,
-      "posicionImagen": "50% 12%"
+      "lineaExtra": null
     },
     {
       "id": "trio-de-lujo",
@@ -101,8 +99,7 @@
       "descripcion": "3 fragancias distintas de 100 ml",
       "precio": 160000,
       "porSeparado": 180000,
-      "lineaExtra": null,
-      "posicionImagen": "50% 20%"
+      "lineaExtra": null
     },
     {
       "id": "trilogia-elegassence",
@@ -138,8 +135,7 @@
       "descripcion": "Dos de 50 ml y uno de 30 ml. Las tres fragancias distintas.",
       "precio": 88000,
       "porSeparado": 99000,
-      "lineaExtra": null,
-      "posicionImagen": "50% 20%"
+      "lineaExtra": null
     }
   ]
 }
