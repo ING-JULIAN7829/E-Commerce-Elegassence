@@ -400,16 +400,18 @@
 .hero__fondo--claro {
   background: color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro));
   bottom: auto;
-  height: 56%;
+  height: 74%;
 }
 .hero__fondo--claro .hero__imagen {
   object-position: 80% 50%;
 }
 .hero__fondo--claro::after {
-  display: none;
+  /* Celular: la foto se funde con el fondo claro y el título queda por encima de ella. */
+  background: linear-gradient(to top, color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro)) 0%, color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro)) 8%, transparent 38%);
 }
 .hero__slide--claro .hero__contenido {
-  padding-top: var(--space-5);
+  position: relative;
+  z-index: 2;
   padding-bottom: 96px;
 }
 /* Los controles (puntos y flechas) pasan a oscuro mientras se ve este slide. */
@@ -425,6 +427,9 @@
   .hero__fondo--claro {
     bottom: 0;
     height: auto;
+  }
+  .hero__fondo--claro::after {
+    display: none;
   }
   .hero__fondo--claro .hero__imagen {
     object-fit: cover;
