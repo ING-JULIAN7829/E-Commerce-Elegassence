@@ -65,7 +65,7 @@ function crear(etiqueta, props = {}, hijos = []) {
 function tarjetaEnvase(envase, elegido, alElegir, foco) {
   const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
   const foto = envase.imagen
-    ? crearImagen({ ruta: envase.imagen, width: envase.ancho, height: envase.alto, clase: 'combos-envase__foto' })
+    ? crear('span', { className: 'foto-producto foto-producto--mini combos-envase__foto' }, [crearImagen({ ruta: envase.imagen, alt: `Envase ${envase.nombre}`, width: envase.ancho, height: envase.alto })])
     : crear('span', { className: 'ph combos-envase__foto', 'data-file': `img/envases/${envase.id}.webp` });
   const boton = crear(
     'button',

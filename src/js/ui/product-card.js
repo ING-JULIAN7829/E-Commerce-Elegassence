@@ -34,8 +34,8 @@ function urlDetalle(perfume) {
  * @param {{modo?: 'completo'|'desde'}} [opciones]
  */
 export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo' } = {}) {
-  const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
-    crearImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 600, clase: 'tarjeta-perfume__foto' }),
+  const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen foto-producto foto-producto--tarjeta', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
+    crearImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 750, clase: 'tarjeta-perfume__foto' }),
   ]);
 
   const cuerpo = crear('div', { className: 'tarjeta-perfume__cuerpo' }, [

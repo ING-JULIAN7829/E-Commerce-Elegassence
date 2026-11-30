@@ -204,13 +204,13 @@ function renderizarGaleria(perfume, config) {
   const miniaturas = imagenes
     .map(
       (src, i) =>
-        `<button type="button" class="detalle-galeria__miniatura" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
+        `<button type="button" class="detalle-galeria__miniatura foto-producto foto-producto--mini" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
     )
     .join('');
   const flecha = (direccion, etiqueta) =>
     `<button type="button" class="detalle-galeria__flecha detalle-galeria__flecha--${direccion}" aria-label="${etiqueta}" data-galeria-${direccion} ${unica ? 'disabled' : ''}>${ICONO_FLECHA(direccion)}</button>`;
   const html = `<div class="detalle-galeria__visor">
-        <div class="detalle-galeria__principal" data-galeria-principal>${imgGaleria(imagenes[0], alt, { principal: true })}</div>
+        <div class="detalle-galeria__principal foto-producto foto-producto--detalle" data-galeria-principal>${imgGaleria(imagenes[0], alt, { principal: true })}</div>
         ${flecha('prev', 'Foto anterior')}
         ${flecha('next', 'Foto siguiente')}
       </div>
@@ -238,7 +238,7 @@ function renderizarEnvaseCard(envase, perfume, tamano) {
   const nota = envase.incluido ? 'Incluido' : `+ ${formatearPesos(envase.sobrecosto)}`;
   // Con foto real: <img> con width/height del JSON (evita saltos de diseño). Sin foto: marcador.
   const foto = envase.imagen
-    ? htmlImagen({ ruta: envase.imagen, alt: `Envase ${envase.nombre} de ${tamano} ml`, width: envase.ancho, height: envase.alto, clase: 'detalle-envase__foto' })
+    ? `<span class="foto-producto foto-producto--mini detalle-envase__foto">${htmlImagen({ ruta: envase.imagen, alt: `Envase ${envase.nombre} de ${tamano} ml`, width: envase.ancho, height: envase.alto })}</span>`
     : `<span class="ph detalle-envase__foto" data-file="img/envases/${envase.id}.webp"></span>`;
   return `<button type="button" class="detalle-envase" role="radio" aria-checked="${envase.incluido}" data-envase-id="${envase.id}" data-sobrecosto="${envase.sobrecosto}" ${deshabilitado}>
     ${foto}
@@ -289,7 +289,7 @@ function renderizarTarjetasNotas(perfume) {
 function renderizarTarjetaRelacionadaHTML(perfume, config) {
   const { descuento, regular } = config.precios['30'];
   return `<article class="tarjeta-perfume">
-    <a class="tarjeta-perfume__imagen" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle">${htmlImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 600, clase: 'tarjeta-perfume__foto' })}</a>
+    <a class="tarjeta-perfume__imagen foto-producto foto-producto--tarjeta" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle">${htmlImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 750, clase: 'tarjeta-perfume__foto' })}</a>
     <div class="tarjeta-perfume__cuerpo">
       <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
       <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/"><span class="tarjeta-perfume__prefijo">Inspirado en</span> ${perfume.nombre}</a></h3>

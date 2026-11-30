@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría de fondos de fotos</title>
+<!-- Herramienta local (M03). Vive en tools/, fuera de src/, así que nunca se publica en el sitio.
+     Uso: abre este archivo en el navegador y elige la carpeta src/img. Lee el píxel de las 4 esquinas
+     de cada imagen y lista las que no tienen esquinas casi blancas (algún canal < 245). -->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; color: #231F20; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  table { border-collapse: collapse; margin-top: 16px; width: 100%; max-width: 900px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #DADADA; font-size: 14px; }
+  .mal { color: #9A3B2E; font-weight: 600; }
+  .bien { color: #2F6B4F; }
+  .muestra { display: inline-block; width: 18px; height: 18px; border: 1px solid #8C8C8F; vertical-align: middle; margin-right: 2px; }
+</style>
+</head>
+<body>
+<h1>Auditoría de fondos de fotos</h1>
+<p>Elige la carpeta <code>src/img</code> (o una subcarpeta). Se revisan los .webp, .jpg y .png.</p>
+<input id="carpeta" type="file" webkitdirectory multiple>
+<p id="resumen" aria-live="polite"></p>
+<table id="tabla" hidden>
+  <thead><tr><th>Archivo</th><th>Esquinas (RGB)</th><th>Resultado</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script>
+const UMBRAL = 245;
+const input = document.getElementById('carpeta');
+const tabla = document.getElementById('tabla');
+const cuerpo = tabla.querySelector('tbody');
+const resumen = document.getElementById('resumen');
+
+function cargar(archivo) {
+  return new Promise((resolver, rechazar) => {
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => resolver({ img, url });
+    img.onerror = () => rechazar(new Error('no se pudo leer'));
+    img.src = url;
+  });
+}
+
+function esquinas(img) {
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const w = c.width - 1, h = c.height - 1;
+  return [[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3));
+}
+
+input.addEventListener('change', async () => {
+  cuerpo.textContent = '';
+  const archivos = [...input.files].filter((f) => /\.(webp|jpe?g|png)$/i.test(f.name))
+    .sort((a, b) => a.webkitRelativePath.localeCompare(b.webkitRelativePath));
+  let malos = 0;
+  for (const archivo of archivos) {
+    const fila = cuerpo.insertRow();
+    fila.insertCell().textContent = archivo.webkitRelativePath;
+    try {
+      const { img, url } = await cargar(archivo);
+      const puntos = esquinas(img);
+      URL.revokeObjectURL(url);
+      const oscura = puntos.some((p) => p.some((canal) => canal < UMBRAL));
+      fila.insertCell().innerHTML = puntos.map((p) => `<span class="muestra" style="background:rgb(${p})" title="${p}"></span>`).join('');
+      const celda = fila.insertCell();
+      celda.textContent = oscura ? 'Fondo gris o de color: rehacer o reexportar' : 'Fondo blanco';
+      celda.className = oscura ? 'mal' : 'bien';
+      if (oscura) malos += 1;
+    } catch (e) {
+      fila.insertCell().textContent = '—';
+      fila.insertCell().textContent = e.message;
+    }
+  }
+  tabla.hidden = archivos.length === 0;
+  resumen.textContent = `${archivos.length} imagen(es) revisadas. ${malos} con fondo que no es blanco.`;
+});
+</script>
+</body>
+</html>
