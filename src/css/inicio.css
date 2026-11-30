@@ -281,9 +281,12 @@
 }
 
 .inicio-comprar__medio {
-  aspect-ratio: 4 / 5;
-  max-height: 480px;
+  aspect-ratio: 4 / 3; /* la foto es horizontal: se ve completa, sin recortar */
   border-radius: var(--radius-lg);
+}
+.inicio-comprar__medio img {
+  object-fit: cover;
+  mix-blend-mode: normal; /* es una foto ambientada, no producto sobre blanco */
 }
 
 @media (min-width: 821px) {
