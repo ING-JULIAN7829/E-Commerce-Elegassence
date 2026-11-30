@@ -67,12 +67,15 @@ function iniciarGaleria(raiz) {
     // Muestra en la foto grande la imagen del envase elegido (sin marcar ninguna miniatura).
     mostrarEnvase(foto) {
       if (!foto) return;
+      // `foto` es el recuadro (<span>) de la tarjeta de envase: se copia su <picture>, no el recuadro,
+      // que arrastraría su ancho fijo y su proporción y dejaría la imagen pequeña arriba a la izquierda.
+      const origen = foto.matches('picture, img') ? foto.closest('picture') ?? foto : foto.querySelector('picture') ?? foto.querySelector('img');
+      if (!origen) return;
       mostrandoEnvase = true;
       miniaturas.forEach((b) => b.setAttribute('aria-pressed', 'false'));
       principal.classList.add('detalle-galeria__principal--envase');
       principal.textContent = '';
-      // Se copia el <picture> completo (AVIF/WebP/JPG), no solo su <img>.
-      const copia = (foto.closest('picture') ?? foto).cloneNode(true);
+      const copia = origen.cloneNode(true);
       const imgCopia = copia.matches('img') ? copia : copia.querySelector('img');
       if (imgCopia) imgCopia.loading = 'eager'; // ya está a la vista: que cargue enseguida
       principal.append(copia);
