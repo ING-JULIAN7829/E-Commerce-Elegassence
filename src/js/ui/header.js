@@ -2,6 +2,7 @@
 // (abrir/cerrar, contenido) vive en ui/cart-dropdown.js.
 import { cargarCarrito, totalUnidades } from '../core/cart.js';
 import { iniciarMovimiento, duracionMs } from './motion.js';
+import { iniciarSkeleton } from './skeleton.js';
 
 function cerrarPanelCarritoSiAbierto(raiz) {
   const panel = raiz.querySelector('[data-panel-carrito]');
@@ -101,6 +102,7 @@ function medirHeader(raiz) {
 export function iniciarEncabezado(raiz = document) {
   medirHeader(raiz);
   iniciarMovimiento();
+  iniciarSkeleton();
   iniciarMenuMovil(raiz);
   iniciarContadorCarrito(raiz);
 }

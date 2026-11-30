@@ -377,3 +377,58 @@
     width: auto;
   }
 }
+
+/* ---- M04 · Skeleton: brillo mientras carga la foto ----
+   Solo con <html class="js"> (sin JS la foto se ve igual y el skeleton es el fondo gris). */
+@keyframes eg-brillo {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.js .foto-producto:not(.cargada)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--marca-blanco) 65%, transparent), transparent);
+  animation: eg-brillo 1.2s linear infinite;
+  pointer-events: none;
+}
+.js .foto-producto:not(.cargada) img {
+  opacity: 0;
+  /* Si el JS no llegara a marcarla, la foto aparece sola a los 8 s. */
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) 8s both;
+}
+.foto-producto.cargada img {
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) both;
+}
+/* Con movimiento reducido el skeleton es un bloque plano, sin brillo */
+@media (prefers-reduced-motion: reduce) {
+  .js .foto-producto:not(.cargada)::before {
+    animation: none;
+    background: none;
+  }
+}
+
+/* Tarjetas skeleton (secciones que se arman al llegar y catálogo): mismo tamaño que las reales */
+.tarjeta-perfume--esqueleto .tarjeta-perfume__cuerpo {
+  min-height: 150px;
+}
+.tarjeta-perfume--esqueleto::after {
+  content: '';
+  display: block;
+  margin: 0 var(--space-2) var(--space-2);
+  min-height: 50px;
+  border-radius: var(--radius-pill);
+  background: var(--color-skeleton);
+}
+.combo-tarjeta--esqueleto .combo-tarjeta__cuerpo {
+  min-height: 150px;
+}
+.tarjeta-perfume--esqueleto:hover,
+.combo-tarjeta--esqueleto:hover {
+  transform: none;
+}

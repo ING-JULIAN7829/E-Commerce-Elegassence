@@ -201,18 +201,6 @@
 
 /* Reservan el alto de una tarjeta real mientras JS carga los datos y pinta las
    definitivas (QA-01: evitan el salto de layout / CLS alto de la cuadrícula vacía). */
-.tarjeta-perfume--esqueleto .tarjeta-perfume__cuerpo {
-  min-height: 150px;
-}
-.tarjeta-perfume--esqueleto::after {
-  content: '';
-  display: block;
-  margin: 0 var(--space-2) var(--space-2);
-  min-height: 50px;
-  border-radius: var(--radius-pill);
-  background: var(--placeholder);
-}
-
 .catalogo-sin-resultados {
   background: var(--surface);
   border-radius: var(--radius-lg);

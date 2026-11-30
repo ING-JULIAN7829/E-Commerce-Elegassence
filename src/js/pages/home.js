@@ -8,6 +8,7 @@ import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { iniciarTracking } from '../integrations/tracking.js';
+import { renderAlLlegar, crearSkeletonCombo } from '../ui/skeleton.js';
 
 const INTERVALO_HERO_MS = 6000;
 
@@ -133,7 +134,9 @@ function iniciarPestanasRecomendados(raiz, datos) {
     });
   });
 
-  renderizarGrid('hombre');
+  // Bajo el pliegue: se arma al acercarse (200 px) y mientras tanto muestra 4 skeletons (M04).
+  const alElegir = renderAlLlegar(grid, () => renderizarGrid(tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.pestana ?? 'hombre'));
+  tabs.forEach((tab) => tab.addEventListener('click', alElegir));
 }
 
 function renderizarTarjetaComboTeaser(combo, config) {
@@ -161,10 +164,17 @@ function iniciarCombosTeaser(raiz, datos) {
   const grid = raiz.querySelector('[data-combos-grid]');
   if (!grid) return;
   const combosPorId = new Map(datos.combos.map((c) => [c.id, c]));
-  for (const id of datos.config.combosInicio ?? []) {
-    const combo = combosPorId.get(id);
-    if (combo) grid.append(renderizarTarjetaComboTeaser(combo, datos.config));
-  }
+  const ids = datos.config.combosInicio ?? [];
+  renderAlLlegar(
+    grid,
+    () => {
+      for (const id of ids) {
+        const combo = combosPorId.get(id);
+        if (combo) grid.append(renderizarTarjetaComboTeaser(combo, datos.config));
+      }
+    },
+    { cantidad: Math.min(ids.length || 3, 3), crearSkeleton: crearSkeletonCombo }
+  );
 }
 
 export function iniciarInicio(raiz = document) {
