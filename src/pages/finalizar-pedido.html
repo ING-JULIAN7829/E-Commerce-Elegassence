@@ -68,16 +68,15 @@
           <span class="checkout-tarjeta__numero" aria-hidden="true">2</span>
           <h2 id="t-envio" class="checkout-tarjeta__titulo">Envío</h2>
         </div>
-        <div class="selector-zona" data-selector-zona-checkout></div>
         <div class="checkout-campos">
           <div class="checkout-campo">
             <label for="f-direccion">Dirección de envío</label>
             <input id="f-direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número y barrio" data-campo="direccion">
             <p class="checkout-campo__error" id="error-direccion" role="alert" hidden></p>
           </div>
-          <div class="checkout-campo" data-campo-ciudad hidden>
+          <div class="checkout-campo" data-campo-ciudad>
             <label for="f-ciudad">Ciudad</label>
-            <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" placeholder="Tu ciudad" data-campo="ciudad">
+            <select id="f-ciudad" name="ciudad" autocomplete="address-level2" data-campo="ciudad"></select>
             <p class="checkout-campo__error" id="error-ciudad" role="alert" hidden></p>
           </div>
         </div>
