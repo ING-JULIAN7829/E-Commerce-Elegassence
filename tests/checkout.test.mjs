@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { construirPedido, generarPedidoId, normalizarCelular, fechaISOBogota } from '../src/js/integrations/order.js';
+import { construirPedido, generarPedidoId, normalizarCelular, fechaISOBogota, PagoInvalidoError } from '../src/js/integrations/order.js';
 import { enviarPedidoAWebhook, esperarEnvio } from '../src/js/integrations/webhook.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../src/js/integrations/whatsapp.js';
 import { listaDeCombos, nombreCombo } from '../src/js/core/combos.js';
@@ -123,6 +123,26 @@ describe('construirPedido (IT-03)', () => {
     );
     assert.ok(item.fragancias.every((f) => f.tamanoMl === 30));
     assert.equal(item.totalLinea, 65000);
+  });
+
+  test('contra entrega en Bogotá: el pedido y el webhook llevan el método "contraentrega"', () => {
+    const estado = estadoBase({ zona: 'bogota', pago: { metodo: 'contraentrega' } });
+    const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() });
+    assert.equal(pedido.pago.metodo, 'contraentrega');
+    assert.equal(pedido.metodoPago, 'contraentrega');
+    assert.ok(construirMensajeWhatsApp(pedido).includes('*Pago:* contra entrega (efectivo o Nequi al recibir)'));
+  });
+
+  test('validación de respaldo: contra entrega con un destino que no es Bogotá se rechaza', () => {
+    const estado = estadoBase({ zona: 'nacional', pago: { metodo: 'contraentrega' } });
+    assert.throws(() => construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() }), PagoInvalidoError);
+  });
+
+  test('los demás métodos siguen valiendo en otra ciudad', () => {
+    for (const metodo of ['nequi', 'transferencia', 'daviplata']) {
+      const estado = estadoBase({ zona: 'nacional', pago: { metodo } });
+      assert.equal(construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() }).pago.metodo, metodo);
+    }
   });
 
   test('nunca confía en el carrito: el total sale de calcularCarrito, no de datos guardados', () => {

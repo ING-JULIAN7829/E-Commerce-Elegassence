@@ -6,6 +6,7 @@
 - **Otras ciudades:** el tiempo de envío se confirma por WhatsApp al coordinar tu pedido.
 - Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000. Por debajo de esos montos, el costo del envío se confirma por WhatsApp.
 - Pagas por Nequi, Transferencia o Daviplata. Te confirmamos el pago por WhatsApp.
+- En Bogotá también puedes pagar contra entrega, en efectivo o por Nequi.
 
 ## Cambios y devoluciones
 Como cada perfume se prepara por pedido, **no hacemos cambios de producto ni devoluciones de dinero.**

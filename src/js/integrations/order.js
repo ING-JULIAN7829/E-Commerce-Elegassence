@@ -2,6 +2,16 @@
 // (pages/checkout.js) junta `estado` con lo que lee del formulario, el carrito y tracking.js.
 import { calcularCarrito } from '../core/pricing.js';
 
+export const METODO_CONTRAENTREGA = 'contraentrega';
+
+/** Error de `construirPedido` cuando el método de pago no es válido para el destino. */
+export class PagoInvalidoError extends Error {
+  constructor(mensaje) {
+    super(mensaje);
+    this.name = 'PagoInvalidoError';
+  }
+}
+
 const ALFABETO_PEDIDO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const DESPLAZAMIENTO_BOGOTA_MS = 5 * 60 * 60 * 1000; // Colombia: UTC-5 todo el año, sin horario de verano.
 
@@ -104,6 +114,10 @@ function construirItem(linea, calculada, perfumesPorId, envasesPorId, combosPorI
  * @param {{pedidoId?: string, fecha?: Date}} [opciones]
  */
 export function construirPedido(estado, datos, opciones = {}) {
+  // Validación de respaldo (M12): contra entrega solo existe en Bogotá, aunque se haya manipulado el formulario.
+  if (estado.pago?.metodo === METODO_CONTRAENTREGA && estado.zona !== 'bogota') {
+    throw new PagoInvalidoError('El pago contra entrega es solo para Bogotá. Elige otro método.');
+  }
   const fecha = opciones.fecha ?? new Date();
   const pedidoId = opciones.pedidoId ?? generarPedidoId(fecha);
   const resultado = calcularCarrito(estado.carrito.lineas, estado.zona, datos);
@@ -126,6 +140,7 @@ export function construirPedido(estado, datos, opciones = {}) {
     cliente: { nombre: estado.cliente.nombre, celular: estado.cliente.celular, celularE164: estado.celularE164 },
     envio: { zona: estado.zona, ciudad: estado.envio.ciudad, direccion: estado.envio.direccion, costo: resultado.envio },
     pago: { metodo: estado.pago.metodo },
+    metodoPago: estado.pago.metodo, // igual a pago.metodo: "nequi" | "transferencia" | "daviplata" | "contraentrega"
     items,
     totales: {
       subtotal: resultado.subtotal,

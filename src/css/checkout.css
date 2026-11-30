@@ -406,3 +406,19 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* M12 · Pago contra entrega (solo Bogotá) */
+.checkout-pago__opcion--contraentrega span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.checkout-pago__opcion--contraentrega small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+.checkout-nota--aviso {
+  font-weight: 600;
+  color: var(--color-alerta);
+}

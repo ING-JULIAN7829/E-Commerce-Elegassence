@@ -3,7 +3,12 @@ import { formatearPesos, nombreInspirado } from '../core/format.js';
 
 const LIMITE_CARACTERES_CODIFICADOS = 1800;
 
-const ETIQUETA_PAGO = { nequi: 'Nequi', transferencia: 'Transferencia', daviplata: 'Daviplata' };
+const ETIQUETA_PAGO = {
+  nequi: 'Nequi',
+  transferencia: 'Transferencia',
+  daviplata: 'Daviplata',
+  contraentrega: 'contra entrega (efectivo o Nequi al recibir)',
+};
 
 function lineaItem(item, incluirFragancias) {
   if (item.tipo === 'perfume') {

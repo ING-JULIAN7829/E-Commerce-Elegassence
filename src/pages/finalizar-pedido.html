@@ -32,7 +32,7 @@
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
     </div>
     <p class="checkout-estado__titulo" role="status" data-gracias-nombre></p>
-    <p class="checkout-estado__texto">Abrimos WhatsApp con tu pedido listo. Envía el mensaje y ahí te confirmamos el pago y coordinamos la entrega.</p>
+    <p class="checkout-estado__texto" data-gracias-texto>Abrimos WhatsApp con tu pedido listo. Envía el mensaje y ahí te confirmamos el pago y coordinamos la entrega.</p>
     <p class="checkout-estado__pedido-id" data-pedido-id-texto></p>
     <div class="checkout-estado__botones">
       <a class="boton boton--oscuro" href="/catalogo/">Seguir comprando</a>
@@ -94,9 +94,11 @@
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="nequi" data-campo="pago"> <span>Nequi</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="transferencia" data-campo="pago"> <span>Transferencia</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="daviplata" data-campo="pago"> <span>Daviplata</span></label>
+          <label class="checkout-pago__opcion checkout-pago__opcion--contraentrega" data-opcion-contraentrega><input type="radio" name="pago" value="contraentrega" data-campo="pago"> <span><strong>Pago contra entrega</strong><small>Pagas en efectivo o por Nequi cuando recibes tu pedido. Solo en Bogotá.</small></span></label>
         </fieldset>
+        <p class="checkout-nota checkout-nota--aviso" role="status" data-aviso-contraentrega hidden>El pago contra entrega es solo para Bogotá. Elige otro método.</p>
         <p class="checkout-campo__error" id="error-pago" role="alert" hidden></p>
-        <p class="checkout-nota">No pagas en esta página. Confirmamos el pago contigo por WhatsApp.</p>
+        <p class="checkout-nota" data-nota-pago>No pagas en esta página. Confirmamos el pago contigo por WhatsApp.</p>
 
         <label class="checkout-autorizacion">
           <input type="checkbox" name="autorizacion" data-campo="autorizacion">
