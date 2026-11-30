@@ -9,6 +9,7 @@ import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { iniciarTracking } from '../integrations/tracking.js';
 import { renderAlLlegar, crearSkeletonCombo } from '../ui/skeleton.js';
+import { iniciarVideosHero } from '../ui/video-hero.js';
 
 const INTERVALO_HERO_MS = 6000;
 
@@ -183,6 +184,7 @@ export function iniciarInicio(raiz = document) {
   iniciarEncabezado(raiz);
   iniciarCarritoDesplegable(raiz);
   iniciarHero(raiz);
+  iniciarVideosHero(raiz);
 
   cargarDatosTienda().then((datos) => {
     iniciarPestanasRecomendados(raiz, datos);

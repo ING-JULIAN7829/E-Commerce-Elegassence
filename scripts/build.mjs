@@ -5,6 +5,7 @@
 // registrada en specs/PENDIENTES.md): en src/pages/*.html se insertan con
 // comentarios `<!-- include:NOMBRE -->`, que se reemplazan por el contenido de
 // templates/NOMBRE.html (sin la extensión en el comentario).
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, cpSync, statSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
 import { spawnSync } from 'node:child_process';
@@ -14,7 +15,7 @@ import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
 import { obtenerRelacionados } from '../src/js/core/catalog.js';
 import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
-import { htmlImagen, rutaBase } from '../src/js/core/imagen.js';
+import { htmlImagen, rutaBase, fijarVersionImagenes } from '../src/js/core/imagen.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(RAIZ, 'src');
@@ -135,6 +136,100 @@ function contextoBanner(config) {
   return { mensajesHTML };
 }
 
+
+// ---------------------------------------------------------------------------
+// M13 · Rendimiento: huella de imágenes, un solo CSS minificado por página, pesos máximos.
+// ---------------------------------------------------------------------------
+
+// Huella corta del contenido de src/img (y videos): cambia solo cuando cambia alguna imagen.
+function calcularVersionImagenes() {
+  const hash = createHash('sha1');
+  const recorrer = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const nombre of readdirSync(dir).sort()) {
+      const ruta = path.join(dir, nombre);
+      if (statSync(ruta).isDirectory()) recorrer(ruta);
+      else hash.update(path.relative(SRC, ruta)).update(readFileSync(ruta));
+    }
+  };
+  recorrer(path.join(SRC, 'img'));
+  return hash.digest('hex').slice(0, 8);
+}
+
+let VERSION_IMAGENES = '';
+
+function minificarCSS(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+const bundlesCSS = new Map();
+
+// Junta las hojas de estilo de una página (en su orden) en un solo archivo minificado con huella en el
+// nombre (css/p-<huella>.css): una petición menos y se puede cachear un año sin riesgo.
+function empaquetarCSS(html) {
+  const patron = /<link rel="stylesheet" href="(\/css\/[a-z0-9-]+\.css)">\s*/g;
+  const hojas = [...html.matchAll(patron)].map((m) => m[1]);
+  if (hojas.length < 2) return html;
+  const clave = hojas.join('|');
+  if (!bundlesCSS.has(clave)) {
+    const css = hojas.map((h) => minificarCSS(readFileSync(path.join(DIST, h), 'utf8'))).join('\n');
+    const nombre = `p-${createHash('sha1').update(css).digest('hex').slice(0, 8)}.css`;
+    writeFileSync(path.join(DIST, 'css', nombre), css);
+    bundlesCSS.set(clave, `/css/${nombre}`);
+  }
+  let primero = true;
+  return html.replace(patron, () => {
+    if (!primero) return '';
+    primero = false;
+    return `<link rel="stylesheet" href="${bundlesCSS.get(clave)}">\n`;
+  });
+}
+
+// Agrega ?v=<huella> a las rutas de imágenes escritas a mano en el HTML (las del JS y del build ya la traen).
+function versionarImagenesEnHTML(html) {
+  if (!VERSION_IMAGENES) return html;
+  return html.replace(/(\/img\/[^"'\s,)?]+\.(?:avif|webp|jpe?g|png))(?![\w?])/g, `$1?v=${VERSION_IMAGENES}`);
+}
+
+function escribirPagina(salida, html) {
+  writeFileSync(salida, empaquetarCSS(versionarImagenesEnHTML(html)));
+}
+
+// Pesos máximos por archivo (M13): tarjeta 400 px ≤ 40 KB, detalle/1200 px ≤ 150 KB, hero 1920 px ≤ 250 KB.
+// Las fotos sueltas (sin ancho en el nombre) se miden como "detalle".
+function revisarPesosDeImagenes() {
+  const dir = path.join(SRC, 'img');
+  if (!existsSync(dir)) return;
+  const errores = [];
+  const recorrer = (carpeta) => {
+    for (const nombre of readdirSync(carpeta)) {
+      const ruta = path.join(carpeta, nombre);
+      if (statSync(ruta).isDirectory()) {
+        recorrer(ruta);
+        continue;
+      }
+      if (!EXTENSIONES_IMAGEN.test(nombre) || nombre === 'logo.jpg') continue;
+      const kb = statSync(ruta).size / 1024;
+      const relativa = path.relative(dir, ruta).split(path.sep).join('/');
+      const esHero = relativa.startsWith('hero/');
+      const ancho = Number(nombre.match(/-(\d{3,4})\.[a-z]+$/)?.[1] ?? 0);
+      const tope = esHero ? (ancho > 0 && ancho < 1920 ? 150 : 250) : ancho === 400 ? 40 : 150;
+      if (kb > tope) errores.push(`img/${relativa}: pesa ${kb.toFixed(0)} KB y el máximo es ${tope} KB`);
+    }
+  };
+  recorrer(dir);
+  if (errores.length > 0) {
+    for (const e of errores) console.error(`✗ ${e}`);
+    throw new Error(`Hay ${errores.length} imagen(es) por encima del peso máximo (M13). Reexpórtalas más livianas.`);
+  }
+  console.log('✓ Ninguna imagen supera el peso máximo.');
+}
+
 // "ahorra hasta N%": se calcula desde combos.json y los precios (nunca se escribe a mano).
 let AHORRO_MAXIMO_COMBOS = 0;
 
@@ -162,7 +257,7 @@ function generarPaginas(parciales, config) {
     const final = inyectarDatos(conParciales, construirContexto(config, nombrePagina));
     const salida = path.join(DIST, rutaSalida(archivo));
     mkdirSync(path.dirname(salida), { recursive: true });
-    writeFileSync(salida, final);
+    escribirPagina(salida, final);
     generadas += 1;
   }
   console.log(`✓ ${generadas} página(s) generada(s) desde src/pages/`);
@@ -356,6 +451,7 @@ function construirContextoPerfume(perfume, datos) {
       precioRegular30: formatearPesos(regular),
       descripcion: generarDescripcion(perfume),
       galeria: galeria.html,
+      precargaImagen: `<link rel="preload" as="image" type="image/avif" href="/${rutaBase(galeria.imagenes[0])}.avif" fetchpriority="high">`,
       imagenesJSON: JSON.stringify(galeria.imagenes).replace(/'/g, '&#39;'),
       nombreInspirado: nombreInspirado(perfume.nombre),
       tarjetasTamano: renderizarTarjetasTamano(perfume, config),
@@ -379,7 +475,7 @@ function generarPaginasPerfume(parciales, datos) {
     const final = inyectarDatos(conParciales, construirContextoPerfume(perfume, datos));
     const salida = path.join(DIST, 'perfume', perfume.id, 'index.html');
     mkdirSync(path.dirname(salida), { recursive: true });
-    writeFileSync(salida, final);
+    escribirPagina(salida, final);
   }
   console.log(`✓ ${datos.perfumes.length} página(s) de perfume generada(s).`);
   return datos.perfumes.length;
@@ -473,7 +569,7 @@ function generarPaginasLegales(parciales, config) {
     const final = inyectarDatos(conParciales, contexto);
     const salida = path.join(DIST, pagina.ruta, 'index.html');
     mkdirSync(path.dirname(salida), { recursive: true });
-    writeFileSync(salida, final);
+    escribirPagina(salida, final);
   }
   console.log(`✓ ${PAGINAS_LEGALES.length} página(s) legal(es) generada(s).`);
   return PAGINAS_LEGALES.length;
@@ -606,6 +702,10 @@ export function build() {
     largo: m.largo.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
     corto: m.corto.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
   }));
+  VERSION_IMAGENES = calcularVersionImagenes();
+  fijarVersionImagenes(VERSION_IMAGENES);
+  datos.config.versionImagenes = VERSION_IMAGENES;
+  revisarPesosDeImagenes();
   detectarImagenesPerfumes(datos.perfumes);
   detectarImagenesCombos(datos.combos);
   limpiarDist();

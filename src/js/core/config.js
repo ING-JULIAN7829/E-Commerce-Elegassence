@@ -1,5 +1,6 @@
 // Carga de src/data/*.json en el navegador, con caché en memoria (00-constitucion.md §4 regla 2).
 // El resto del código nunca duplica estos números; los lee de aquí.
+import { fijarVersionImagenes } from './imagen.js';
 
 const promesasPorRuta = new Map();
 
@@ -11,6 +12,9 @@ export function cargarJSON(ruta) {
       fetch(ruta).then((respuesta) => {
         if (!respuesta.ok) throw new Error(`No se pudo cargar ${ruta} (${respuesta.status})`);
         return respuesta.json();
+      }).then((datos) => {
+        if (ruta === RUTA_CONFIG) fijarVersionImagenes(datos.versionImagenes);
+        return datos;
       })
     );
   }

@@ -10,18 +10,47 @@
     X-Frame-Options = "DENY"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
 
-# Estrategia de caché (QA-02 / T0.7): el build (scripts/build.mjs) copia los estáticos
-# sin hash en el nombre de archivo ni manifiesto de versiones (cero dependencias npm,
-# "simple primero" de 00-constitucion.md §1). Por eso se descarta "nombres con hash +
-# immutable" y se usa la alternativa que permite 02-datos.md/11-calidad.md: caché corta
-# con revalidación, igual para los 4 directorios. Evita que una visita repita quede con
-# CSS/JS/imágenes desactualizados tras un deploy, mientras el sitio cambia a diario en
-# la semana de construcción (21–25 nov 2026) y con los ajustes posteriores al lanzamiento.
-# Si más adelante se agrega hashing de archivos, cambiar a max-age=31536000, immutable.
+# Estrategia de caché (M13).
+# - Imágenes, fuentes, videos: un año e immutable. Para poder cambiarlos sin que se vea una foto vieja,
+#   el build agrega ?v=<huella de src/img> a cada URL de imagen (config.json -> versionImagenes), así
+#   que una foto nueva cambia la URL.
+# - CSS: el build junta las hojas de cada página en css/p-<huella>.css (nombre con huella): immutable.
+# - JS y datos: sin huella en el nombre, caché corta con revalidación.
+# - HTML: siempre se revalida, para que cada deploy se vea al instante.
 [[headers]]
-  for = "/css/*"
+  for = "/img/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.avif"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/css/p-*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
   for = "/js/*"
@@ -29,11 +58,51 @@
     Cache-Control = "public, max-age=3600, must-revalidate"
 
 [[headers]]
-  for = "/fonts/*"
+  for = "/data/*"
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
 
 [[headers]]
-  for = "/img/*"
+  for = "/"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/catalogo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/combos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/perfume/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/finalizar-pedido/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/completar-combo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/cambios-y-entregas/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/politica-de-datos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

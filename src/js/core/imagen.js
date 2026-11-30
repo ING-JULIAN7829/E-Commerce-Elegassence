@@ -6,6 +6,15 @@
 
 const SIN_EXTENSION = /\.(avif|webp|jpe?g|png)$/i;
 
+// Las imágenes se sirven con caché de un año (immutable). Para poder cambiarlas, cada URL lleva
+// `?v=<huella>`: el build calcula la huella de src/img/ y la guarda en config.json (`versionImagenes`).
+let sufijoVersion = '';
+
+/** Fija la huella de versión que se agrega a cada URL de imagen (build y navegador). */
+export function fijarVersionImagenes(version) {
+  sufijoVersion = version ? `?v=${version}` : '';
+}
+
 /** Ruta sin extensión: "img/combos/trio-esencia.webp" → "img/combos/trio-esencia". */
 export function rutaBase(ruta) {
   return ruta.replace(SIN_EXTENSION, '');
@@ -26,7 +35,7 @@ function srcset(base, ext, anchos) {
   const mayor = Math.max(...anchos);
   return [...anchos]
     .sort((a, b) => a - b)
-    .map((w) => `/${base}${w === mayor ? '' : `-${w}`}.${ext} ${w}w`)
+    .map((w) => `/${base}${w === mayor ? '' : `-${w}`}.${ext}${sufijoVersion} ${w}w`)
     .join(', ');
 }
 
@@ -40,9 +49,9 @@ export function htmlImagen({ ruta, alt = '', width, height, clase = '', cargar =
   const base = rutaBase(ruta);
   const conSizes = sizes ? ` sizes="${escaparAtributo(sizes)}"` : '';
   const fuente = (ext, tipo) =>
-    `<source type="${tipo}" srcset="${anchos ? srcset(base, ext, anchos) : `/${base}.${ext}`}"${conSizes}>`;
+    `<source type="${tipo}" srcset="${anchos ? srcset(base, ext, anchos) : `/${base}.${ext}${sufijoVersion}`}"${conSizes}>`;
   const atributos = [
-    `src="/${base}.jpg"`,
+    `src="/${base}.jpg${sufijoVersion}"`,
     anchos ? `srcset="${srcset(base, 'jpg', anchos)}"` : '',
     conSizes.trim(),
     `alt="${escaparAtributo(alt)}"`,

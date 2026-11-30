@@ -33,9 +33,9 @@ function urlDetalle(perfume) {
  * @param {Record<string, any[]>} envases envases.json.
  * @param {{modo?: 'completo'|'desde'}} [opciones]
  */
-export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo' } = {}) {
+export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo', eager = false } = {}) {
   const enlaceImagen = crear('a', { className: 'tarjeta-perfume__imagen foto-producto foto-producto--tarjeta', href: urlDetalle(perfume), 'aria-label': `${nombreInspirado(perfume.nombre)}, ver detalle` }, [
-    crearImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 750, clase: 'tarjeta-perfume__foto' }),
+    crearImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 750, clase: 'tarjeta-perfume__foto', cargar: eager ? 'eager' : 'lazy' }),
   ]);
 
   const cuerpo = crear('div', { className: 'tarjeta-perfume__cuerpo' }, [

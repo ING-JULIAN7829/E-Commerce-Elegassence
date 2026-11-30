@@ -65,9 +65,10 @@ function renderizarGrid(els, resultado, datos) {
   els.grid.textContent = '';
   els.sinResultados.hidden = resultado.total !== 0;
   els.grid.hidden = resultado.total === 0;
-  for (const perfume of resultado.items) {
-    els.grid.append(crearTarjetaPerfume(perfume, datos.config, datos.envases));
-  }
+  // M13: la primera fila (4 tarjetas) carga de inmediato; el resto, al hacer scroll.
+  resultado.items.forEach((perfume, i) => {
+    els.grid.append(crearTarjetaPerfume(perfume, datos.config, datos.envases, { eager: i < 4 }));
+  });
 }
 
 function renderizarPaginacion(els, resultado, estado, cambiarPagina) {
