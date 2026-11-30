@@ -14,7 +14,7 @@ const leer = (archivo) => JSON.parse(readFileSync(path.join(raizDatos, archivo),
 const datos = { perfumes: leer('perfumes.json'), combos: listaDeCombos(leer('combos.json')), envases: leer('envases.json'), config: leer('config.json') };
 
 const ORIGEN_BASE = {
-  url: 'https://elegassence.netlify.app/finalizar-pedido/',
+  url: 'https://elegassence.com/finalizar-pedido/',
   referrer: '',
   fbp: '',
   fbc: '',

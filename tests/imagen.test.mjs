@@ -47,13 +47,14 @@ describe('imágenes con respaldo de formatos (QA-02)', () => {
     assert.ok(htmlImagen({ ruta: 'img/a.webp', alt: 'Frasco "Ébano" <3' }).includes('alt="Frasco &quot;Ébano&quot; &lt;3"'));
   });
 
-  test('toda imagen de src/img existe en AVIF, WebP y JPG (menos logo.jpg)', () => {
+  test('toda imagen de src/img existe en AVIF, WebP y JPG (menos logo.jpg y las de og/)', () => {
     const grupos = new Map();
     const recorrer = (dir) => {
       for (const nombre of readdirSync(dir)) {
         const ruta = path.join(dir, nombre);
-        if (statSync(ruta).isDirectory()) recorrer(ruta);
-        else if (/\.(avif|webp|jpe?g|png)$/i.test(nombre) && nombre !== 'logo.jpg') {
+        if (statSync(ruta).isDirectory()) {
+          if (nombre !== 'og') recorrer(ruta); // og/: solo JPG, para compartir en redes
+        } else if (/\.(avif|webp|jpe?g|png)$/i.test(nombre) && nombre !== 'logo.jpg') {
           const base = ruta.replace(/\.(avif|webp|jpe?g|png)$/i, '');
           grupos.set(base, (grupos.get(base) ?? new Set()).add(path.extname(nombre).slice(1).toLowerCase().replace('jpeg', 'jpg')));
         }
