@@ -439,3 +439,27 @@
     justify-content: flex-start;
   }
 }
+
+/* "Encuentra tu aroma": los ingredientes están en la mitad baja de la foto; en celular el recuadro
+   se acorta para que el título no los tape. */
+.hero__slide--aroma .hero__fondo--claro {
+  height: 62%;
+}
+.hero__slide--aroma .hero__fondo--claro .hero__imagen {
+  object-position: 78% 50%;
+}
+@media (min-width: 821px) {
+  .hero__slide--aroma .hero__fondo--claro {
+    height: auto;
+  }
+  /* La foto se corre a la derecha (ocupa el 84 % del ancho) para que el título no tape los ingredientes;
+     su borde izquierdo se difumina con el fondo del slide. */
+  .hero__slide--aroma .hero__fondo--claro .hero__imagen {
+    left: auto;
+    right: 0;
+    width: 84%;
+    object-position: 50% 70%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14%);
+  }
+}

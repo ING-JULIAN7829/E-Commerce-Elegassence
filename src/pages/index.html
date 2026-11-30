@@ -59,14 +59,20 @@
           </div>
         </div>
       </div>
-      <div class="hero__slide" aria-roledescription="diapositiva" aria-label="3 de 3" data-hero-slide hidden>
-        <div class="hero__fondo ph" data-file="img/hero/catalogo.webp"></div>
+      <div class="hero__slide hero__slide--claro hero__slide--aroma" aria-roledescription="diapositiva" aria-label="3 de 3" data-hero-slide hidden>
+        <div class="hero__fondo hero__fondo--imagen hero__fondo--claro">
+          <picture>
+            <source type="image/avif" srcset="/img/hero/encuentra-aroma-640.avif 640w, /img/hero/encuentra-aroma-1280.avif 1280w, /img/hero/encuentra-aroma.avif 1920w" sizes="100vw">
+            <source type="image/webp" srcset="/img/hero/encuentra-aroma-640.webp 640w, /img/hero/encuentra-aroma-1280.webp 1280w, /img/hero/encuentra-aroma.webp 1920w" sizes="100vw">
+            <img class="hero__imagen" src="/img/hero/encuentra-aroma.jpg" srcset="/img/hero/encuentra-aroma-640.jpg 640w, /img/hero/encuentra-aroma-1280.jpg 1280w, /img/hero/encuentra-aroma.jpg 1920w" sizes="100vw" alt="Ingredientes de perfumería sobre bloques blancos: limón, menta, jazmín, vainilla, frambuesa, sándalo y canela" width="1920" height="1072" loading="lazy" fetchpriority="low" decoding="async">
+          </picture>
+        </div>
         <div class="hero__contenido">
           <h2 class="hero__titulo">Encuentra tu aroma</h2>
           <p class="hero__texto">Filtra por categoría y aroma en el catálogo.</p>
           <div class="hero__botones">
-            <a class="boton boton--claro" href="/catalogo/">Ver perfumes</a>
-            <a class="boton boton--contorno-claro" href="/combos/">Ver combos</a>
+            <a class="boton boton--oscuro" href="/catalogo/">Ver perfumes</a>
+            <a class="boton boton--contorno" href="/combos/">Ver combos</a>
           </div>
         </div>
       </div>
