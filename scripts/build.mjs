@@ -123,6 +123,18 @@ function construirJSONLDOrganizacion(config) {
   return JSON.stringify(datos).replace(/</g, '\\u003c');
 }
 
+// Barra de anuncios (M02): todos los mensajes van en el HTML, el primero activo; ui/banner.js los rota.
+function contextoBanner(config) {
+  const mensajesHTML = config.banner.mensajes
+    .map((m, i) => {
+      const contenido = `<span class="banner__largo">${m.largo}</span><span class="banner__corto">${m.corto}</span>`;
+      const interior = m.enlace === 'whatsapp' ? `<a href="https://wa.me/${config.whatsapp.pedidos}">${contenido}</a>` : contenido;
+      return `<p class="banner__mensaje${i === 0 ? ' is-activo' : ''}">${interior}</p>`;
+    })
+    .join('');
+  return { mensajesHTML };
+}
+
 // "ahorra hasta N%": se calcula desde combos.json y los precios (nunca se escribe a mano).
 let AHORRO_MAXIMO_COMBOS = 0;
 
@@ -130,7 +142,7 @@ function construirContexto(config, nombrePagina) {
   const activa = NAV_POR_PAGINA[nombrePagina];
   const atributoActivo = (clave) => (clave === activa ? 'aria-current="page"' : '');
   return {
-    banner: { primerMensaje: config.banner.mensajes[0] },
+    banner: contextoBanner(config),
     config,
     nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
     inicio: { jsonLd: nombrePagina === 'index' ? construirJSONLDOrganizacion(config) : '' },
@@ -329,7 +341,7 @@ function construirContextoPerfume(perfume, datos) {
   const mensajeWhatsapp = `Hola, quiero preguntar por ${perfume.nombre} (30 ml).`;
   const galeria = renderizarGaleria(perfume, config);
   return {
-    banner: { primerMensaje: config.banner.mensajes[0] },
+    banner: contextoBanner(config),
     config,
     nav: { inicio: '', catalogo: '', combos: '' },
     perfume: {
@@ -448,7 +460,7 @@ function generarPaginasLegales(parciales, config) {
   for (const pagina of PAGINAS_LEGALES) {
     const markdown = readFileSync(path.join(SRC, 'contenido', pagina.archivo), 'utf8');
     const contexto = {
-      banner: { primerMensaje: config.banner.mensajes[0] },
+      banner: contextoBanner(config),
       config,
       nav: { inicio: '', catalogo: '', combos: '' },
       legal: {
@@ -589,7 +601,11 @@ export function build() {
   const datos = validarDatosOFallar();
   AHORRO_MAXIMO_COMBOS = calcularAhorroMaximoCombos(datos.combos, datos.config);
   // Los mensajes del banner pueden usar {ahorroMaximoCombos}; se reemplaza antes de generar páginas.
-  datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => m.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)));
+  datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => ({
+    ...m,
+    largo: m.largo.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
+    corto: m.corto.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
+  }));
   detectarImagenesPerfumes(datos.perfumes);
   detectarImagenesCombos(datos.combos);
   limpiarDist();

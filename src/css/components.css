@@ -615,20 +615,6 @@
   }
 }
 
-@media (min-width: 821px) {
-  .carrito-panel {
-    --carrito-margen: var(--space-5);
-    position: absolute;
-    inset: auto;
-    right: 0;
-    top: calc(100% + 8px);
-    width: min(440px, calc(100vw - 40px));
-    max-height: min(80vh, 720px);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card), 0 24px 64px color-mix(in srgb, var(--marca-negro) 20%, transparent);
-  }
-}
-
 .carrito-overlay {
   position: fixed;
   inset: 0;
@@ -644,42 +630,6 @@
 /* =========================================================
    CG-05 · Toast
    ========================================================= */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-5);
-  transform: translateX(-50%);
-  z-index: 90;
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  border-left: 4px solid var(--color-foco);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 500;
-  box-shadow: var(--shadow-card);
-  opacity: 0;
-  transition: opacity 0.2s, transform 0.2s;
-  pointer-events: none;
-  max-width: calc(100vw - 2 * var(--space-5));
-  text-align: center;
-}
-
-.toast--visible {
-  opacity: 1;
-}
-
-@media (min-width: 821px) {
-  .toast {
-    left: auto;
-    right: var(--space-6);
-    bottom: var(--space-6);
-    transform: translateY(8px);
-  }
-  .toast--visible {
-    transform: translateY(0);
-  }
-}
 
 /* =========================================================
    CG-06 · Pie de página

@@ -92,4 +92,21 @@
 
   /* Sombra sutil para tarjetas sobre --surface */
   --shadow-card: 0 1px 2px rgb(35 31 32 / 0.06), 0 8px 24px rgb(35 31 32 / 0.06);
+
+  /* Movimiento (M02): solo se animan transform y opacity */
+  --dur-rapida: 150ms; /* hover, foco */
+  --dur-base: 250ms; /* aparecer, desplegar */
+  --dur-lenta: 400ms; /* paneles, drawer, modales */
+  --ease-salida: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-entrada: cubic-bezier(0.4, 0, 1, 1);
+  --escalonado: 40ms; /* retraso entre elementos de una grilla */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-rapida: 1ms;
+    --dur-base: 1ms;
+    --dur-lenta: 1ms;
+    --escalonado: 0ms;
+  }
 }

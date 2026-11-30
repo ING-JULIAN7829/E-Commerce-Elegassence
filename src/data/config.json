@@ -55,12 +55,19 @@
     "nacional": null
   },
   "banner": {
-    "intervaloMs": 5000,
+    "intervaloMs": 4500,
     "mensajes": [
-      "Envíos nacionales. Haz tu pedido por WhatsApp.",
-      "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000.",
-      "Combos con fragancias distintas: ahorra hasta {ahorroMaximoCombos}%.",
-      "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
+      { "largo": "Envíos a todo el país", "corto": "Envíos a todo el país" },
+      { "largo": "Paga al recibir en Bogotá", "corto": "Paga al recibir en Bogotá" },
+      {
+        "largo": "Envío gratis desde $45.000 en Bogotá y desde $100.000 en otras ciudades",
+        "corto": "Envío gratis desde $45.000 en Bogotá"
+      },
+      {
+        "largo": "Combos con fragancias distintas: ahorra hasta {ahorroMaximoCombos}%",
+        "corto": "Combos desde $65.000"
+      },
+      { "largo": "Pide o pregunta directo por WhatsApp", "corto": "Pide por WhatsApp", "enlace": "whatsapp" }
     ]
   },
   "flags": {

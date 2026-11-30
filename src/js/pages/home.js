@@ -33,6 +33,7 @@ function iniciarHero(raiz) {
   let indice = 0;
   let reproduciendo = !reducido;
   let temporizador = null;
+  let pintado = false;
 
   const iconoPausa = 'M7 5h3v14H7zM14 5h3v14h-3z';
   const iconoReproducir = 'M8 5v14l11-7z';
@@ -46,7 +47,12 @@ function iniciarHero(raiz) {
   const puntos = [...contenedorPuntos.children];
 
   function pintar() {
-    slides.forEach((slide, i) => (slide.hidden = i !== indice));
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== indice;
+      // El slide que entra aparece con fundido (no en la primera pintura).
+      slide.classList.toggle('anima-aparecer', i === indice && pintado);
+    });
+    pintado = true;
     puntos.forEach((p, i) => p.setAttribute('aria-current', String(i === indice)));
   }
 

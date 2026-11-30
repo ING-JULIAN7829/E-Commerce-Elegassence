@@ -217,7 +217,11 @@ export function iniciarDetalle(raiz = document) {
       );
       guardarCarrito(actualizado);
       document.dispatchEvent(new CustomEvent('eg:cart-changed'));
-      mostrarToast('Agregado al carrito');
+      const foto = raiz.querySelector('.detalle-galeria__principal img');
+      mostrarToast('Agregado al carrito', {
+        miniatura: foto ? { src: foto.currentSrc || foto.src, alt: nombrePerfume } : null,
+        verCarrito: true,
+      });
     }
 
     raiz.querySelector('[data-agregar-carrito]')?.addEventListener('click', agregarAlCarrito);

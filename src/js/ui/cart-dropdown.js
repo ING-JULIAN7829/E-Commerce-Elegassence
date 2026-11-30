@@ -14,6 +14,7 @@ import {
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 import { mostrarToast } from './toast.js';
+import { duracionMs } from './motion.js';
 
 const SELECTORES_ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled])';
 
@@ -223,8 +224,14 @@ export function iniciarCarritoDesplegable(raiz = document) {
   function abrir() {
     cerrarMenuMovilSiAbierto(raiz);
     renderizar();
+    panel.classList.remove('saliendo');
+    overlay?.classList.remove('saliendo');
     panel.hidden = false;
-    if (overlay) overlay.hidden = false;
+    panel.classList.add('entrando');
+    if (overlay) {
+      overlay.hidden = false;
+      overlay.classList.add('entrando');
+    }
     boton.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     titulo?.focus();
@@ -232,18 +239,31 @@ export function iniciarCarritoDesplegable(raiz = document) {
   }
 
   function cerrar() {
-    if (panel.hidden) return;
-    panel.hidden = true;
-    if (overlay) overlay.hidden = true;
+    if (panel.hidden || panel.classList.contains('saliendo')) return;
     boton.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     document.removeEventListener('keydown', atraparFoco);
     boton.focus();
+    // Sale con la animación inversa y recién después se oculta.
+    panel.classList.remove('entrando');
+    overlay?.classList.remove('entrando');
+    panel.classList.add('saliendo');
+    overlay?.classList.add('saliendo');
+    setTimeout(() => {
+      panel.classList.remove('saliendo');
+      overlay?.classList.remove('saliendo');
+      panel.hidden = true;
+      if (overlay) overlay.hidden = true;
+    }, duracionMs(panel));
   }
 
   boton.addEventListener('click', () => (panel.hidden ? abrir() : cerrar()));
   botonCerrar?.addEventListener('click', cerrar);
   overlay?.addEventListener('click', cerrar);
+  // El aviso "Agregado al carrito" (y el armador de combos) abren el carrito con este evento.
+  document.addEventListener('eg:abrir-carrito', () => {
+    if (panel.hidden) abrir();
+  });
 
   document.addEventListener('eg:cart-changed', () => {
     if (!panel.hidden) renderizar();

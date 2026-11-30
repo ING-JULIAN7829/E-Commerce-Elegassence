@@ -1,6 +1,7 @@
 // CG-02 · Encabezado: menú móvil y contador del carrito. El panel del carrito en sí
 // (abrir/cerrar, contenido) vive en ui/cart-dropdown.js.
 import { cargarCarrito, totalUnidades } from '../core/cart.js';
+import { iniciarMovimiento, duracionMs } from './motion.js';
 
 function cerrarPanelCarritoSiAbierto(raiz) {
   const panel = raiz.querySelector('[data-panel-carrito]');
@@ -29,7 +30,9 @@ export function iniciarMenuMovil(raiz = document) {
 
   function abrir() {
     cerrarPanelCarritoSiAbierto(raiz);
+    panel.classList.remove('saliendo');
     panel.hidden = false;
+    panel.classList.add('entrando');
     boton.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     (panel.querySelector('a, button'))?.focus();
@@ -38,13 +41,18 @@ export function iniciarMenuMovil(raiz = document) {
   }
 
   function cerrar() {
-    if (panel.hidden) return;
-    panel.hidden = true;
+    if (panel.hidden || panel.classList.contains('saliendo')) return;
     boton.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     document.removeEventListener('keydown', alPresionarTecla);
     document.removeEventListener('click', alHacerClicFuera, true);
     boton.focus();
+    panel.classList.remove('entrando');
+    panel.classList.add('saliendo');
+    setTimeout(() => {
+      panel.classList.remove('saliendo');
+      panel.hidden = true;
+    }, duracionMs(panel));
   }
 
   boton.addEventListener('click', () => (panel.hidden ? abrir() : cerrar()));
@@ -58,10 +66,19 @@ export function iniciarMenuMovil(raiz = document) {
 export function iniciarContadorCarrito(raiz = document) {
   const contador = raiz.querySelector('[data-contador-carrito]');
   const anuncio = raiz.querySelector('[data-anuncio-carrito]');
+  const botonCarrito = raiz.querySelector('[data-abrir-carrito]');
   if (!contador) return;
+  let anterior = null;
 
   function actualizar() {
     const total = totalUnidades(cargarCarrito());
+    // Pulso suave del ícono cuando el contador cambia (no en la primera pintura).
+    if (anterior !== null && total !== anterior && botonCarrito) {
+      botonCarrito.classList.remove('pulso');
+      void botonCarrito.offsetWidth;
+      botonCarrito.classList.add('pulso');
+    }
+    anterior = total;
     contador.textContent = String(total);
     contador.hidden = total === 0;
     if (anuncio) anuncio.textContent = total === 0 ? 'Carrito vacío' : `${total} producto(s) en el carrito`;
@@ -72,7 +89,18 @@ export function iniciarContadorCarrito(raiz = document) {
   return actualizar;
 }
 
+// Alto del header: el aviso "Agregado al carrito" se coloca justo debajo.
+function medirHeader(raiz) {
+  const header = raiz.querySelector('.hdr');
+  if (!header) return;
+  const medir = () => document.documentElement.style.setProperty('--alto-header', `${header.offsetHeight}px`);
+  medir();
+  window.addEventListener('resize', medir);
+}
+
 export function iniciarEncabezado(raiz = document) {
+  medirHeader(raiz);
+  iniciarMovimiento();
   iniciarMenuMovil(raiz);
   iniciarContadorCarrito(raiz);
 }

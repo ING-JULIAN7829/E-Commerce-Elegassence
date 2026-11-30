@@ -1,5 +1,5 @@
 // CG-07 · Tarjeta de perfume (Inicio, Catálogo, relacionados de Detalle).
-import { crearImagen } from '../core/imagen.js';
+import { crearImagen, rutaBase } from '../core/imagen.js';
 import { formatearPesos, nombreInspirado, imagenesDePerfume, PREFIJO_INSPIRACION } from '../core/format.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { mostrarToast } from './toast.js';
@@ -96,7 +96,10 @@ export function crearTarjetaPerfume(perfume, config, envases, { modo = 'completo
     );
     guardarCarrito(actualizado);
     document.dispatchEvent(new CustomEvent('eg:cart-changed'));
-    mostrarToast('Agregado al carrito');
+    mostrarToast('Agregado al carrito', {
+      miniatura: { src: `/${rutaBase(imagenesDePerfume(perfume, config)[0])}.jpg`, alt: nombreInspirado(perfume.nombre) },
+      verCarrito: true,
+    });
   });
 
   return crear('article', { className: 'tarjeta-perfume' }, [enlaceImagen, cuerpo, botonAgregar]);
