@@ -8,6 +8,7 @@ import { formatearPesos } from '../core/format.js';
 import { construirPedido, normalizarCelular, generarPedidoId, PagoInvalidoError } from '../integrations/order.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../integrations/whatsapp.js';
 import { obtenerOrigen, iniciarTracking } from '../integrations/tracking.js';
+import { registrarInicioDeCompra } from '../integrations/meta-pixel.js';
 import { enviarPedidoAWebhook, esperarEnvio } from '../integrations/webhook.js';
 import { crearMiniaturaEnvase, crearSublistaFragancias } from '../ui/envase-foto.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -119,6 +120,9 @@ export function iniciarCheckout(raiz = document) {
       estadoVacio.hidden = false;
       return;
     }
+
+    // Píxel de Meta: InitiateCheckout, una vez por carrito, sin datos personales.
+    registrarInicioDeCompra(calcularCarrito(carrito.lineas, obtenerZona(), datos));
 
     // 3. Formulario + resumen (CK-01.1): ya está visible, solo falta cablearlo.
     iniciarFormulario(raiz, datos, carritoDesplegable);
