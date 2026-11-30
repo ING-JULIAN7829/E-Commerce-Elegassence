@@ -40,7 +40,7 @@
 }
 
 .detalle-galeria__miniatura {
-  flex: 0 0 72px;
+  flex: 0 0 88px;
   border-radius: var(--radius-sm);
   border: 2px solid transparent;
   cursor: pointer;
@@ -153,7 +153,7 @@
 }
 
 .detalle-envase {
-  flex: 1 1 140px;
+  flex: 1 1 170px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -172,8 +172,8 @@
   cursor: not-allowed;
 }
 .detalle-envase__foto {
-  width: 72px;
-  aspect-ratio: 1 / 1;
+  width: min(100%, 132px);
+  aspect-ratio: 3 / 4; /* las fotos de envase son verticales: así el frasco llena el recuadro */
   border-radius: var(--radius-sm);
 }
 .detalle-envase__nombre {
