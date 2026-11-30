@@ -251,7 +251,7 @@ export function iniciarCombos(raiz = document) {
       boton.setAttribute('aria-label', `${boton.textContent}: ${nombreInspirado(p.nombre)}`);
       boton.addEventListener('click', () => agregarFragancia(p.id));
       return crear('li', { className: 'armador__fila' }, [
-        crear('span', { className: 'foto-producto foto-producto--mini armador__foto' }, [crearImagen({ ruta: imagenesDePerfume(p, config)[0], alt: '', width: 56, height: 56, sizes: '56px' })]),
+        crear('span', { className: 'foto-producto foto-producto--mini armador__foto' }, [crearImagen({ ruta: imagenesDePerfume(p, config)[0], alt: '', width: 176, height: 176, sizes: '88px' })]),
         crear('div', { className: 'armador__fila-texto' }, [crear('strong', { texto: nombreInspirado(p.nombre) }), crear('small', { texto: p.casa })]),
         boton,
       ]);
@@ -280,7 +280,7 @@ export function iniciarCombos(raiz = document) {
       for (const e of opciones) {
         const marcado = e.id === actual;
         const foto = e.imagen
-          ? crear('span', { className: 'foto-producto foto-producto--mini armador__envase-foto' }, [crearImagen({ ruta: e.imagen, alt: `Envase ${e.nombre} de ${tamano} ml`, width: 40, height: 40, sizes: '40px' })])
+          ? crear('span', { className: 'foto-producto foto-producto--mini armador__envase-foto' }, [crearImagen({ ruta: e.imagen, alt: `Envase ${e.nombre} de ${tamano} ml`, width: 128, height: 128, sizes: '64px' })])
           : crear('span', { className: 'ph armador__envase-foto' });
         const boton = crear('button', { type: 'button', className: 'armador__envase', role: 'radio', 'aria-checked': String(marcado) }, [
           foto,
@@ -306,7 +306,7 @@ export function iniciarCombos(raiz = document) {
       const item = crear('li', { className: `armador__espacio armador__espacio--lleno${indice === ultimoLlenado ? ' anima-escala' : ''}` }, [
         crear('div', { className: 'armador__espacio-fila' }, [
           etiqueta,
-          crear('span', { className: 'foto-producto foto-producto--mini armador__espacio-foto' }, [crearImagen({ ruta: imagenesDePerfume(p, config)[0], alt: '', width: 44, height: 44, sizes: '44px' })]),
+          crear('span', { className: 'foto-producto foto-producto--mini armador__espacio-foto' }, [crearImagen({ ruta: imagenesDePerfume(p, config)[0], alt: '', width: 136, height: 136, sizes: '68px' })]),
           crear('span', { className: 'armador__espacio-nombre', texto: nombreInspirado(p.nombre) }),
           quitar,
         ]),
@@ -357,7 +357,7 @@ export function iniciarCombos(raiz = document) {
       cabeceraArmador.textContent = '';
       const { porSeparado, ahorro } = calcularAhorroCombo(combo, config);
       cabeceraArmador.append(
-        crear('div', { className: 'foto-producto armador__cabecera-foto' }, [combo.imagen ? crearImagen({ ruta: combo.imagen, alt: `Combo ${nombreCombo(combo)}`, width: 96, height: 96, sizes: '96px' }) : crear('span', { className: 'ph' })]),
+        crear('div', { className: 'foto-producto armador__cabecera-foto' }, [combo.imagen ? crearImagen({ ruta: combo.imagen, alt: `Combo ${nombreCombo(combo)}`, width: 224, height: 224, sizes: '112px' }) : crear('span', { className: 'ph' })]),
         crear('div', { className: 'armador__cabecera-texto' }, [
           crear('h2', { className: 'armador__cabecera-nombre', texto: nombreCombo(combo) }),
           crear('p', { className: 'armador__cabecera-desc', texto: combo.descripcion }),

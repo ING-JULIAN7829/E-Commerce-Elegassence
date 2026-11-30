@@ -48,7 +48,7 @@
 .combo-tarjeta__imagen {
   position: relative;
   background: var(--color-foto-fondo);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1; /* las fotos de Navidad son cuadradas y traen el título: se ven completas */
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -210,9 +210,9 @@
   animation: eg-escala var(--dur-base) var(--ease-salida) both;
 }
 .armador__cabecera-foto {
-  flex: 0 0 96px;
-  width: 96px;
-  height: 96px;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
   border-radius: var(--radius-md);
 }
 .armador__cabecera-foto img {
@@ -293,9 +293,9 @@
   background: var(--color-superficie);
 }
 .armador__foto {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 56px;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
   border-radius: var(--radius-sm);
 }
 .armador__fila-texto {
@@ -417,9 +417,9 @@
   line-height: 20px;
 }
 .armador__espacio-foto {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
   border-radius: 8px;
 }
 .armador__quitar {
@@ -444,11 +444,11 @@
   min-width: 0;
 }
 .armador__envase {
-  flex: 1 1 130px;
+  flex: 1 1 150px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 52px;
+  min-height: 76px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
@@ -459,9 +459,9 @@
   background: color-mix(in srgb, var(--marca-blanco) 14%, transparent);
 }
 .armador__envase-foto {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
   border-radius: 6px;
 }
 .armador__envase-nombre {
@@ -646,19 +646,11 @@
   gap: var(--space-2);
 }
 
-/* Foto del combo (vertical, 3:4) dentro del recuadro 4:3: se recorta a la franja de los frascos. */
+/* Foto del combo (cuadrada, con el título dentro de la imagen): se muestra completa, sin recortar. */
 .combo-tarjeta__foto {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover; /* las fotos de combos se recortan a mano por combo (posicionImagen) */
-  object-position: center 74%;
-  /* Sin multiply: son fotos ambientadas (beige u oscuras), no producto sobre blanco. */
-}
-
-/* Con foto, la insignia de composición pasa a la esquina inferior izquierda: las fotos traen su
-   título arriba y la insignia lo taparía. Sin foto (marcador) queda arriba como en el diseño. */
-.combo-tarjeta__imagen:has(.combo-tarjeta__foto) .combo-tarjeta__insignia {
-  top: auto;
-  bottom: var(--space-3);
+  object-fit: cover;
+  /* Sin multiply: son fotos ambientadas, no producto sobre blanco. */
 }
