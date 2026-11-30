@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
-import { obtenerRelacionados } from '../src/js/core/catalog.js';
+import { ICONOS_FAMILIA, FAMILIA_POR_DEFECTO, parsearNotas, familiaDeNota, notasSinMapear } from '../src/js/core/notas.js';
 import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
 import { htmlImagen, rutaBase, fijarVersionImagenes } from '../src/js/core/imagen.js';
 
@@ -32,6 +32,7 @@ function validarDatosOFallar() {
     combos: leer('combos.json'),
     envases: leer('envases.json'),
     config: leer('config.json'),
+    notas: leer('notas.json'),
     politicaTexto: readFileSync(path.join(SRC, 'contenido', 'politica-de-datos.md'), 'utf8'),
   };
   const { errores, advertencias } = validarDatos(datos);
@@ -40,6 +41,8 @@ function validarDatosOFallar() {
     for (const error of errores) console.error(`✗ ${error}`);
     throw new Error(`Validación de datos falló con ${errores.length} error(es).`);
   }
+  const sinMapear = notasSinMapear(datos.perfumes, datos.notas.notas);
+  if (sinMapear.length > 0) console.warn(`⚠ Notas sin mapear a una familia (usan "aromático"): ${sinMapear.join(', ')}. Agrégalas a src/data/notas.json.`);
   console.log(`✓ Datos válidos (${advertencias.length} advertencia(s)).`);
   return datos;
 }
@@ -361,46 +364,31 @@ function renderizarSeccionesEnvase(perfume, envases) {
   return seccion30 + seccionesGrandes;
 }
 
-function renderizarTarjetasNotas(perfume) {
-  const duracion = `<div class="detalle-nota-card">
-    <h3 class="detalle-nota-card__titulo">Duración</h3>
-    <p class="detalle-nota-card__texto">6 a 8 horas.</p>
-  </div>`;
-  if (perfume.notasUnica) {
-    return `<div class="detalle-nota-card">
-      <h3 class="detalle-nota-card__titulo">Notas</h3>
-      <p class="detalle-nota-card__texto">${perfume.notasUnica}</p>
-    </div>${duracion}`;
-  }
-  const { salida, corazon, fondo } = perfume.notas;
-  const tarjeta = (titulo, texto) =>
-    `<div class="detalle-nota-card"><h3 class="detalle-nota-card__titulo">${titulo}</h3><p class="detalle-nota-card__texto">${texto}</p></div>`;
-  return (
-    tarjeta('Notas de salida', salida) + tarjeta('Notas de corazón', corazon) + tarjeta('Notas de fondo', fondo) + duracion
-  );
+// Bloque "Cómo huele" (M06): las notas aparecen UNA sola vez, en tres columnas (Salida · Corazón · Fondo)
+// con un ícono por familia. Perfumes con una sola línea de notas: una fila "Notas" hasta completar los datos.
+function renderizarChipNota(nota, mapaNotas) {
+  const familia = familiaDeNota(nota, mapaNotas.notas) ?? FAMILIA_POR_DEFECTO;
+  return `<li class="nota-chip" data-familia="${familia}">${ICONOS_FAMILIA[familia]}<span>${nota}</span></li>`;
 }
 
-// Tarjeta "Desde $X" de CG-07, en texto plano para generarse en el build (sin DOM).
-function renderizarTarjetaRelacionadaHTML(perfume, config) {
-  const { descuento, regular } = config.precios['30'];
-  return `<article class="tarjeta-perfume">
-    <a class="tarjeta-perfume__imagen foto-producto foto-producto--tarjeta" href="/perfume/${perfume.id}/" aria-label="${nombreInspirado(perfume.nombre)}, ver detalle">${htmlImagen({ ruta: imagenesDePerfume(perfume, config)[0], width: 600, height: 750, clase: 'tarjeta-perfume__foto' })}</a>
-    <div class="tarjeta-perfume__cuerpo">
-      <span class="tarjeta-perfume__categoria">${ETIQUETA_GENERO[perfume.genero] ?? ''}</span>
-      <h3 class="tarjeta-perfume__nombre"><a href="/perfume/${perfume.id}/"><span class="tarjeta-perfume__prefijo">Inspirado en</span> ${perfume.nombre}</a></h3>
-      <div class="tarjeta-perfume__precios">
-        <span class="tarjeta-perfume__precio">Desde ${formatearPesos(descuento)}</span>
-        <s class="tarjeta-perfume__precio-regular" aria-hidden="true">${formatearPesos(regular)}</s>
-        <span class="sr-solo">Precio regular ${formatearPesos(regular)}</span>
-      </div>
-    </div>
-  </article>`;
+function renderizarColumnaNotas(titulo, texto, mapaNotas, extra = '') {
+  const chips = parsearNotas(texto).map((n) => renderizarChipNota(n, mapaNotas)).join('');
+  return `<div class="detalle-nota-col${extra}"><h3 class="detalle-nota-col__titulo">${titulo}</h3><ul class="detalle-nota-col__chips">${chips}</ul></div>`;
 }
 
-function renderizarRelacionados(perfumes, perfumeId, config) {
-  return obtenerRelacionados(perfumes, perfumeId, 4)
-    .map((p) => renderizarTarjetaRelacionadaHTML(p, config))
-    .join('');
+function renderizarBloqueNotas(perfume, mapaNotas) {
+  const columnas = perfume.notasUnica
+    ? renderizarColumnaNotas('Notas', perfume.notasUnica, mapaNotas, ' detalle-nota-col--unica')
+    : renderizarColumnaNotas('Salida', perfume.notas.salida, mapaNotas) +
+      renderizarColumnaNotas('Corazón', perfume.notas.corazon, mapaNotas) +
+      renderizarColumnaNotas('Fondo', perfume.notas.fondo, mapaNotas);
+  const descripcion = perfume.descripcion ? `<p class="detalle-descripcion">${perfume.descripcion}</p>` : '';
+  return `<section class="detalle-notas-bloque" aria-labelledby="t-notas">
+      <h2 id="t-notas" class="detalle-info__subtitulo">Cómo huele</h2>
+      <div class="detalle-notas${perfume.notasUnica ? ' detalle-notas--unica' : ''}" data-reveal-stagger>${columnas}</div>
+      ${descripcion}
+      <p class="detalle-duracion">Duración: 6 a 8 horas.</p>
+    </section>`;
 }
 
 function construirJSONLD(perfume, config) {
@@ -431,7 +419,7 @@ function construirJSONLD(perfume, config) {
 }
 
 function construirContextoPerfume(perfume, datos) {
-  const { config, envases, perfumes } = datos;
+  const { config, envases } = datos;
   const { descuento, regular } = config.precios['30'];
   const mensajeWhatsapp = `Hola, quiero preguntar por ${perfume.nombre} (30 ml).`;
   const galeria = renderizarGaleria(perfume, config);
@@ -449,15 +437,16 @@ function construirContextoPerfume(perfume, datos) {
       disabledSiAgotado: perfume.disponible === false ? 'disabled' : '',
       precioDescuento30: formatearPesos(descuento),
       precioRegular30: formatearPesos(regular),
-      descripcion: generarDescripcion(perfume),
+      casa: perfume.casa,
+      coleccion: perfume.coleccion,
+      resumenAromas: perfume.aromas.map((a) => a.charAt(0).toUpperCase() + a.slice(1)).join(' · '),
       galeria: galeria.html,
       precargaImagen: `<link rel="preload" as="image" type="image/avif" href="/${rutaBase(galeria.imagenes[0])}.avif" fetchpriority="high">`,
       imagenesJSON: JSON.stringify(galeria.imagenes).replace(/'/g, '&#39;'),
       nombreInspirado: nombreInspirado(perfume.nombre),
       tarjetasTamano: renderizarTarjetasTamano(perfume, config),
       seccionesEnvase: renderizarSeccionesEnvase(perfume, envases),
-      tarjetasNotas: renderizarTarjetasNotas(perfume),
-      relacionados: renderizarRelacionados(perfumes, perfume.id, config),
+      bloqueNotas: renderizarBloqueNotas(perfume, datos.notas),
       whatsappHref: `https://wa.me/${config.whatsapp.pedidos}?text=${encodeURIComponent(mensajeWhatsapp)}`,
       jsonLd: construirJSONLD(perfume, config),
     },

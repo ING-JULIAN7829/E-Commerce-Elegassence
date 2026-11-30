@@ -97,13 +97,6 @@
   color: var(--muted);
 }
 
-.detalle-info__descripcion {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
-  max-width: 60ch;
-}
-
 .detalle-info__subtitulo {
   margin: 0 0 var(--space-3);
   font-size: 20px;
@@ -226,26 +219,67 @@
   color: var(--muted);
 }
 
+/* ---- Bloque "Cómo huele" (M06): las notas, una sola vez ---- */
+.detalle-notas-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 .detalle-notas {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
 }
-
-.detalle-nota-card {
-  background: var(--surface);
+.detalle-nota-col {
+  background: var(--color-superficie);
   border-radius: var(--radius-md);
   padding: var(--space-4);
 }
-.detalle-nota-card__titulo {
-  margin: 0 0 var(--space-1);
+.detalle-nota-col__titulo {
+  margin: 0 0 var(--space-3);
   font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
 }
-.detalle-nota-card__texto {
+.detalle-nota-col__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.nota-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  font-size: 14px;
+  font-weight: 500;
+}
+.nota-chip__icono {
+  flex: 0 0 auto;
+  color: var(--color-texto);
+}
+.detalle-descripcion {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-texto-suave);
+  line-height: 1.6;
+}
+.detalle-duracion {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}
+.detalle-info__aromas {
   margin: 0;
   font-size: 15px;
+  font-weight: 500;
+  color: var(--color-texto-suave);
 }
 
 .detalle-relacionados {
@@ -282,17 +316,34 @@
 
 @media (min-width: 821px) {
   .detalle {
-    flex-direction: row;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-7);
+    row-gap: var(--space-6);
+    align-items: start;
   }
   .detalle-galeria {
-    flex: 0 0 480px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .detalle-notas-bloque {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  /* La columna de compra acompaña mientras se baja por las notas. */
+  .detalle-info {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: sticky;
     top: var(--space-4);
-  }
-  .detalle-info {
-    flex: 1 1 auto;
     min-width: 0;
+  }
+  .detalle-notas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .detalle-notas--unica {
+    grid-template-columns: 1fr;
   }
   .detalle-info__nombre {
     font-size: 44px;

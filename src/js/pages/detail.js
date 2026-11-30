@@ -3,6 +3,10 @@
 // relacionados, SEO) ya lo pintó el build; este script solo agrega interactividad.
 import { cargarConfig } from '../core/config.js';
 import { crearImagen } from '../core/imagen.js';
+import { cargarDatosTienda } from '../core/config.js';
+import { sugerirAleatorios } from '../core/sugerencias.js';
+import { crearTarjetaPerfume } from '../ui/product-card.js';
+import { renderAlLlegar } from '../ui/skeleton.js';
 import { agregarLineaPerfume, cargarCarrito, guardarCarrito } from '../core/cart.js';
 import { formatearPesos, textoAvisoDescuento, IMAGENES_PERFUME_DEFECTO } from '../core/format.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -229,6 +233,30 @@ export function iniciarDetalle(raiz = document) {
 
     iniciarBarraFija(raiz);
   });
+
+  iniciarRelacionados(raiz, perfumeId);
+}
+
+// Relacionados (M06): 4 perfumes aleatorios, distintos en cada visita. Se sortean en el navegador al llegar a la
+// sección (no en el build, o las 43 páginas quedarían siempre con los mismos). Primero los que comparten aroma
+// principal o género; si no alcanzan, se completan al azar. Nunca el perfume actual ni repetidos.
+function iniciarRelacionados(raiz, perfumeId) {
+  const grid = raiz.querySelector('[data-relacionados-grid]');
+  if (!grid || !perfumeId) return;
+  cargarDatosTienda()
+    .then(({ perfumes, config, envases }) => {
+      renderAlLlegar(grid, () => {
+        const actual = perfumes.find((p) => p.id === perfumeId);
+        const elegidos = sugerirAleatorios({
+          perfumes,
+          cantidad: 4,
+          excluir: [perfumeId],
+          preferir: (p) => Boolean(actual) && (p.genero === actual.genero || p.aromas[0] === actual.aromas[0]),
+        });
+        for (const perfume of elegidos) grid.append(crearTarjetaPerfume(perfume, config, envases));
+      });
+    })
+    .catch(() => grid.closest('[data-relacionados]')?.setAttribute('hidden', ''));
 }
 
 iniciarDetalle();
