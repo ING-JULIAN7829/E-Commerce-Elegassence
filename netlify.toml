@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = "dist"
 
+# Dominio anterior: todo lo que llegue a elegassence.netlify.app se manda al dominio principal (301 forzado).
+[[redirects]]
+  from = "https://elegassence.netlify.app/*"
+  to = "https://elegassence.com/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#231F20">
 <title>Finalizar pedido · Elegassence</title>
 <meta name="description" content="Confirma tus datos, elige cómo pagar y envía tu pedido por WhatsApp.">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,follow">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
@@ -68,16 +68,15 @@
           <span class="checkout-tarjeta__numero" aria-hidden="true">2</span>
           <h2 id="t-envio" class="checkout-tarjeta__titulo">Envío</h2>
         </div>
-        <div class="selector-zona" data-selector-zona-checkout></div>
         <div class="checkout-campos">
           <div class="checkout-campo">
             <label for="f-direccion">Dirección de envío</label>
             <input id="f-direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número y barrio" data-campo="direccion">
             <p class="checkout-campo__error" id="error-direccion" role="alert" hidden></p>
           </div>
-          <div class="checkout-campo" data-campo-ciudad hidden>
+          <div class="checkout-campo" data-campo-ciudad>
             <label for="f-ciudad">Ciudad</label>
-            <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" placeholder="Tu ciudad" data-campo="ciudad">
+            <select id="f-ciudad" name="ciudad" autocomplete="address-level2" data-campo="ciudad"></select>
             <p class="checkout-campo__error" id="error-ciudad" role="alert" hidden></p>
           </div>
         </div>
@@ -94,7 +93,7 @@
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="nequi" data-campo="pago"> <span>Nequi</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="transferencia" data-campo="pago"> <span>Transferencia</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="daviplata" data-campo="pago"> <span>Daviplata</span></label>
-          <label class="checkout-pago__opcion checkout-pago__opcion--contraentrega" data-opcion-contraentrega><input type="radio" name="pago" value="contraentrega" data-campo="pago"> <span><strong>Pago contra entrega</strong><small>Pagas en efectivo o por Nequi cuando recibes tu pedido. Solo en Bogotá.</small></span></label>
+          <label class="checkout-pago__opcion checkout-pago__opcion--contraentrega" data-opcion-contraentrega><input type="radio" name="pago" value="contraentrega" data-campo="pago"> <span>Pago contra entrega</span></label>
         </fieldset>
         <p class="checkout-nota checkout-nota--aviso" role="status" data-aviso-contraentrega hidden>El pago contra entrega es solo para Bogotá. Elige otro método.</p>
         <p class="checkout-campo__error" id="error-pago" role="alert" hidden></p>

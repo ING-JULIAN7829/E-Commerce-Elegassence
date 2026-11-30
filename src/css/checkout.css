@@ -127,7 +127,8 @@
   font-size: 14px;
   font-weight: 600;
 }
-.checkout-campo input {
+.checkout-campo input,
+.checkout-campo select {
   min-height: 52px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--line);
@@ -136,7 +137,8 @@
   color: var(--ink);
   font-size: 16px;
 }
-.checkout-campo input[aria-invalid='true'] {
+.checkout-campo input[aria-invalid='true'],
+.checkout-campo select[aria-invalid='true'] {
   border-color: var(--error);
 }
 

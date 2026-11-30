@@ -2,12 +2,14 @@
 // validación y el flujo de envío (CK-05).
 import { cargarDatosTienda } from '../core/config.js';
 import { obtenerZona, establecerZona } from '../core/zone.js';
+import { CIUDAD_BOGOTA, CIUDADES_COLOMBIA, esCiudadValida } from '../core/ciudades.js';
 import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 import { construirPedido, normalizarCelular, generarPedidoId, PagoInvalidoError } from '../integrations/order.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../integrations/whatsapp.js';
 import { obtenerOrigen, iniciarTracking } from '../integrations/tracking.js';
+import { registrarInicioDeCompra } from '../integrations/meta-pixel.js';
 import { enviarPedidoAWebhook, esperarEnvio } from '../integrations/webhook.js';
 import { crearMiniaturaEnvase, crearSublistaFragancias } from '../ui/envase-foto.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -16,7 +18,7 @@ import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
 
 const CLAVE_ENVIADO = 'eg_pedido_enviado';
-const CIUDAD_BOGOTA = 'Bogotá D.C.';
+const CLAVE_CIUDAD = 'eg_ciudad';
 
 function crear(etiqueta, props = {}, hijos = []) {
   const el = document.createElement(etiqueta);
@@ -120,6 +122,9 @@ export function iniciarCheckout(raiz = document) {
       return;
     }
 
+    // Píxel de Meta: InitiateCheckout, una vez por carrito, sin datos personales.
+    registrarInicioDeCompra(calcularCarrito(carrito.lineas, obtenerZona(), datos));
+
     // 3. Formulario + resumen (CK-01.1): ya está visible, solo falta cablearlo.
     iniciarFormulario(raiz, datos, carritoDesplegable);
   });
@@ -139,7 +144,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   const notaPago = raiz.querySelector('[data-nota-pago]');
   const campoCiudadWrap = raiz.querySelector('[data-campo-ciudad]');
   const notaEnvio = raiz.querySelector('[data-nota-envio]');
-  const contenedorZona = raiz.querySelector('[data-selector-zona-checkout]');
   const resumenLineas = raiz.querySelector('[data-resumen-lineas]');
   const resumenTotales = raiz.querySelector('[data-resumen-totales]');
   const resumenAviso = raiz.querySelector('[data-resumen-aviso]');
@@ -155,29 +159,44 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     return calcularCarrito(carrito.lineas, obtenerZona(), datos);
   }
 
-  function renderizarSelectorZona() {
-    // Al repintar el selector se conserva el foco (teclado y lectores de pantalla).
-    const focoPrevio = contenedorZona.contains(document.activeElement) ? document.activeElement.id : '';
-    contenedorZona.textContent = '';
-    const zona = obtenerZona();
-    const grupo = crear('div', { className: 'selector-zona__grupo', role: 'group', 'aria-label': 'Destino del envío' });
-    for (const [valorZona, texto] of [['bogota', 'Bogotá'], ['nacional', 'Otra ciudad']]) {
-      const id = `zona-checkout-${valorZona}`;
-      const input = crear('input', { type: 'radio', name: 'zona-checkout', id, className: 'selector-zona__input' });
-      input.checked = zona === valorZona;
-      input.addEventListener('change', () => {
-        establecerZona(valorZona);
-        renderizarTodo();
-      });
-      const etiqueta = crear('label', { for: id, className: 'selector-zona__etiqueta-opcion', texto });
-      grupo.append(crear('span', { className: 'selector-zona__opcion' }, [input, etiqueta]));
+  // Ciudad de destino (desplegable con las ciudades de Colombia, Bogotá D.C. por defecto). Elegir Bogotá
+  // deja la zona en "bogota"; cualquier otra ciudad la pasa a "nacional" (sin pago contra entrega).
+  function ciudadGuardada() {
+    try {
+      const c = sessionStorage.getItem(CLAVE_CIUDAD);
+      return c && c !== CIUDAD_BOGOTA && esCiudadValida(c) ? c : '';
+    } catch {
+      return '';
     }
-    contenedorZona.append(
-      crear('span', { className: 'selector-zona__etiqueta', texto: 'Envío a:' }),
-      grupo
-    );
-    if (focoPrevio) contenedorZona.querySelector(`#${focoPrevio}`)?.focus();
   }
+
+  function llenarCiudades() {
+    campos.ciudad.textContent = '';
+    campos.ciudad.append(crear('option', { value: CIUDAD_BOGOTA, texto: CIUDAD_BOGOTA }));
+    campos.ciudad.append(crear('option', { value: '', texto: 'Otra ciudad: elige la tuya', disabled: true }));
+    for (const ciudad of CIUDADES_COLOMBIA.slice(1)) campos.ciudad.append(crear('option', { value: ciudad, texto: ciudad }));
+  }
+
+  function sincronizarCiudad() {
+    if (obtenerZona() === 'bogota') {
+      campos.ciudad.value = CIUDAD_BOGOTA;
+    } else {
+      const guardada = ciudadGuardada();
+      campos.ciudad.value = guardada;
+    }
+  }
+
+  campos.ciudad.addEventListener('change', () => {
+    const ciudad = campos.ciudad.value;
+    try {
+      sessionStorage.setItem(CLAVE_CIUDAD, ciudad);
+    } catch {
+      // Sin sessionStorage: la ciudad vale solo para esta vista.
+    }
+    mostrarError('ciudad', null);
+    establecerZona(ciudad === CIUDAD_BOGOTA ? 'bogota' : 'nacional');
+    renderizarTodo(); // si la zona no cambió, no hay evento: se repinta igual
+  });
 
   function renderizarNotaEnvio(resultado) {
     notaEnvio.textContent = '';
@@ -190,17 +209,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       ? 'Envío gratis en tu pedido.'
       : 'Envío gratis desde $45.000 (Bogotá) / $100.000 (otras ciudades). Si no llegas, el costo se confirma por WhatsApp.';
     notaEnvio.append(crear('p', { className: 'checkout-nota', texto: primera }), crear('p', { className: 'checkout-nota', texto: segunda }));
-    // La ciudad siempre se ve (como en el diseño): con Bogotá va fija y de solo lectura;
-    // con "Otra ciudad" la escribe el cliente.
-    campoCiudadWrap.hidden = false;
-    if (zona === 'bogota') {
-      campos.ciudad.value = CIUDAD_BOGOTA;
-      campos.ciudad.readOnly = true;
-      mostrarError('ciudad', null);
-    } else {
-      if (campos.ciudad.readOnly || campos.ciudad.value === CIUDAD_BOGOTA) campos.ciudad.value = '';
-      campos.ciudad.readOnly = false;
-    }
+    sincronizarCiudad();
   }
 
   function renderizarResumen(resultado) {
@@ -232,7 +241,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
 
   function renderizarTodo() {
     const resultado = obtenerResultado();
-    renderizarSelectorZona();
     actualizarMetodosDePago();
     renderizarNotaEnvio(resultado);
     renderizarResumen(resultado);
@@ -285,7 +293,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   function validarCiudad() {
     if (obtenerZona() !== 'nacional') return true;
     const valor = campos.ciudad.value.trim();
-    const mensaje = valor ? null : 'Escribe la ciudad.';
+    const mensaje = esCiudadValida(valor) && valor !== CIUDAD_BOGOTA ? null : 'Elige tu ciudad.';
     mostrarError('ciudad', mensaje);
     return mensaje === null;
   }
@@ -443,6 +451,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   document.addEventListener('eg:cart-changed', renderizarTodo);
   // El destino también se cambia desde el carrito desplegable: el checkout debe seguirlo.
   document.addEventListener('eg:zone-changed', renderizarTodo);
+  llenarCiudades();
   renderizarTodo();
 
   if (typeof IntersectionObserver !== 'undefined' && barraFija) {
