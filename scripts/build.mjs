@@ -128,6 +128,28 @@ function construirJSONLDOrganizacion(config) {
   return JSON.stringify(datos).replace(/</g, '\\u003c');
 }
 
+// Imágenes para compartir (carpeta src/img/og, solo JPG de 1200×630). URL absoluta y sin ?v=.
+const IMAGENES_SOCIALES = {
+  inicio: { archivo: 'og-inicio.jpg', alt: 'Frascos Elegassence sobre una escalera de piedra blanca: perfumes inspirados en Bogotá' },
+  catalogo: { archivo: 'og-catalogo.jpg', alt: 'Encuentra tu aroma: ingredientes de perfumería sobre bloques blancos' },
+  combos: { archivo: 'og-combos.jpg', alt: 'Combo Noche Buena: tres frascos Elegassence sobre mármol negro con adornos navideños' },
+  perfume: { archivo: 'og-perfume.jpg', alt: 'Manos sosteniendo un frasco de perfume Elegassence con tapa dorada' },
+};
+
+function metaSocial(config, clave) {
+  const { archivo, alt } = IMAGENES_SOCIALES[clave];
+  const url = `${config.siteUrl}/img/og/${archivo}`;
+  return [
+    `<meta property="og:image" content="${url}">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    `<meta property="og:image:alt" content="${alt}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:image" content="${url}">`,
+    `<meta name="twitter:image:alt" content="${alt}">`,
+  ].join('\n');
+}
+
 // Barra de anuncios (M02): todos los mensajes van en el HTML, el primero activo; ui/banner.js los rota.
 function contextoBanner(config) {
   const mensajesHTML = config.banner.mensajes
@@ -197,7 +219,7 @@ function empaquetarCSS(html) {
 // Agrega ?v=<huella> a las rutas de imágenes escritas a mano en el HTML (las del JS y del build ya la traen).
 function versionarImagenesEnHTML(html) {
   if (!VERSION_IMAGENES) return html;
-  return html.replace(/(\/img\/[^"'\s,)?]+\.(?:avif|webp|jpe?g|png))(?![\w?])/g, `$1?v=${VERSION_IMAGENES}`);
+  return html.replace(/(?<![\w.])(\/img\/[^"'\s,)?]+\.(?:avif|webp|jpe?g|png))(?![\w?])/g, `$1?v=${VERSION_IMAGENES}`);
 }
 
 function escribirPagina(salida, html) {
@@ -238,6 +260,8 @@ function revisarPesosDeImagenes() {
 let AHORRO_MAXIMO_COMBOS = 0;
 let NOMBRES_COMBOS = ''; // nombres visibles hoy (M11); la página los vuelve a calcular en el navegador
 
+const claveSocial = (nombrePagina) => (nombrePagina === 'index' ? 'inicio' : nombrePagina);
+
 function construirContexto(config, nombrePagina) {
   const activa = NAV_POR_PAGINA[nombrePagina];
   const atributoActivo = (clave) => (clave === activa ? 'aria-current="page"' : '');
@@ -246,6 +270,7 @@ function construirContexto(config, nombrePagina) {
     config,
     nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
     inicio: { jsonLd: nombrePagina === 'index' ? construirJSONLDOrganizacion(config) : '' },
+    social: { meta: IMAGENES_SOCIALES[claveSocial(nombrePagina)] ? metaSocial(config, claveSocial(nombrePagina)) : '' },
     combos: { ahorroMaximo: String(AHORRO_MAXIMO_COMBOS), nombresLista: NOMBRES_COMBOS },
   };
 }
@@ -282,10 +307,50 @@ function renderizarPlaceholder(archivo, config, clases = '') {
 
 // Plantilla de descripción cuando `descripcion` es null (02-datos.md). No se reutiliza
 // ningún texto de marketing de terceros (el diseño trae uno para Versace Eros: no usarlo).
-function generarDescripcion(perfume) {
+// Frases de ocasión (los datos traen etiquetas cortas como "Cita" o "Clima frío").
+const FRASE_OCASION = {
+  'Salir de noche': 'salidas de noche',
+  Casual: 'planes casuales',
+  Cita: 'una cita',
+  'Clima frío': 'días de clima frío',
+  'Oficina / día': 'la oficina y el día a día',
+  Calor: 'días de calor',
+  'Fiesta / club': 'fiestas y discoteca',
+  'Evento elegante': 'eventos elegantes',
+};
+const GENERO_PARRAFO = { masculina: 'masculino', femenina: 'femenino', unisex: 'unisex' };
+const GENERO_FRAGANCIA = { masculina: 'masculina', femenina: 'femenina', unisex: 'unisex' };
+
+const sinPunto = (texto) => texto.trim().replace(/[.\s]+$/, '');
+const enMinuscula = (texto) => texto.charAt(0).toLowerCase() + texto.slice(1);
+const listaConY = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`);
+
+// Párrafo propio de cada perfume (notas, colección y ocasiones). Usa solo datos de perfumes.json: ni
+// reseñas ni afirmaciones nuevas. Cuatro estructuras de frase, repartidas por id, y cada oración lleva
+// el nombre o las notas del perfume, así que no se repite texto entre páginas (lo comprueba un test).
+export function generarDescripcion(perfume) {
   if (perfume.descripcion) return perfume.descripcion;
-  const notas = (perfume.notasTags ?? []).join(', ');
-  return `Una fragancia ${perfume.genero} de la colección ${perfume.coleccion}. Notas: ${notas}. Inspirada en ${perfume.nombre}.`;
+  const nombre = nombreInspirado(perfume.nombre);
+  const ref = `la fragancia inspirada en ${perfume.nombre}`; // para mitad de oración
+  const genero = GENERO_PARRAFO[perfume.genero] ?? perfume.genero;
+  const generoFragancia = GENERO_FRAGANCIA[perfume.genero] ?? perfume.genero;
+  const coleccion = perfume.coleccion;
+  const ocasiones = listaConY((perfume.ocasiones ?? []).map((o) => FRASE_OCASION[o] ?? enMinuscula(o)));
+  const va = ocasiones ? ` que va bien en ${ocasiones}` : '';
+  if (perfume.notasUnica) {
+    return `Las notas de ${ref} combinan ${enMinuscula(sinPunto(perfume.notasUnica))}. ${nombre} es una fragancia ${generoFragancia} de la colección ${coleccion}${va}.`;
+  }
+  const s = enMinuscula(sinPunto(perfume.notas.salida));
+  const c = enMinuscula(sinPunto(perfume.notas.corazon));
+  const f = enMinuscula(sinPunto(perfume.notas.fondo));
+  const variante = [...perfume.id].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7) % 4;
+  const plantillas = [
+    `${nombre} abre con ${s}, se redondea con ${c} y cierra sobre ${f}. Dentro de la colección ${coleccion}, ${ref} es una fragancia ${generoFragancia}${va}.`,
+    `En ${ref}, la salida trae ${s}; en el corazón aparecen ${c} y el fondo queda en ${f}. ${nombre} pertenece a la colección ${coleccion} y es de perfil ${genero}${ocasiones ? `, ideal para ${ocasiones}` : ''}.`,
+    `Colección ${coleccion}, perfil ${genero}: ${ref} empieza con ${s}, sigue con ${c} y termina en ${f}. ${ocasiones ? `Para ${ocasiones}, ${ref} es una opción ${generoFragancia}.` : ''}`.trim(),
+    `${nombre} arranca con ${s}. Después llegan ${c}, y la base se asienta en ${f}. Dentro de la colección ${coleccion}, ${ref} tiene perfil ${genero}${ocasiones ? ` y acompaña ${ocasiones}` : ''}.`,
+  ];
+  return plantillas[variante];
 }
 
 const ICONO_FLECHA = (direccion) =>
@@ -304,7 +369,7 @@ function renderizarGaleria(perfume, config) {
   const miniaturas = imagenes
     .map(
       (src, i) =>
-        `<button type="button" class="detalle-galeria__miniatura foto-producto foto-producto--mini" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, '')}</button>`
+        `<button type="button" class="detalle-galeria__miniatura foto-producto foto-producto--mini" aria-pressed="${i === 0}" aria-label="Foto ${i + 1} de ${perfume.nombre}" data-miniatura="${i}">${imgGaleria(src, `${nombreInspirado(perfume.nombre)}, foto ${i + 1}`)}</button>`
     )
     .join('');
   const flecha = (direccion, etiqueta) =>
@@ -384,7 +449,7 @@ function renderizarBloqueNotas(perfume, mapaNotas) {
     : renderizarColumnaNotas('Salida', perfume.notas.salida, mapaNotas) +
       renderizarColumnaNotas('Corazón', perfume.notas.corazon, mapaNotas) +
       renderizarColumnaNotas('Fondo', perfume.notas.fondo, mapaNotas);
-  const descripcion = perfume.descripcion ? `<p class="detalle-descripcion">${perfume.descripcion}</p>` : '';
+  const descripcion = `<p class="detalle-descripcion">${generarDescripcion(perfume)}</p>`;
   return `<section class="detalle-notas-bloque" aria-labelledby="t-notas">
       <h2 id="t-notas" class="detalle-info__subtitulo">Cómo huele</h2>
       <div class="detalle-notas${perfume.notasUnica ? ' detalle-notas--unica' : ''}" data-reveal-stagger>${columnas}</div>
@@ -394,10 +459,14 @@ function renderizarBloqueNotas(perfume, mapaNotas) {
 }
 
 function construirJSONLD(perfume, config) {
+  const urlCanonica = `${config.siteUrl}/perfume/${perfume.id}/`;
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: nombreInspirado(perfume.nombre),
+    image: `${config.siteUrl}/${rutaBase(imagenesDePerfume(perfume, config)[0])}.jpg`,
+    url: urlCanonica,
+    sku: perfume.id,
     brand: { '@type': 'Brand', name: config.marca.nombre },
     description: generarDescripcion(perfume),
     offers: {
@@ -414,7 +483,7 @@ function construirJSONLD(perfume, config) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: config.siteUrl + '/' },
       { '@type': 'ListItem', position: 2, name: 'Catálogo', item: config.siteUrl + '/catalogo/' },
-      { '@type': 'ListItem', position: 3, name: perfume.nombre, item: `${config.siteUrl}/perfume/${perfume.id}/` },
+      { '@type': 'ListItem', position: 3, name: perfume.nombre, item: urlCanonica },
     ],
   };
   return JSON.stringify([data, breadcrumb]).replace(/</g, '\\u003c');
@@ -452,6 +521,7 @@ function construirContextoPerfume(perfume, datos) {
       whatsappHref: `https://wa.me/${config.whatsapp.pedidos}?text=${encodeURIComponent(mensajeWhatsapp)}`,
       jsonLd: construirJSONLD(perfume, config),
     },
+    social: { meta: metaSocial(config, 'perfume') },
   };
 }
 
@@ -556,6 +626,7 @@ function generarPaginasLegales(parciales, config) {
         canonical: `${config.siteUrl}/${pagina.ruta}/`,
         contenidoHTML: convertirMarkdownAHtml(markdown),
       },
+      social: { meta: metaSocial(config, 'inicio') },
     };
     const conParciales = insertarParciales(plantilla, parciales);
     const final = inyectarDatos(conParciales, contexto);
@@ -578,7 +649,8 @@ function generarSitemapYRobots(datos) {
     '/cambios-y-entregas/',
     ...datos.perfumes.map((p) => `/perfume/${p.id}/`),
   ];
-  const urls = rutas.map((ruta) => `  <url><loc>${siteUrl}${ruta}</loc></url>`).join('\n');
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); // YYYY-MM-DD
+  const urls = rutas.map((ruta) => `  <url><loc>${siteUrl}${ruta}</loc><lastmod>${hoy}</lastmod></url>`).join('\n');
   writeFileSync(
     path.join(DIST, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
@@ -664,7 +736,7 @@ function revisarVariantesDeImagenes() {
         recorrer(ruta);
         continue;
       }
-      if (IMAGENES_SOLO_JPG.has(nombre) || !EXTENSIONES_IMAGEN.test(nombre)) continue;
+      if (IMAGENES_SOLO_JPG.has(nombre) || !EXTENSIONES_IMAGEN.test(nombre) || path.relative(dir, ruta).startsWith('og' + path.sep)) continue;
       const base = rutaBase(path.relative(dir, ruta).split(path.sep).join('/'));
       const ext = path.extname(nombre).slice(1).toLowerCase().replace('jpeg', 'jpg');
       formatosPorBase.set(base, (formatosPorBase.get(base) ?? new Set()).add(ext));
