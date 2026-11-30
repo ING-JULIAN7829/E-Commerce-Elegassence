@@ -368,7 +368,10 @@
   object-fit: cover;
 }
 .detalle-galeria__principal--envase img {
-  object-fit: contain;
+  /* La foto del envase llena todo el recuadro de la galería. Los frascos ocupan la franja central
+     de la foto vertical, así que el recorte cuadrado deja el frasco completo. */
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 .detalle-galeria__flecha {
   position: absolute;
