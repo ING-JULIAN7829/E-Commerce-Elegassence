@@ -55,8 +55,8 @@
    CG-01 · Banner rotativo
    ========================================================= */
 .banner {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-oscuro);
+  color: var(--color-acento-oscuro);
 }
 
 .banner__mensaje {
@@ -625,7 +625,7 @@
     width: min(440px, calc(100vw - 40px));
     max-height: min(80vh, 720px);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card), 0 24px 64px rgba(28, 28, 30, 0.2);
+    box-shadow: var(--shadow-card), 0 24px 64px color-mix(in srgb, var(--marca-negro) 20%, transparent);
   }
 }
 
@@ -650,10 +650,11 @@
   bottom: var(--space-5);
   transform: translateX(-50%);
   z-index: 90;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  border-left: 4px solid var(--color-foco);
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: 15px;
   font-weight: 500;
   box-shadow: var(--shadow-card);
@@ -684,8 +685,8 @@
    CG-06 · Pie de página
    ========================================================= */
 .pie {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-oscuro);
+  color: var(--color-texto-invertido);
   padding: 48px 24px 28px;
 }
 
@@ -727,7 +728,11 @@
   color: var(--white);
 }
 
+.pie__columna a {
+  color: var(--color-acento-oscuro);
+}
 .pie__columna a:hover {
+  color: var(--color-texto-invertido);
   text-decoration: underline;
 }
 
@@ -880,15 +885,16 @@
   min-height: 50px;
   border-radius: var(--radius-pill);
   border: 0;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 .tarjeta-perfume__agregar:hover:not(:disabled) {
-  background: var(--dark-2);
+  background: var(--color-boton-hover);
+  color: var(--color-boton-hover-texto);
 }
 .tarjeta-perfume__agregar:disabled {
   background: var(--placeholder);
@@ -930,7 +936,7 @@
   text-decoration: underline;
 }
 .checkout-resumen__pendiente {
-  color: #ffb4ab;
+  color: var(--color-error-oscuro);
 }
 .carrito-panel__bloqueo {
   margin: 0;

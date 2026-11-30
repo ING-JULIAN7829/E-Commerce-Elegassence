@@ -1,18 +1,64 @@
 /* Tokens de diseño — valores tomados de design/fuentes/*.dc.html (00-constitucion.md §5) */
 :root {
-  /* Color */
-  --ink: #1C1C1E;
-  --white: #FFFFFF;
-  --muted: #5C5C5F;
-  --subtle: #737373;
-  --surface: #F6F6F6;
-  --placeholder: #EDEDED;
-  --line: #DADADA;
-  --line-2: #D0D0D2;
+  /* Paleta de marca (manual nov 2026, M01) */
+  --marca-blanco: #FFFFFF;
+  --marca-negro: #231F20;
+  --marca-beige: #DFC4A8;
+
+  /* Neutros */
+  --gris-1: #F6F6F6; /* superficie: tarjetas, bloques */
+  --gris-2: #EDEDED; /* superficie interna: fondo de foto, opciones sin seleccionar */
+  --gris-3: #DADADA; /* bordes y divisores */
+
+  --color-fondo: var(--marca-blanco);
+  --color-superficie: var(--gris-1);
+  --color-superficie-2: var(--gris-2);
+  --color-oscuro: var(--marca-negro);
+
+  --color-texto: var(--marca-negro);
+  --color-texto-suave: #5C5C5F; /* 6,4 sobre blanco, 5,9 sobre gris-1 */
+  --color-texto-invertido: var(--marca-blanco);
+  --color-acento-oscuro: var(--marca-beige); /* letra de acento SOLO sobre negro */
+
+  --color-boton: var(--marca-beige);
+  --color-boton-texto: var(--marca-negro);
+  --color-boton-hover: var(--marca-negro);
+  --color-boton-hover-texto: var(--marca-beige);
+  --color-titulo-acento: var(--marca-beige); /* 2.ª parte de títulos h1/h2 de 40 px o más; excepción de contraste aceptada */
+
+  --color-borde: var(--gris-3);
+  --color-borde-control: #8C8C8F; /* inputs y selectores: 3,4 sobre blanco */
+  --color-foco: var(--marca-negro);
+  --color-foco-oscuro: var(--marca-beige);
+
+  --color-precio: var(--marca-negro);
+  --color-precio-tachado: #6B6B6E; /* 5,0 sobre gris-1 */
+  --color-foto-fondo: var(--gris-2);
+  --color-skeleton: var(--gris-2);
+
+  --color-exito: #2F6B4F;
+  --color-alerta: #8C5A12;
+  --color-error: #9A3B2E;
+  --color-error-oscuro: #FFB4AB; /* error sobre fondo negro */
+  --color-overlay: rgb(35 31 32 / 0.5);
+  --color-velo-claro: rgb(255 255 255 / 0.16); /* velo sobre fondos negros */
+  --color-velo-claro-2: rgb(255 255 255 / 0.35);
+  --color-sombra: rgb(35 31 32 / 0.2);
+  --color-negro-vivo: #000000;
+
+  /* Alias de los nombres anteriores (apuntan a los tokens de marca) */
+  --ink: var(--color-texto);
+  --white: var(--marca-blanco);
+  --muted: var(--color-texto-suave);
+  --subtle: var(--color-texto-suave);
+  --surface: var(--color-superficie);
+  --placeholder: var(--color-superficie-2);
+  --line: var(--color-borde);
+  --line-2: var(--color-borde);
   --dark-2: #3A3A3D;
-  --accent: #A67C52;
-  --badge: #D17B39;
-  --error: #B3261E;
+  --accent: var(--marca-beige);
+  --badge: var(--marca-beige);
+  --error: var(--color-error);
 
   /* Tipografía (pesos cargados: DM Sans 300/400/500/600/700, Urbanist 500/600/700, Playfair Display 400) */
   --font-titulo: 'Playfair Display', Georgia, serif;
@@ -45,5 +91,5 @@
   --breakpoint-desktop: 820px;
 
   /* Sombra sutil para tarjetas sobre --surface */
-  --shadow-card: 0 1px 2px rgba(28, 28, 30, 0.06), 0 8px 24px rgba(28, 28, 30, 0.06);
+  --shadow-card: 0 1px 2px rgb(35 31 32 / 0.06), 0 8px 24px rgb(35 31 32 / 0.06);
 }

@@ -21,7 +21,7 @@
   font-size: 15px;
 }
 .completar-fragancias__tamano {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--marca-blanco) 75%, transparent);
   white-space: nowrap;
 }
 .completar-volver {

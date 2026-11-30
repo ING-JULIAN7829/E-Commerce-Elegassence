@@ -295,7 +295,7 @@ img.detalle-envase__foto {
   z-index: 50;
   padding: var(--space-3) var(--space-4);
   background: var(--white);
-  box-shadow: 0 -4px 16px rgba(28, 28, 30, 0.1);
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--marca-negro) 10%, transparent);
 }
 .detalle-barra-fija .boton {
   width: 100%;
@@ -350,9 +350,9 @@ img.detalle-envase__foto {
   place-items: center;
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--marca-blanco) 90%, transparent);
   color: var(--ink);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--marca-negro) 18%, transparent);
   cursor: pointer;
 }
 .detalle-galeria__flecha--prev {

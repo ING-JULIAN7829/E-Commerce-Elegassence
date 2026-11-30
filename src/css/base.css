@@ -117,22 +117,27 @@ input, textarea, select, button {
 .titulo-pagina {
   font-family: var(--font-titular);
   font-weight: 500;
-  color: var(--ink);
+  color: var(--color-titulo-acento);
 }
 
 .titulo-pagina__leve {
   font-weight: 300;
-  color: var(--subtle);
+  color: var(--color-texto);
 }
 
 /* Accesibilidad: foco visible en todo elemento interactivo (QA-04) */
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--color-foco);
   outline-offset: 2px;
 }
 
+.banner :focus-visible,
+.hero :focus-visible,
+.pie :focus-visible,
+.checkout-resumen :focus-visible,
+.combos-panel :focus-visible,
 .fondo-oscuro :focus-visible {
-  outline-color: var(--white);
+  outline-color: var(--color-foco-oscuro);
 }
 
 /* Objetivo táctil mínimo para controles interactivos */
@@ -187,12 +192,14 @@ a, button, input, select, textarea, summary {
   border: 0;
 }
 
+/* Botón primario (M01): beige con letra negra; al pasar el cursor, negro con letra beige. */
 .boton--oscuro {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
 }
 .boton--oscuro:hover {
-  background: var(--dark-2);
+  background: var(--color-boton-hover);
+  color: var(--color-boton-hover-texto);
 }
 
 .boton--contorno {
@@ -201,16 +208,18 @@ a, button, input, select, textarea, summary {
   border: 1.5px solid var(--ink);
 }
 .boton--contorno:hover {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--color-boton-hover);
+  color: var(--color-boton-hover-texto);
 }
 
+/* Botón principal dentro de paneles negros: beige; al pasar el cursor, blanco. */
 .boton--claro {
-  background: var(--white);
-  color: var(--ink);
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
 }
 .boton--claro:hover {
-  background: var(--placeholder);
+  background: var(--marca-blanco);
+  color: var(--color-boton-texto);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -203,7 +203,7 @@
 .combos-selector__error {
   margin: 0;
   font-size: 13px;
-  color: #ffb4ab;
+  color: var(--color-error-oscuro);
 }
 
 .combos-panel__nota {
@@ -238,7 +238,7 @@
 .combos-panel__error-general {
   margin: 0;
   font-size: 14px;
-  color: #ffb4ab;
+  color: var(--color-error-oscuro);
 }
 
 .combos-panel__vacio {
@@ -285,7 +285,7 @@
   flex: 1 1 140px;
   min-height: var(--target-min);
   border-radius: var(--radius-pill);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -320,7 +320,7 @@
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -329,7 +329,7 @@
 }
 .combos-envase[aria-checked='true'] {
   border-color: var(--white);
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--marca-blanco) 14%, transparent);
 }
 .combos-envase__foto {
   flex: 0 0 auto;

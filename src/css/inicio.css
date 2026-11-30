@@ -38,7 +38,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-color: #2a2a2d;
+  background-color: var(--marca-negro);
 }
 
 .hero__contenido {
@@ -68,7 +68,7 @@
 .hero__texto {
   margin: 0;
   font-size: 18px;
-  color: #e6e6e8;
+  color: var(--marca-blanco);
   font-weight: 300;
 }
 
@@ -84,7 +84,9 @@
   border: 1.5px solid var(--white);
 }
 .boton--contorno-claro:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
+  border-color: var(--color-boton);
 }
 
 .hero__controles {
@@ -135,7 +137,7 @@
   height: 40px;
   border-radius: 999px;
   border: 1.5px solid var(--white);
-  background: rgba(28, 28, 30, 0.55);
+  background: color-mix(in srgb, var(--marca-negro) 55%, transparent);
   color: var(--white);
   display: inline-flex;
   align-items: center;
@@ -305,7 +307,7 @@
 /* Slide con imagen (combos): la imagen cubre todo el hero (cover) y el texto va encima. Una
    franja oscura degradada en la parte baja da el contraste para el título, el texto y los botones. */
 .hero__fondo--imagen {
-  background-color: #2a2a2d;
+  background-color: var(--marca-negro);
   overflow: hidden;
 }
 .hero__imagen {
@@ -322,19 +324,19 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(28, 28, 30, 1) 0%,
-    rgba(28, 28, 30, 0.97) 18%,
-    rgba(28, 28, 30, 0.9) 36%,
-    rgba(28, 28, 30, 0.6) 52%,
-    rgba(28, 28, 30, 0) 72%
+    color-mix(in srgb, var(--marca-negro) 100%, transparent) 0%,
+    color-mix(in srgb, var(--marca-negro) 97%, transparent) 18%,
+    color-mix(in srgb, var(--marca-negro) 90%, transparent) 36%,
+    color-mix(in srgb, var(--marca-negro) 60%, transparent) 52%,
+    color-mix(in srgb, var(--marca-negro) 0%, transparent) 72%
   );
 }
 .hero__slide--imagen .hero__titulo,
 .hero__slide--imagen .hero__texto {
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--marca-negro) 55%, transparent);
 }
 .hero__slide--imagen .hero__texto {
-  color: #ffffff;
+  color: var(--marca-blanco);
 }
 
 /* Escritorio (≥ 821px): la imagen se ve ENTERA y centrada (contain) sobre un fondo liso del color
@@ -343,15 +345,15 @@
    izquierda para que se lea. En celulares la imagen cubre el hero con degradado abajo. */
 @media (min-width: 821px) {
   .hero__fondo--imagen {
-    background: linear-gradient(180deg, #e3ceb5 0%, #d2b693 50%, #e9d5bb 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--marca-beige) 80%, var(--marca-blanco)) 0%, var(--marca-beige) 50%, color-mix(in srgb, var(--marca-beige) 70%, var(--marca-blanco)) 100%);
   }
   .hero__fondo--imagen::after {
     background: linear-gradient(
       to right,
-      rgba(28, 28, 30, 0.82) 0%,
-      rgba(28, 28, 30, 0.6) 28%,
-      rgba(28, 28, 30, 0.2) 46%,
-      rgba(28, 28, 30, 0) 60%
+      color-mix(in srgb, var(--marca-negro) 82%, transparent) 0%,
+      color-mix(in srgb, var(--marca-negro) 60%, transparent) 28%,
+      color-mix(in srgb, var(--marca-negro) 20%, transparent) 46%,
+      color-mix(in srgb, var(--marca-negro) 0%, transparent) 60%
     );
   }
   .hero__imagen {
