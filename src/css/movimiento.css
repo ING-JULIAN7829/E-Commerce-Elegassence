@@ -67,9 +67,6 @@
   .tarjeta-perfume__tamano:not([aria-pressed='true']):hover {
     border-color: var(--color-foco);
   }
-  .pie__redes a:hover {
-    transform: scale(1.1);
-  }
 }
 
 /* Botones: transición de color y leve presión al hacer clic */
@@ -121,7 +118,7 @@
   position: relative;
 }
 .hdr__enlace::after,
-.pie__columna a::after {
+.pie__columna a:not(.pie__red)::after {
   content: '';
   position: absolute;
   left: 0;
@@ -135,7 +132,7 @@
 }
 .hdr__enlace:hover::after,
 .hdr__enlace[aria-current='page']::after,
-.pie__columna a:hover::after {
+.pie__columna a:not(.pie__red):hover::after {
   transform: scaleX(1);
 }
 .hdr__enlace:hover,

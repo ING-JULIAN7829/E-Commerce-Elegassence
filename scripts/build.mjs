@@ -511,7 +511,8 @@ function convertirMarkdownAHtml(markdown) {
     if (encabezado) {
       cerrarLista();
       const nivel = encabezado[1].length;
-      html.push(`<h${nivel}>${convertirLineaInline(encabezado[2])}</h${nivel}>`);
+      const ancla = encabezado[2].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      html.push(`<h${nivel} id="${ancla}">${convertirLineaInline(encabezado[2])}</h${nivel}>`);
       continue;
     }
     const itemNumerado = linea.match(/^\d+\.\s+(.*)$/);

@@ -684,7 +684,7 @@
 
 .pie__columnas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: var(--space-6);
   font-size: 15px;
   line-height: 24px;
@@ -707,6 +707,24 @@
 
 .pie__columna a {
   color: var(--color-acento-oscuro);
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+}
+.pie__redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pie__red {
+  width: var(--target-min);
+  height: var(--target-min);
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform var(--dur-base) var(--ease-salida), color var(--dur-rapida);
+}
+.pie__red:hover {
+  transform: scale(1.1);
 }
 .pie__columna a:hover {
   color: var(--color-texto-invertido);
@@ -727,6 +745,17 @@
 
 .pie__fila-inferior a:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  /* En móvil las columnas van apiladas y las redes centradas al final */
+  .pie__columna--redes {
+    align-items: center;
+    text-align: center;
+  }
+  .pie__redes {
+    justify-content: center;
+  }
 }
 
 .pie__aviso-marca {
