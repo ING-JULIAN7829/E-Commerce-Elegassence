@@ -1,5 +1,5 @@
 // IT-04: mensaje de WhatsApp del pedido. Función pura, texto exacto (con pruebas).
-import { formatearPesos } from '../core/format.js';
+import { formatearPesos, nombreInspirado } from '../core/format.js';
 
 const LIMITE_CARACTERES_CODIFICADOS = 1800;
 
@@ -7,12 +7,12 @@ const ETIQUETA_PAGO = { nequi: 'Nequi', transferencia: 'Transferencia', daviplat
 
 function lineaItem(item, incluirFragancias) {
   if (item.tipo === 'perfume') {
-    const cantidadTexto = item.cantidad > 1 ? ` × ${item.cantidad}` : '';
-    return `• ${item.nombre} ${item.tamanoMl} ml · ${item.envaseNombre}${cantidadTexto} — ${formatearPesos(item.totalLinea)}`;
+    return `• ${item.nombre} — ${item.tamanoMl} ml — Envase ${item.envaseNombre} — x${item.cantidad} — ${formatearPesos(item.totalLinea)}`;
   }
-  const principal = `• ${item.nombre} × ${item.cantidad} — ${formatearPesos(item.totalLinea)}`;
+  const cantidadTexto = item.cantidad > 1 ? ` — x${item.cantidad}` : '';
+  const principal = `• ${item.nombre}${cantidadTexto} — ${formatearPesos(item.totalLinea)}`;
   if (!incluirFragancias) return principal;
-  const fragancias = item.fragancias.map((f) => `   - ${f.nombre} (${f.tamanoMl} ml${f.envaseNombre ? ` · ${f.envaseNombre}` : ''})`);
+  const fragancias = item.fragancias.map((f) => `   – ${nombreInspirado(f.nombre)} — ${f.tamanoMl} ml — Envase ${f.envaseNombre}`);
   return [principal, ...fragancias].join('\n');
 }
 

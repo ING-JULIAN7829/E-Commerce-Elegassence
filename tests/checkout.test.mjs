@@ -156,7 +156,7 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
       '*Pago:* Nequi',
       '',
       '*Pedido:*',
-      `• Inspirado en Versace Eros 50 ml · ${pedido.items[0].envaseNombre} — $52.000`,
+      `• Inspirado en Versace Eros — 50 ml — Envase ${pedido.items[0].envaseNombre} — x1 — $52.000`,
       '',
       '*Productos:* $52.000',
       '*Envío:* Se confirma por WhatsApp',
@@ -174,10 +174,19 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     });
     const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-11-20T20:04:05.000Z') });
     const mensaje = construirMensajeWhatsApp(pedido);
-    assert.ok(mensaje.includes(`• ${nombreCombo(datos.combos.find((c) => c.id === 'trio-esencia'))} × 1 — $65.000`));
-    assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml · Cristal)'));
-    assert.ok(mensaje.includes('   - Versace Eros (30 ml · Cristal)'));
-    assert.ok(mensaje.includes('   - Dior Sauvage (30 ml · Cristal)'));
+    assert.ok(mensaje.includes(`• ${nombreCombo(datos.combos.find((c) => c.id === 'trio-esencia'))} — $65.000`));
+    assert.ok(mensaje.includes('   – Inspirado en Lattafa Khamrah — 30 ml — Envase Cristal'));
+    assert.ok(mensaje.includes('   – Inspirado en Versace Eros — 30 ml — Envase Cristal'));
+    assert.ok(mensaje.includes('   – Inspirado en Dior Sauvage — 30 ml — Envase Cristal'));
+  });
+
+  test('el pedido trae comboId estable y comboNombre (M11)', () => {
+    const estado = estadoBase({
+      carrito: { lineas: [{ key: 'c', tipo: 'combo', comboId: 'trio-esencia', fragancias: ['lattafa-khamrah', 'versace-eros', 'dior-sauvage'], cantidad: 1 }] },
+    });
+    const [item] = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-12-05T15:00:00.000Z') }).items;
+    assert.equal(item.comboId, 'trio-esencia');
+    assert.equal(item.comboNombre, nombreCombo(datos.combos.find((c) => c.id === 'trio-esencia')));
   });
 
   test('un combo con envase por fragancia lo trae en el pedido y en el mensaje', () => {
@@ -193,16 +202,16 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     assert.deepEqual(item.fragancias.map((f) => f.envaseId), [e1.id, e2.id, e1.id]);
     assert.equal(item.fragancias[1].envaseNombre, e2.nombre);
     const mensaje = construirMensajeWhatsApp(pedido);
-    assert.ok(mensaje.includes(`   - Versace Eros (50 ml · ${e2.nombre})`));
+    assert.ok(mensaje.includes(`   – Inspirado en Versace Eros — 50 ml — Envase ${e2.nombre}`));
   });
 
-  test('con cantidad > 1 en un perfume suelto, se muestra "× cantidad"', () => {
+  test('con cantidad > 1 en un perfume suelto, se muestra "x cantidad"', () => {
     const estado = estadoBase({
       carrito: { lineas: [{ key: 'x', tipo: 'perfume', perfumeId: 'versace-eros', tamano: 30, envaseId: 'e30-1', cantidad: 2 }] },
     });
     const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() });
     const mensaje = construirMensajeWhatsApp(pedido);
-    assert.ok(mensaje.includes('× 2 — $50.000'));
+    assert.ok(mensaje.includes('— x2 — $50.000'));
   });
 
   test('si el mensaje codificado supera 1.800 caracteres, omite las fragancias de combos', () => {
@@ -225,7 +234,7 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     const mensaje = construirMensajeWhatsApp(pedido);
     if (encodeURIComponent(mensaje).length > 1800) {
       assert.ok(mensaje.includes('Detalle de combos en la web: EG-261120-7K3F'));
-      assert.ok(!mensaje.includes('   - '));
+      assert.ok(!mensaje.includes('   – '));
     }
   });
 });

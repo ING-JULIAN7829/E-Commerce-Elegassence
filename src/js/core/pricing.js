@@ -22,6 +22,9 @@ export function resolverEnvasesCombo(combo, envasesElegidos, envases) {
       sobrecosto: envase?.sobrecosto ?? 0,
       incluido: envase?.incluido ?? true,
       conOpciones: disponibles.length > 1,
+      imagen: envase?.imagen ?? null,
+      ancho: envase?.ancho,
+      alto: envase?.alto,
     };
   });
 }
@@ -77,7 +80,9 @@ export function calcularCarrito(items, zona, datos) {
         key: item.key,
         tipo: 'perfume',
         nombre: nombreInspirado(perfume?.nombre ?? item.perfumeId),
-        detalle: `${item.tamano} ml · ${envase?.nombre ?? ''}`.trim(),
+        detalle: `${item.tamano} ml · Envase ${envase?.nombre ?? ''}`.trim(),
+        tamano: item.tamano,
+        envase: envase ? { id: envase.id, nombre: envase.nombre, imagen: envase.imagen ?? null, ancho: envase.ancho, alto: envase.alto, sobrecosto: envase.sobrecosto ?? 0 } : null,
         cantidad: item.cantidad,
         precioUnitario,
         sobrecosto,
@@ -94,6 +99,9 @@ export function calcularCarrito(items, zona, datos) {
       tamano: combo.espacios[i],
       envaseId: envasesCombo[i]?.id ?? '',
       envaseNombre: envasesCombo[i]?.nombre ?? '',
+      envaseImagen: envasesCombo[i]?.imagen ?? null,
+      envaseAncho: envasesCombo[i]?.ancho,
+      envaseAlto: envasesCombo[i]?.alto,
       sobrecosto: envasesCombo[i]?.sobrecosto ?? 0,
     }));
     return {

@@ -9,6 +9,7 @@ import { construirPedido, normalizarCelular, generarPedidoId } from '../integrat
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../integrations/whatsapp.js';
 import { obtenerOrigen, iniciarTracking } from '../integrations/tracking.js';
 import { enviarPedidoAWebhook, esperarEnvio } from '../integrations/webhook.js';
+import { crearMiniaturaEnvase, crearSublistaFragancias } from '../ui/envase-foto.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
@@ -198,54 +199,17 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   function renderizarResumen(resultado) {
     resumenLineas.textContent = '';
     for (const linea of resultado.lineas) {
+      const esCombo = linea.tipo === 'combo';
       resumenLineas.append(
         crear('li', { className: 'checkout-resumen__linea' }, [
-          crear('span', {}, [
+          esCombo ? null : crearMiniaturaEnvase({ imagen: linea.envase?.imagen, nombre: linea.envase?.nombre ?? '', tamano: linea.tamano, ancho: linea.envase?.ancho, alto: linea.envase?.alto }, 56, 'checkout-resumen__miniatura'),
+          crear('span', { className: 'checkout-resumen__linea-cuerpo' }, [
             crear('span', { className: 'checkout-resumen__linea-nombre', texto: `${linea.nombre} × ${linea.cantidad}` }),
-            crear('span', { className: 'checkout-resumen__linea-detalle', texto: linea.detalle }),
+            esCombo ? crearSublistaFragancias(linea.fragancias, { clase: 'resumen-sublista' }) : crear('span', { className: 'checkout-resumen__linea-detalle', texto: linea.detalle }),
           ]),
           crear('span', { className: 'checkout-resumen__linea-total', texto: formatearPesos(linea.totalLinea) }),
         ])
       );
-    }
-
-    resumenTotales.textContent = '';
-    const hayPerfumesSueltos = resultado.lineas.some((l) => l.tipo === 'perfume');
-    resumenTotales.append(
-      crear('div', { className: 'checkout-resumen__fila' }, [
-        crear('dt', { texto: `Productos (${resultado.lineas.reduce((s, l) => s + l.cantidad, 0)})` }),
-        crear('dd', { texto: formatearPesos(resultado.subtotal) }),
-      ])
-    );
-    if (resultado.descuentoActivo && resultado.ahorro > 0 && hayPerfumesSueltos) {
-      resumenTotales.append(
-        crear('div', { className: 'checkout-resumen__fila' }, [
-          crear('dt', { texto: 'Ahorro por descuento' }),
-          crear('dd', { texto: `−${formatearPesos(resultado.ahorro)}` }),
-        ])
-      );
-    }
-    resumenTotales.append(
-      crear('div', { className: 'checkout-resumen__fila' }, [
-        crear('dt', { texto: 'Envío' }),
-        crear('dd', { texto: resultado.envio === 'gratis' ? 'Gratis' : 'Se confirma por WhatsApp' }),
-      ]),
-      crear('div', { className: 'checkout-resumen__fila checkout-resumen__fila--total' }, [
-        crear('dt', { texto: 'Total' }),
-        crear('dd', { texto: formatearPesos(resultado.total) }),
-      ])
-    );
-
-    if (!resultado.descuentoActivo && hayPerfumesSueltos) {
-      resumenAviso.hidden = false;
-      resumenAviso.textContent = '';
-      resumenAviso.append(
-        document.createTextNode(
-          `Agrega ${formatearPesos(resultado.faltaParaMinimo)} más y paga el precio con descuento (ahorras ${formatearPesos(resultado.ahorroPotencial)}) y envío gratis. `
-        ),
-        crear('a', { href: '/catalogo/', texto: 'Seguir comprando' })
-      );
-    } else {
       resumenAviso.hidden = true;
     }
 

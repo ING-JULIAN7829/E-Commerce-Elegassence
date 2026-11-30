@@ -69,7 +69,8 @@ function construirItem(linea, calculada, perfumesPorId, envasesPorId, combosPorI
   const combo = combosPorId.get(linea.comboId);
   return {
     tipo: 'combo',
-    comboId: linea.comboId,
+    comboId: linea.comboId, // estable (p. ej. "trio-esencia"): Sheets agrupa por este valor
+    comboNombre: calculada.nombre, // el nombre que vio la clienta (cambia con la temporada)
     nombre: calculada.nombre,
     cantidad: linea.cantidad,
     fragancias: linea.fragancias.map((perfumeId, indice) => ({

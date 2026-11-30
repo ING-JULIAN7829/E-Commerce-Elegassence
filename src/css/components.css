@@ -416,10 +416,46 @@
 }
 
 .carrito-linea__miniatura {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-sm);
+}
+.carrito-linea--combo {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Sublista de fragancias de un combo (carrito y checkout) */
+.carrito-sublista,
+.resumen-sublista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.carrito-sublista__item,
+.resumen-sublista__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.carrito-sublista__texto,
+.resumen-sublista__texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.carrito-sublista__nombre,
+.resumen-sublista__nombre {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.carrito-sublista__detalle,
+.resumen-sublista__detalle {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-texto-suave);
+}
+.resumen-sublista__detalle {
+  color: color-mix(in srgb, var(--marca-blanco) 75%, transparent);
 }
 
 .carrito-linea__info {

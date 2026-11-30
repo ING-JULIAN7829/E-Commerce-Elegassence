@@ -14,6 +14,7 @@ import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 import { mostrarToast } from './toast.js';
 import { duracionMs } from './motion.js';
+import { crearMiniaturaEnvase, crearSublistaFragancias } from './envase-foto.js';
 
 const SELECTORES_ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled])';
 
@@ -98,7 +99,12 @@ export function iniciarCarritoDesplegable(raiz = document) {
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>';
 
   function renderizarLinea(linea) {
-    const miniatura = crear('div', { className: 'ph carrito-linea__miniatura', 'aria-hidden': 'true' });
+    const esCombo = linea.tipo === 'combo';
+    // Perfume suelto: miniatura del envase elegido (56 px). Combo: cabecera con nombre y precio y,
+    // debajo, sus fragancias con la miniatura de cada envase.
+    const miniatura = esCombo
+      ? null
+      : crearMiniaturaEnvase({ imagen: linea.envase?.imagen, nombre: linea.envase?.nombre ?? '', tamano: linea.tamano, ancho: linea.envase?.ancho, alto: linea.envase?.alto }, 56, 'carrito-linea__miniatura');
 
     const menos = crear('button', { type: 'button', 'aria-label': 'Quitar uno', texto: '−' });
     const valor = crear('span', { className: 'carrito-linea__cantidad-valor', texto: String(linea.cantidad), 'aria-live': 'polite' });
@@ -122,14 +128,14 @@ export function iniciarCarritoDesplegable(raiz = document) {
     botonQuitar.innerHTML = ICONO_QUITAR;
     botonQuitar.addEventListener('click', () => quitar(linea.key));
 
-    return crear('li', { className: 'carrito-linea' }, [
+    return crear('li', { className: `carrito-linea${esCombo ? ' carrito-linea--combo' : ''}` }, [
       miniatura,
       crear('div', { className: 'carrito-linea__info' }, [
         crear('div', { className: 'carrito-linea__cabecera' }, [
           crear('span', { className: 'carrito-linea__nombre', texto: linea.nombre }),
           botonQuitar,
         ]),
-        crear('span', { className: 'carrito-linea__detalle', texto: linea.detalle }),
+        esCombo ? crearSublistaFragancias(linea.fragancias, { clase: 'carrito-sublista' }) : crear('span', { className: 'carrito-linea__detalle', texto: linea.detalle }),
         crear('div', { className: 'carrito-linea__controles' }, [
           grupoCantidad,
           crear('span', { className: 'carrito-linea__total', texto: formatearPesos(linea.totalLinea) }),
