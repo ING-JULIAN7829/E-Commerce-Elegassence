@@ -6,7 +6,7 @@ import {
   crearCarritoVacio,
   agregarLineaPerfume,
   agregarLineaCombo,
-  establecerEnvasesCombo,
+  registrarDatosValidacion,
   establecerCantidad,
   quitarLinea,
   totalUnidades,
@@ -233,29 +233,71 @@ describe('combos con envases (RN-07b)', () => {
   });
 });
 
-describe('establecerEnvasesCombo (RN-07b)', () => {
-  test('guarda los envases, cambia la clave y conserva la cantidad', () => {
-    let carrito = agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], cantidad: 2 });
-    const keyAntes = carrito.lineas[0].key;
-    carrito = establecerEnvasesCombo(carrito, keyAntes, ['e50-1', 'e50-2', 'e50-1']);
-    assert.equal(carrito.lineas.length, 1);
-    assert.notEqual(carrito.lineas[0].key, keyAntes);
-    assert.deepEqual(carrito.lineas[0].envases, ['e50-1', 'e50-2', 'e50-1']);
-    assert.equal(carrito.lineas[0].cantidad, 2);
+describe('validación de respaldo al agregar combos (M08)', () => {
+  const combos = [
+    { id: 'trio-elegante', espacios: [50, 50, 50] },
+    { id: 'trilogia', espacios: [30, 50, 100] },
+  ];
+  const perfumes = ['a', 'b', 'c', 'd'].map((id) => ({ id, disponible: true }));
+  const envases = {
+    30: [{ id: 'e30-1', incluido: true }],
+    50: [{ id: 'e50-1', incluido: true }, { id: 'e50-2', incluido: false }],
+    100: [{ id: 'e100-1', incluido: true }, { id: 'e100-2', incluido: false }],
+  };
+
+  beforeEach(() => registrarDatosValidacion({ combos, perfumes, envases }));
+
+  test('acepta un combo completo, con fragancias distintas y envases del tamaño de cada espacio', () => {
+    const c = agregarLineaCombo(crearCarritoVacio(), { comboId: 'trilogia', fragancias: ['a', 'b', 'c'], envases: ['e30-1', 'e50-2', 'e100-1'] });
+    assert.equal(c.lineas.length, 1);
   });
 
-  test('si ya existe una línea idéntica con esos envases, se fusionan', () => {
-    const base = { comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'] };
-    let carrito = agregarLineaCombo(crearCarritoVacio(), { ...base, envases: ['e50-1', 'e50-1', 'e50-1'], cantidad: 1 });
-    carrito = agregarLineaCombo(carrito, { ...base, cantidad: 1 });
-    const pendiente = carrito.lineas.find((l) => l.envases.length === 0);
-    carrito = establecerEnvasesCombo(carrito, pendiente.key, ['e50-1', 'e50-1', 'e50-1']);
-    assert.equal(carrito.lineas.length, 1);
-    assert.equal(carrito.lineas[0].cantidad, 2);
+  test('rechaza un combo incompleto (faltan fragancias)', () => {
+    assert.throws(() => agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', 'b'] }), /incompleto/);
+    assert.throws(() => agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', null, 'c'] }), /incompleto/);
   });
 
-  test('una clave inexistente no cambia el carrito', () => {
-    const carrito = agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a'], cantidad: 1 });
-    assert.deepEqual(establecerEnvasesCombo(carrito, 'no-existe', ['e50-1']), carrito);
+  test('rechaza fragancias repetidas', () => {
+    assert.throws(() => agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', 'a', 'b'] }), /repetidas/);
+  });
+
+  test('rechaza un envase que no corresponde al tamaño del espacio', () => {
+    assert.throws(
+      () => agregarLineaCombo(crearCarritoVacio(), { comboId: 'trilogia', fragancias: ['a', 'b', 'c'], envases: ['e100-1', 'e50-1', 'e100-1'] }),
+      /envase-invalido/
+    );
+  });
+
+  test('rechaza un combo que no existe o un perfume que no existe', () => {
+    assert.throws(() => agregarLineaCombo(crearCarritoVacio(), { comboId: 'fantasma', fragancias: ['a'] }), /combo-inexistente/);
+    assert.throws(() => agregarLineaCombo(crearCarritoVacio(), { comboId: 'trio-elegante', fragancias: ['a', 'b', 'zzz'] }), /perfume-invalido/);
+  });
+});
+
+describe('depurarCarrito con combos (M08, M09)', () => {
+  const combos = [{ id: 'trio-elegante', espacios: [50, 50, 50] }];
+  const perfumes = ['a', 'b', 'c'].map((id) => ({ id, disponible: true }));
+  const envases = { 50: [{ id: 'e50-1', incluido: true }, { id: 'e50-2', incluido: false }] };
+  const linea = (extra) => ({ tipo: 'combo', comboId: 'trio-elegante', fragancias: ['a', 'b', 'c'], envases: [], cantidad: 1, key: 'k', ...extra });
+
+  test('descarta los combos inválidos y los cuenta aparte', () => {
+    const carrito = { lineas: [linea({ fragancias: ['a', 'b'] }), linea({ fragancias: ['a', 'a', 'b'] }), linea({ key: 'ok' })] };
+    const r = depurarCarrito(carrito, perfumes, { combos, envases });
+    assert.equal(r.combosDescartados.length, 2);
+    assert.equal(r.carrito.lineas.length, 1);
+    assert.equal(r.cambio, true);
+  });
+
+  test('migra un combo viejo sin envases asignándole el incluido de cada tamaño, sin descartarlo', () => {
+    const r = depurarCarrito({ lineas: [linea()] }, perfumes, { combos, envases });
+    assert.equal(r.combosDescartados.length, 0);
+    assert.deepEqual(r.carrito.lineas[0].envases, ['e50-1', 'e50-1', 'e50-1']);
+    assert.ok(r.carrito.lineas[0].key.endsWith(':e50-1,e50-1,e50-1'));
+  });
+
+  test('un carrito sano no cambia', () => {
+    const sano = linea({ envases: ['e50-1', 'e50-2', 'e50-1'] });
+    const r = depurarCarrito({ lineas: [sano] }, perfumes, { combos, envases });
+    assert.equal(r.cambio, false);
   });
 });

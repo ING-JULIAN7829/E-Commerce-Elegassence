@@ -1,6 +1,7 @@
 // Carrito: identidad de líneas, fusión, límites y persistencia (RN-09). Funciones puras sobre
 // un objeto `{ lineas: [...] }`, salvo guardarCarrito/cargarCarrito/escucharCambiosEntrePestanas,
 // que tocan `localStorage`/`window` con try/catch (00-constitucion.md §2).
+import { validarLineaCombo, envasesIncluidosCombo } from './pricing.js';
 
 const CLAVE_CARRITO = 'eg_cart_v1';
 const CANTIDAD_MINIMA = 1;
@@ -18,6 +19,15 @@ export function idLineaPerfume(perfumeId, tamano, envaseId) {
 export function idLineaCombo(comboId, fragancias, envases = []) {
   const base = `combo:${comboId}:${fragancias.join(',')}`;
   return envases.length > 0 ? `${base}:${envases.join(',')}` : base;
+}
+
+// Datos de referencia con los que se valida cada combo que entra al carrito. Los registra
+// `cargarDatosTienda` (core/config.js) al cargar; sin ellos solo se revisan faltantes y repetidas.
+let datosDeValidacion = {};
+
+/** Registra los datos (combos, perfumes, envases) que usa `agregarLineaCombo` para validar. */
+export function registrarDatosValidacion(datos) {
+  datosDeValidacion = { combos: datos?.combos, perfumes: datos?.perfumes, envases: datos?.envases };
 }
 
 export function crearCarritoVacio() {
@@ -46,6 +56,10 @@ export function agregarLineaPerfume(carrito, { perfumeId, tamano, envaseId, cant
  * (opcional) trae un id de envase por espacio, en el mismo orden.
  */
 export function agregarLineaCombo(carrito, { comboId, fragancias, envases = [], cantidad = 1 }, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
+  // Validación de respaldo (M08): rechaza un combo incompleto, con fragancias repetidas o con un envase
+  // que no corresponde al tamaño del espacio, aunque se llame directo desde la consola.
+  const validacion = validarLineaCombo({ comboId, fragancias, envases }, datosDeValidacion);
+  if (!validacion.valido) throw new Error(`Combo inválido (${validacion.motivo}): no se agregó al carrito.`);
   const key = idLineaCombo(comboId, fragancias, envases);
   return agregarLinea(carrito, { key, tipo: 'combo', comboId, fragancias: [...fragancias], envases: [...envases], cantidad }, maxCantidad);
 }
@@ -67,21 +81,43 @@ export function totalUnidades(carrito) {
 }
 
 /**
- * Descarta líneas de perfumes que ya no existen o no están disponibles (RN-09).
+ * Revisa el carrito al cargarlo (RN-09, M08, M09):
+ * - descarta perfumes que ya no existen o no están disponibles;
+ * - descarta combos inválidos (incompletos, con fragancias repetidas o con un envase que no es del tamaño);
+ * - a los combos viejos sin envases les asigna el envase incluido de cada tamaño (sin avisar).
  * @param {{lineas: any[]}} carrito
  * @param {any[]} perfumes Lista completa de perfumes (perfumes.json).
- * @returns {{carrito: {lineas: any[]}, descartadas: any[]}}
+ * @param {{combos?: any[], envases?: Record<string, any[]>}} [datos] Con ellos también se revisan los combos.
+ * @returns {{carrito: {lineas: any[]}, descartadas: any[], combosDescartados: any[], cambio: boolean}}
  */
-export function depurarCarrito(carrito, perfumes) {
+export function depurarCarrito(carrito, perfumes, datos = {}) {
   const disponibles = new Set(perfumes.filter((p) => p.disponible !== false).map((p) => p.id));
   const descartadas = [];
-  const lineas = carrito.lineas.filter((linea) => {
-    if (linea.tipo !== 'perfume') return true;
-    const ok = disponibles.has(linea.perfumeId);
-    if (!ok) descartadas.push(linea);
-    return ok;
-  });
-  return { carrito: { lineas }, descartadas };
+  const combosDescartados = [];
+  let cambio = false;
+  const lineas = [];
+  for (const linea of carrito.lineas) {
+    if (linea.tipo === 'perfume') {
+      if (disponibles.has(linea.perfumeId)) lineas.push(linea);
+      else descartadas.push(linea);
+      continue;
+    }
+    if (!datos.combos) {
+      lineas.push(linea);
+      continue;
+    }
+    const combo = datos.combos.find((c) => c.id === linea.comboId);
+    // Un carrito viejo puede traer el combo sin envases: se completan con el incluido de cada tamaño.
+    let revisada = linea;
+    if (combo && datos.envases && (linea.envases ?? []).length !== combo.espacios.length) {
+      const envases = envasesIncluidosCombo(combo, datos.envases);
+      revisada = { ...linea, envases, key: idLineaCombo(linea.comboId, linea.fragancias, envases) };
+      cambio = true;
+    }
+    if (validarLineaCombo(revisada, { combos: datos.combos, perfumes, envases: datos.envases }).valido) lineas.push(revisada);
+    else combosDescartados.push(linea);
+  }
+  return { carrito: { lineas }, descartadas, combosDescartados, cambio: cambio || descartadas.length > 0 || combosDescartados.length > 0 };
 }
 
 function serializar(carrito) {
@@ -130,25 +166,4 @@ export function escucharCambiosEntrePestanas(alCambiar) {
   };
   window.addEventListener('storage', manejador);
   return () => window.removeEventListener('storage', manejador);
-}
-
-/**
- * Guarda los envases elegidos de una línea de combo (página "Completar combo", RN-07b).
- * La identidad de la línea cambia (incluye los envases), así que se vuelve a calcular la clave y,
- * si ya existe otra línea idéntica, se fusionan sumando cantidad.
- */
-export function establecerEnvasesCombo(carrito, key, envases, maxCantidad = CANTIDAD_MAXIMA_POR_DEFECTO) {
-  const objetivo = carrito.lineas.find((linea) => linea.key === key && linea.tipo === 'combo');
-  if (!objetivo) return carrito;
-  const sinObjetivo = { lineas: carrito.lineas.filter((linea) => linea !== objetivo) };
-  return agregarLineaCombo(
-    sinObjetivo,
-    { comboId: objetivo.comboId, fragancias: objetivo.fragancias, envases, cantidad: objetivo.cantidad },
-    maxCantidad
-  );
-}
-
-/** URL de la página "Completar combo" para una línea del carrito. */
-export function urlCompletarCombo(key) {
-  return `/completar-combo/?linea=${encodeURIComponent(key)}`;
 }

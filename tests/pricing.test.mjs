@@ -12,7 +12,8 @@ import {
   validarSeleccionCombo,
   resolverEnvasesCombo,
   calcularSobrecostoCombo,
-  envasesPendientesCombo,
+  validarLineaCombo,
+  envasesIncluidosCombo,
 } from '../src/js/core/pricing.js';
 import { listaDeCombos } from '../src/js/core/combos.js';
 
@@ -327,49 +328,43 @@ describe('combos con envase por fragancia o igual para todas (RN-07b)', () => {
   });
 });
 
-describe('combo incompleto: falta elegir envases (RN-07b)', () => {
+describe('envases de un combo (M08, M09): el incluido va por defecto', () => {
   const trio = combos.find((c) => c.id === 'trio-elegante'); // 3 × 50 ml (2 envases posibles)
-  const treinta = combos.find((c) => c.id === 'trio-esencia'); // 3 × 30 ml (1 envase)
   const trilogia = combos.find((c) => c.id === 'trilogia-elegassence'); // 30 + 50 + 100
   const fr = (combo) => combo.espacios.map((_, i) => perfumes[i].id);
   const linea = (combo, extra = {}) => ({ key: `k-${combo.id}`, tipo: 'combo', comboId: combo.id, fragancias: fr(combo), cantidad: 1, ...extra });
 
-  test('sin envases elegidos, todos los espacios de un combo quedan pendientes', () => {
-    assert.deepEqual(envasesPendientesCombo(trio, [], envases), [0, 1, 2]);
-    assert.deepEqual(envasesPendientesCombo(trilogia, undefined, envases), [0, 1, 2]);
+  test('envasesIncluidosCombo da el envase incluido de cada espacio', () => {
+    assert.deepEqual(envasesIncluidosCombo(trilogia, envases), [envases['30'][0].id, envases['50'][0].id, envases['100'][0].id]);
   });
 
-  test('un combo de solo 30 ml (un único envase) también exige elegir el envase de cada fragancia', () => {
-    assert.deepEqual(envasesPendientesCombo(treinta, [], envases), [0, 1, 2]);
-    assert.deepEqual(envasesPendientesCombo(treinta, Array(3).fill(envases['30'][0].id), envases), []);
+  test('sin envases elegidos, el carrito usa el incluido y no marca nada como pendiente', () => {
+    const r = calcularCarrito([linea(trio)], 'bogota', datos);
+    assert.equal(r.combosIncompletos, undefined);
+    assert.equal(r.lineas[0].incompleto, undefined);
+    assert.ok(r.lineas[0].fragancias.every((f) => f.envaseId === envases['50'][0].id));
   });
 
-  test('con todos los envases elegidos ya no hay pendientes', () => {
-    assert.deepEqual(envasesPendientesCombo(trio, [envases['50'][0].id, envases['50'][1].id, envases['50'][0].id], envases), []);
-  });
-
-  test('un id de otro tamaño no cuenta como elegido', () => {
-    assert.deepEqual(envasesPendientesCombo(trio, [envases['100'][0].id, envases['50'][0].id, envases['50'][0].id], envases), [0]);
-  });
-
-  test('calcularCarrito marca la línea incompleta y la lista en combosIncompletos', () => {
-    const r = calcularCarrito([linea(trio), linea(treinta)], 'bogota', datos);
-    assert.deepEqual(r.combosIncompletos, [`k-${trio.id}`, `k-${treinta.id}`]);
-    assert.equal(r.lineas[0].incompleto, true);
-    assert.equal(r.lineas[0].pendientes, 3);
-    assert.equal(r.lineas[1].incompleto, true);
-  });
-
-  test('el detalle no nombra ningún envase mientras el cliente no lo haya elegido', () => {
-    const r = calcularCarrito([linea(treinta), linea(trio)], 'bogota', datos);
-    assert.ok(!r.lineas[0].detalle.includes('('));
-    assert.ok(!r.lineas[1].detalle.includes('('));
-  });
-
-  test('completo: el detalle nombra el envase elegido y combosIncompletos queda vacío', () => {
+  test('con el envase elegido, el detalle y la sublista lo nombran', () => {
     const e = [envases['50'][1].id, envases['50'][1].id, envases['50'][1].id];
     const r = calcularCarrito([linea(trio, { envases: e })], 'bogota', datos);
-    assert.deepEqual(r.combosIncompletos, []);
     assert.ok(r.lineas[0].detalle.includes(`(${envases['50'][1].nombre})`));
+    assert.equal(r.lineas[0].fragancias[0].tamano, 50);
+  });
+});
+
+describe('validarLineaCombo (M08)', () => {
+  const trio = combos.find((c) => c.id === 'trio-elegante');
+  const completos = { combos, perfumes, envases };
+  const base = { comboId: trio.id, fragancias: [perfumes[0].id, perfumes[1].id, perfumes[2].id] };
+
+  test('válida: completa, distintas y con envases de su tamaño', () => {
+    assert.deepEqual(validarLineaCombo({ ...base, envases: envasesIncluidosCombo(trio, envases) }, completos), { valido: true });
+  });
+  test('incompleta, repetidas, combo inexistente y envase de otro tamaño', () => {
+    assert.equal(validarLineaCombo({ ...base, fragancias: [perfumes[0].id] }, completos).motivo, 'incompleto');
+    assert.equal(validarLineaCombo({ ...base, fragancias: [perfumes[0].id, perfumes[0].id, perfumes[1].id] }, completos).motivo, 'repetidas');
+    assert.equal(validarLineaCombo({ ...base, comboId: 'fantasma' }, completos).motivo, 'combo-inexistente');
+    assert.equal(validarLineaCombo({ ...base, envases: [envases['100'][0].id, envases['50'][0].id, envases['50'][0].id] }, completos).motivo, 'envase-invalido');
   });
 });

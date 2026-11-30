@@ -26,21 +26,6 @@ export function resolverEnvasesCombo(combo, envasesElegidos, envases) {
   });
 }
 
-/**
- * Espacios de un combo a los que aún les falta elegir envase (RN-07b): TODOS los que no traen un
- * id válido de su tamaño, incluso los de 30 ml (un solo envase posible): el cliente debe elegirlo
- * de forma explícita. Devuelve los índices de espacio; vacío = combo completo.
- */
-export function envasesPendientesCombo(combo, envasesElegidos, envases) {
-  const pendientes = [];
-  combo.espacios.forEach((tamano, i) => {
-    const disponibles = envases[String(tamano)] ?? [];
-    if (disponibles.length === 0) return;
-    if (!disponibles.some((e) => e.id === envasesElegidos?.[i])) pendientes.push(i);
-  });
-  return pendientes;
-}
-
 /** Suma de sobrecostos de los envases elegidos de un combo (nunca lleva descuento). */
 export function calcularSobrecostoCombo(combo, envasesElegidos, envases) {
   return resolverEnvasesCombo(combo, envasesElegidos, envases).reduce((suma, e) => suma + e.sobrecosto, 0);
@@ -80,7 +65,6 @@ export function calcularCarrito(items, zona, datos) {
   const descuentoActivo = referencia >= minimo;
 
   let deltaSueltos = 0;
-  const combosIncompletos = []; // claves de líneas de combo a las que aún les faltan envases (RN-07b)
   const lineas = preparadas.map(({ item, envase, precios, sobrecosto, combo, envasesCombo }) => {
     if (item.tipo === 'perfume') {
       const perfume = perfumesPorId.get(item.perfumeId);
@@ -102,21 +86,23 @@ export function calcularCarrito(items, zona, datos) {
         tachadoUnitario,
       };
     }
-    // El envase se nombra solo donde el cliente ya lo eligió.
-    const pendientes = envasesPendientesCombo(combo, item.envases, envases);
-    const nombresFragancias = item.fragancias.map((id, i) => {
-      const nombre = perfumesPorId.get(id)?.nombre ?? id;
-      const elegido = envasesCombo[i]?.nombre && !pendientes.includes(i);
-      return elegido ? `${nombre} (${envasesCombo[i].nombre})` : nombre;
-    });
-    if (pendientes.length > 0) combosIncompletos.push(item.key);
+    // M08/M09: el envase se elige dentro del armador (el incluido va preseleccionado), así que toda
+    // línea de combo ya trae su envase; si faltara alguno se usa el incluido de su tamaño.
+    const fragancias = item.fragancias.map((id, i) => ({
+      perfumeId: id,
+      nombre: perfumesPorId.get(id)?.nombre ?? id,
+      tamano: combo.espacios[i],
+      envaseId: envasesCombo[i]?.id ?? '',
+      envaseNombre: envasesCombo[i]?.nombre ?? '',
+      sobrecosto: envasesCombo[i]?.sobrecosto ?? 0,
+    }));
     return {
       key: item.key,
       tipo: 'combo',
+      comboId: combo.id,
       nombre: nombreCombo(combo),
-      detalle: nombresFragancias.join(', '),
-      incompleto: pendientes.length > 0,
-      pendientes: pendientes.length,
+      detalle: fragancias.map((f) => `${f.nombre} (${f.envaseNombre})`).join(', '),
+      fragancias,
       cantidad: item.cantidad,
       precioUnitario: combo.precio,
       sobrecosto,
@@ -140,7 +126,6 @@ export function calcularCarrito(items, zona, datos) {
     referencia,
     descuentoActivo,
     lineas,
-    combosIncompletos,
     subtotal,
     ahorro,
     ahorroPotencial,
@@ -239,4 +224,44 @@ export function validarSeleccionCombo(seleccion) {
     return { valido: false, tipo: 'repetidas', indices: [...indicesRepetidos].sort((a, b) => a - b) };
   }
   return { valido: true };
+}
+
+
+/**
+ * Validación de una línea de combo (M08), la misma en la interfaz, al agregar al carrito y al cargar el
+ * carrito o el checkout: completa (una fragancia por espacio), sin repetidas, con perfumes que existen y están
+ * disponibles y, si trae envases, uno por espacio y del tamaño de ese espacio.
+ * @param {{comboId: string, fragancias: Array<string|null>, envases?: string[]}} linea
+ * @param {{combos?: any[], perfumes?: any[], envases?: Record<string, any[]>}} [datos] Sin `combos`, solo se
+ *   revisan las reglas que no necesitan datos (faltantes y repetidas).
+ * @returns {{valido: true} | {valido: false, motivo: 'combo-inexistente'|'incompleto'|'repetidas'|'perfume-invalido'|'envase-invalido'}}
+ */
+export function validarLineaCombo(linea, datos = {}) {
+  const fragancias = linea.fragancias ?? [];
+  const combo = datos.combos?.find((c) => c.id === linea.comboId);
+  if (datos.combos && !combo) return { valido: false, motivo: 'combo-inexistente' };
+  if (combo && fragancias.length !== combo.espacios.length) return { valido: false, motivo: 'incompleto' };
+  const seleccion = validarSeleccionCombo(fragancias);
+  if (!seleccion.valido) return { valido: false, motivo: seleccion.tipo === 'faltantes' ? 'incompleto' : 'repetidas' };
+  if (datos.perfumes) {
+    const disponibles = new Set(datos.perfumes.filter((p) => p.disponible !== false).map((p) => p.id));
+    if (!fragancias.every((id) => disponibles.has(id))) return { valido: false, motivo: 'perfume-invalido' };
+  }
+  const envasesElegidos = linea.envases ?? [];
+  if (envasesElegidos.length > 0) {
+    if (combo && envasesElegidos.length !== combo.espacios.length) return { valido: false, motivo: 'envase-invalido' };
+    if (combo && datos.envases) {
+      const coincidenConElTamano = combo.espacios.every((tamano, i) => (datos.envases[String(tamano)] ?? []).some((e) => e.id === envasesElegidos[i]));
+      if (!coincidenConElTamano) return { valido: false, motivo: 'envase-invalido' };
+    }
+  }
+  return { valido: true };
+}
+
+/** Envase incluido de cada espacio de un combo (el que va preseleccionado en el armador y en carritos viejos). */
+export function envasesIncluidosCombo(combo, envases) {
+  return combo.espacios.map((tamano) => {
+    const disponibles = envases[String(tamano)] ?? [];
+    return (disponibles.find((e) => e.incluido) ?? disponibles[0])?.id ?? '';
+  });
 }

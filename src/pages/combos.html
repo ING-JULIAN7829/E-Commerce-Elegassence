@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#231F20">
-<title>Combos de perfumes · Elegassence</title>
-<meta name="description" content="Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.">
+<title>Combos de perfumes: {{combos.nombresLista}} · Elegassence</title>
+<meta name="description" content="Siete combos con fragancias distintas: {{combos.nombresLista}}. Elige uno, escoge tus fragancias y agrégalo al carrito.">
 <link rel="canonical" href="{{config.siteUrl}}/combos/">
 <meta property="og:title" content="Combos de perfumes · Elegassence">
-<meta property="og:description" content="Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.">
+<meta property="og:description" content="Siete combos con fragancias distintas: {{combos.nombresLista}}. Elige uno, escoge tus fragancias y agrégalo al carrito.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{config.siteUrl}}/combos/">
 <meta property="og:locale" content="es_CO">
@@ -26,51 +26,43 @@
     <p class="combos-cabecera__subtitulo">Siete combos con fragancias distintas. Elige uno, escoge tus fragancias y agrégalo al carrito.</p>
   </section>
 
-  <div class="combos-chips" role="group" aria-label="Filtrar combos por composición" data-chips>
-    <button type="button" class="combos-chip" aria-pressed="true" data-chip="todos">Todos</button>
-    <button type="button" class="combos-chip" aria-pressed="false" data-chip="30">30 ml</button>
-    <button type="button" class="combos-chip" aria-pressed="false" data-chip="50">50 ml</button>
-    <button type="button" class="combos-chip" aria-pressed="false" data-chip="100">100 ml</button>
-    <button type="button" class="combos-chip" aria-pressed="false" data-chip="mezcla">Mezcla de tamaños</button>
-  </div>
-
-  <div class="combos-layout">
-    <div class="combos-grid" data-grid data-reveal-stagger>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
-      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true">
-        <div class="combo-tarjeta__imagen"><div class="ph"></div></div>
-        <div class="combo-tarjeta__cuerpo"></div>
-      </article>
+  <!-- Paso 1: elegir combo -->
+  <section class="combos-paso1" aria-label="Elige tu combo" data-paso1>
+    <div class="combos-grid" data-grid>
+      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true"><div class="foto-producto combo-tarjeta__imagen"></div><div class="combo-tarjeta__cuerpo"></div></article>
+      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true"><div class="foto-producto combo-tarjeta__imagen"></div><div class="combo-tarjeta__cuerpo"></div></article>
+      <article class="combo-tarjeta combo-tarjeta--esqueleto" aria-hidden="true"><div class="foto-producto combo-tarjeta__imagen"></div><div class="combo-tarjeta__cuerpo"></div></article>
     </div>
+  </section>
 
-    <aside class="combos-panel" aria-labelledby="t-arma" data-panel>
-      <h2 id="t-arma" class="combos-panel__titulo">Arma tu combo</h2>
-      <div data-panel-cuerpo></div>
-    </aside>
-  </div>
+  <!-- Paso 2: armar el combo (se muestra al tocar "Armar este combo") -->
+  <section class="armador" aria-label="Arma tu combo" hidden data-armador>
+    <div class="armador__arriba">
+      <button type="button" class="armador__volver" data-cambiar-combo>← Cambiar combo</button>
+      <p class="armador__retomado" role="status" hidden data-retomado>Retomamos tu combo. <button type="button" data-empezar-de-nuevo>Empezar de nuevo</button></p>
+    </div>
+    <div class="armador__cabecera" data-armador-cabecera></div>
+    <div class="armador__layout">
+      <div class="armador__lista">
+        <div class="armador__buscador">
+          <label class="sr-solo" for="armador-buscar">Buscar fragancia</label>
+          <input type="search" id="armador-buscar" placeholder="Busca por perfume o marca" autocomplete="off" data-buscar>
+        </div>
+        <div class="armador__filtros" role="group" aria-label="Filtros rápidos" data-filtros></div>
+        <p class="armador__conteo" aria-live="polite" data-conteo></p>
+        <ul class="armador__fragancias" data-fragancias></ul>
+      </div>
+      <aside class="armador__panel" id="armador-panel" aria-labelledby="armador-panel-titulo" data-panel>
+        <div class="armador__panel-cabecera">
+          <h2 class="armador__panel-titulo" id="armador-panel-titulo" tabindex="-1">Tu combo</h2>
+          <button type="button" class="armador__cerrar" aria-label="Cerrar" data-cerrar-hoja>✕</button>
+        </div>
+        <div class="armador__panel-cuerpo" data-panel-cuerpo></div>
+      </aside>
+    </div>
+  </section>
+  <div class="armador__barra" hidden data-barra><button type="button" class="armador__barra-boton" aria-controls="armador-panel" aria-expanded="false" data-barra-boton></button></div>
+  <div class="armador__velo" hidden data-velo></div>
 </main>
 <!-- include:footer -->
 <script type="module" src="/js/pages/combos.js"></script>

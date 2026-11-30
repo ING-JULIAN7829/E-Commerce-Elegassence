@@ -9,7 +9,7 @@ function marcar(foto) {
   if (foto.classList.contains('cargada') || foto.dataset.skeletonListo) return;
   foto.dataset.skeletonListo = '1';
   const img = foto.querySelector('img');
-  if (!img) return;
+  if (!img) return foto.classList.add('cargada'); // marcador sin imagen: sin brillo
   const listo = () => foto.classList.add('cargada');
   if (img.complete) return listo();
   img.addEventListener('load', listo, { once: true });

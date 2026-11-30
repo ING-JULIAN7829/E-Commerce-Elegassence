@@ -2,7 +2,7 @@
 // validación y el flujo de envío (CK-05).
 import { cargarDatosTienda } from '../core/config.js';
 import { obtenerZona, establecerZona } from '../core/zone.js';
-import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito, urlCompletarCombo } from '../core/cart.js';
+import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
 import { construirPedido, normalizarCelular, generarPedidoId } from '../integrations/order.js';
@@ -102,11 +102,11 @@ export function iniciarCheckout(raiz = document) {
   }
 
   cargarDatosTienda().then((datos) => {
-    const { carrito, descartadas } = depurarCarrito(cargarCarrito(), datos.perfumes);
-    if (descartadas.length > 0) {
-      guardarCarrito(carrito);
-      mostrarToast('Quitamos del carrito un perfume que ya no está disponible');
-    }
+    // Se revisa otra vez el carrito: perfumes que ya no están y combos inválidos (M08).
+    const { carrito, descartadas, combosDescartados, cambio } = depurarCarrito(cargarCarrito(), datos.perfumes, datos);
+    if (cambio) guardarCarrito(carrito);
+    if (combosDescartados.length > 0) mostrarToast('Revisamos tu carrito: quitamos un combo incompleto');
+    else if (descartadas.length > 0) mostrarToast('Quitamos del carrito un perfume que ya no está disponible');
 
     // El carrito tenía líneas, pero todas resultaron inválidas al depurar: también vacío.
     if (carrito.lineas.length === 0) {
@@ -203,12 +203,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
           crear('span', {}, [
             crear('span', { className: 'checkout-resumen__linea-nombre', texto: `${linea.nombre} × ${linea.cantidad}` }),
             crear('span', { className: 'checkout-resumen__linea-detalle', texto: linea.detalle }),
-            linea.incompleto
-              ? crear('span', { className: 'checkout-resumen__pendiente' }, [
-                  document.createTextNode('Falta elegir el envase de cada fragancia. '),
-                  crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
-                ])
-              : null,
           ]),
           crear('span', { className: 'checkout-resumen__linea-total', texto: formatearPesos(linea.totalLinea) }),
         ])
@@ -257,24 +251,11 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
 
     barraFijaTotal.textContent = `Total ${formatearPesos(resultado.total)}`;
 
-    // Combos sin envases (RN-07b): se bloquea finalizar y se explica cómo completarlos.
-    const incompletos = resultado.combosIncompletos;
-    const bloqueo = raiz.querySelector('[data-resumen-bloqueo]');
-    if (bloqueo) {
-      bloqueo.hidden = incompletos.length === 0;
-      bloqueo.textContent = '';
-      if (incompletos.length > 0) {
-        bloqueo.append(
-          document.createTextNode('Completa el detalle de tu combo (envase de cada fragancia) para finalizar. '),
-          crear('a', { href: urlCompletarCombo(incompletos[0]), texto: 'Completar combo' })
-        );
-      }
-    }
-    botonConfirmar.disabled = incompletos.length > 0;
-    // En móvil, la barra fija no puede finalizar: su botón pasa a llevar a "Completar combo".
+    // Con M08 el envase de cada fragancia ya se eligió en el armador: nada bloquea "Confirmar pedido".
+    botonConfirmar.disabled = false;
     if (botonConfirmarFijo) {
       botonConfirmarFijo.disabled = false;
-      botonConfirmarFijo.textContent = incompletos.length > 0 ? 'Completar combo' : 'Confirmar pedido';
+      botonConfirmarFijo.textContent = 'Confirmar pedido';
     }
   }
 
@@ -404,12 +385,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       return;
     }
 
-    // RN-07b: no se finaliza con combos a los que les faltan envases.
-    const pendientes = obtenerResultado().combosIncompletos;
-    if (pendientes.length > 0) {
-      window.location.assign(urlCompletarCombo(pendientes[0]));
-      return;
-    }
     if (!validarTodo()) return;
 
     botonConfirmar.disabled = true;

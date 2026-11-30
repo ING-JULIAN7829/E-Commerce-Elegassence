@@ -414,9 +414,6 @@
   border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
-.carrito-linea--pendiente {
-  box-shadow: inset 0 0 0 1.5px var(--error);
-}
 
 .carrito-linea__miniatura {
   width: 100%;
@@ -570,12 +567,6 @@
   color: var(--muted);
 }
 
-.carrito-panel__bloqueo {
-  margin: 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--error);
-}
 
 .carrito-panel__vacio {
   display: flex;
@@ -865,27 +856,6 @@
   color: var(--muted);
 }
 
-/* Estado "falta elegir envases" en el carrito y el checkout. */
-.carrito-linea__pendiente,
-.checkout-resumen__pendiente {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--error);
-}
-.carrito-linea__pendiente a,
-.checkout-resumen__pendiente a {
-  color: inherit;
-  text-decoration: underline;
-}
-.checkout-resumen__pendiente {
-  color: var(--color-error-oscuro);
-}
-.carrito-panel__bloqueo {
-  margin: 0;
-  font-size: 13px;
-  color: var(--error);
-}
 .boton[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;

@@ -236,6 +236,7 @@ function revisarPesosDeImagenes() {
 
 // "ahorra hasta N%": se calcula desde combos.json y los precios (nunca se escribe a mano).
 let AHORRO_MAXIMO_COMBOS = 0;
+let NOMBRES_COMBOS = ''; // nombres visibles hoy (M11); la página los vuelve a calcular en el navegador
 
 function construirContexto(config, nombrePagina) {
   const activa = NAV_POR_PAGINA[nombrePagina];
@@ -245,7 +246,7 @@ function construirContexto(config, nombrePagina) {
     config,
     nav: { inicio: atributoActivo('inicio'), catalogo: atributoActivo('catalogo'), combos: atributoActivo('combos') },
     inicio: { jsonLd: nombrePagina === 'index' ? construirJSONLDOrganizacion(config) : '' },
-    combos: { ahorroMaximo: String(AHORRO_MAXIMO_COMBOS) },
+    combos: { ahorroMaximo: String(AHORRO_MAXIMO_COMBOS), nombresLista: NOMBRES_COMBOS },
   };
 }
 
@@ -686,6 +687,7 @@ function revisarVariantesDeImagenes() {
 export function build() {
   const datos = validarDatosOFallar();
   AHORRO_MAXIMO_COMBOS = calcularAhorroMaximoCombos(listaDeCombos(datos.combos), datos.config);
+  NOMBRES_COMBOS = listaDeCombos(datos.combos).map((c) => nombreCombo(c)).join(', ');
   // Los mensajes del banner pueden usar {ahorroMaximoCombos}; se reemplaza antes de generar páginas.
   datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => ({
     ...m,

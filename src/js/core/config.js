@@ -2,6 +2,7 @@
 // El resto del código nunca duplica estos números; los lee de aquí.
 import { fijarVersionImagenes } from './imagen.js';
 import { listaDeCombos } from './combos.js';
+import { registrarDatosValidacion } from './cart.js';
 
 const promesasPorRuta = new Map();
 
@@ -33,13 +34,10 @@ export function cargarConfig() {
 
 export function cargarDatosTienda() {
   return Promise.all([cargarJSON(RUTA_PERFUMES), cargarJSON(RUTA_COMBOS), cargarJSON(RUTA_ENVASES), cargarConfig()]).then(
-    ([perfumes, combosArchivo, envases, config]) => ({
-      perfumes,
-      combos: listaDeCombos(combosArchivo),
-      temporada: combosArchivo.temporada ?? null,
-      reglaCombos: combosArchivo.regla ?? '',
-      envases,
-      config,
-    })
+    ([perfumes, combosArchivo, envases, config]) => {
+      const combos = listaDeCombos(combosArchivo);
+      registrarDatosValidacion({ combos, perfumes, envases }); // el carrito valida con estos datos (M08)
+      return { perfumes, combos, temporada: combosArchivo.temporada ?? null, reglaCombos: combosArchivo.regla ?? '', envases, config };
+    }
   );
 }

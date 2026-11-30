@@ -9,7 +9,6 @@ import {
   establecerCantidad,
   quitarLinea,
   escucharCambiosEntrePestanas,
-  urlCompletarCombo,
 } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
 import { formatearPesos } from '../core/format.js';
@@ -52,12 +51,14 @@ export function iniciarCarritoDesplegable(raiz = document) {
   cargarDatosTienda()
     .then((datos) => {
       datosTienda = datos;
-      const { carrito, descartadas } = depurarCarrito(cargarCarrito(), datos.perfumes);
-      if (descartadas.length > 0) {
+      // Al cargar se revisa el carrito: se descartan perfumes que ya no están y combos inválidos (M08).
+      const { carrito, descartadas, combosDescartados, cambio } = depurarCarrito(cargarCarrito(), datos.perfumes, datos);
+      if (cambio) {
         guardarCarrito(carrito);
         document.dispatchEvent(new CustomEvent('eg:cart-changed'));
-        mostrarToast('Quitamos del carrito un perfume que ya no está disponible');
       }
+      if (combosDescartados.length > 0) mostrarToast('Revisamos tu carrito: quitamos un combo incompleto');
+      else if (descartadas.length > 0) mostrarToast('Quitamos del carrito un perfume que ya no está disponible');
       renderizar();
     })
     .catch(() => {});
@@ -121,7 +122,7 @@ export function iniciarCarritoDesplegable(raiz = document) {
     botonQuitar.innerHTML = ICONO_QUITAR;
     botonQuitar.addEventListener('click', () => quitar(linea.key));
 
-    return crear('li', { className: `carrito-linea${linea.incompleto ? ' carrito-linea--pendiente' : ''}` }, [
+    return crear('li', { className: 'carrito-linea' }, [
       miniatura,
       crear('div', { className: 'carrito-linea__info' }, [
         crear('div', { className: 'carrito-linea__cabecera' }, [
@@ -129,12 +130,6 @@ export function iniciarCarritoDesplegable(raiz = document) {
           botonQuitar,
         ]),
         crear('span', { className: 'carrito-linea__detalle', texto: linea.detalle }),
-        linea.incompleto
-          ? crear('span', { className: 'carrito-linea__pendiente' }, [
-              document.createTextNode('Falta elegir el envase de cada fragancia. '),
-              crear('a', { href: urlCompletarCombo(linea.key), texto: 'Completar combo' }),
-            ])
-          : null,
         crear('div', { className: 'carrito-linea__controles' }, [
           grupoCantidad,
           crear('span', { className: 'carrito-linea__total', texto: formatearPesos(linea.totalLinea) }),
@@ -150,40 +145,17 @@ export function iniciarCarritoDesplegable(raiz = document) {
   }
 
   // Pie fijo del carrito: subtotal, nota de envío y botones. El destino y el costo del envío se
-  // confirman en el checkout. Con combos sin envases elegidos no se puede finalizar (RN-07b):
-  // botón bloqueado, aviso y enlace a la página "Completar combo".
+  // confirman en el checkout. Con M08 el envase de cada fragancia ya se eligió en el armador, así que
+  // el carrito no pide nada más: se puede ir directo a "Finalizar pedido".
   function renderizarPie(resultado) {
-    const incompletos = resultado.combosIncompletos;
     const hijos = [
       crear('div', { className: 'carrito-panel__subtotal' }, [
         crear('span', { className: 'carrito-panel__subtotal-etiqueta', texto: 'Subtotal' }),
         crear('span', { className: 'carrito-panel__subtotal-valor', texto: formatearPesos(resultado.subtotal) }),
       ]),
       crear('p', { className: 'carrito-panel__envio', texto: 'El envío se confirma al finalizar el pedido.' }),
+      crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }),
     ];
-
-    if (incompletos.length > 0) {
-      const finalizar = crear('button', {
-        type: 'button',
-        className: 'boton boton--oscuro',
-        texto: 'Finalizar pedido',
-        'aria-describedby': 'carrito-bloqueo',
-      });
-      finalizar.disabled = true;
-      hijos.push(
-        crear('p', {
-          id: 'carrito-bloqueo',
-          className: 'carrito-panel__bloqueo',
-          role: 'status',
-          texto: 'Completa el detalle de tu combo (envase de cada fragancia) para finalizar.',
-        }),
-        crear('a', { className: 'boton boton--oscuro', href: urlCompletarCombo(incompletos[0]), texto: 'Completar combo' }),
-        finalizar
-      );
-    } else {
-      hijos.push(crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }));
-    }
-
     const seguir = crear('button', { type: 'button', className: 'boton boton--contorno', texto: 'Seguir comprando' });
     seguir.addEventListener('click', cerrar);
     hijos.push(seguir);

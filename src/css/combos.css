@@ -16,46 +16,23 @@
   max-width: 60ch;
 }
 
-.combos-chips {
-  max-width: 1344px;
-  margin: var(--space-5) auto 0;
-  padding: 0 var(--space-4);
-  display: flex;
-  gap: var(--space-2);
-  overflow-x: auto;
-}
-
-.combos-chip {
-  flex: 0 0 auto;
-  min-height: var(--target-min);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: var(--white);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.combos-chip[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--white);
-  border-color: var(--ink);
-}
-
-.combos-layout {
-  max-width: 1344px;
-  margin: var(--space-5) auto 0;
-  padding: 0 var(--space-4) var(--space-7);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
 .combos-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
+  max-width: 1344px;
+  margin: var(--space-5) auto 0;
+  padding: 0 var(--space-4) var(--space-6);
+}
+@media (min-width: 600px) {
+  .combos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .combos-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .combo-tarjeta {
@@ -66,9 +43,6 @@
   flex-direction: column;
   gap: var(--space-4);
   border: 2px solid transparent;
-}
-.combo-tarjeta--elegido {
-  border-color: var(--ink);
 }
 
 .combo-tarjeta__imagen {
@@ -135,85 +109,377 @@
   margin: 0 var(--space-2) var(--space-2);
 }
 
-/* Reservan el alto de una tarjeta real mientras JS carga los datos (QA-01, CLS). */
-.combo-tarjeta--esqueleto .combo-tarjeta__imagen {
-  background: var(--placeholder);
+/* ---- M08 / M11 · Tarjeta de combo ---- */
+.combo-tarjeta__insignia {
+  background: var(--color-fondo);
 }
-.combo-tarjeta--esqueleto .combo-tarjeta__cuerpo {
-  min-height: 150px;
-}
-.combo-tarjeta--esqueleto::after {
-  content: '';
-  display: block;
-  margin: 0 var(--space-2) var(--space-2);
-  min-height: 52px;
+.combo-tarjeta__ahorro {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--placeholder);
+  background: var(--color-oscuro);
+  color: var(--color-acento-oscuro);
+  font-size: 14px;
+  font-weight: 700;
+}
+.combo-tarjeta__extra {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.combo-tarjeta__tachado {
+  font-size: 14px;
+  color: var(--color-precio-tachado);
+}
+.combo-tarjeta__cuerpo {
+  flex: 1 1 auto;
 }
 
-[data-panel-cuerpo] {
-  min-height: 420px;
-}
-
-.combos-panel {
-  background: var(--ink);
-  color: var(--white);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.combos-panel__titulo {
+.combos-contraentrega {
   margin: 0;
-  font-size: 24px;
-  font-weight: 500;
-}
-.combos-panel__nombre {
-  margin: 0;
-  font-size: 18px;
+  padding: 0 var(--space-4) var(--space-7);
+  max-width: 1344px;
+  margin-inline: auto;
+  font-size: 15px;
   font-weight: 600;
+  text-align: center;
 }
-.combos-panel__descripcion {
-  margin: 2px 0 0;
-  color: var(--line-2);
+
+/* ---- M08 · Armador (paso 2) ---- */
+.combos-paso1.saliendo {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-entrada);
+}
+.armador {
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-7);
+}
+.armador[hidden] {
+  display: none;
+}
+.armador__arriba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.armador__volver {
+  min-height: var(--target-min);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.armador__retomado {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  min-height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--color-superficie);
   font-size: 14px;
 }
+.armador__retomado button {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.armador__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-superficie);
+  margin-bottom: var(--space-5);
+  animation: eg-escala var(--dur-lenta) var(--ease-salida) both;
+}
+@keyframes eg-escala {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.anima-escala {
+  animation: eg-escala var(--dur-base) var(--ease-salida) both;
+}
+.armador__cabecera-foto {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+}
+.armador__cabecera-foto img {
+  object-fit: cover;
+}
+.armador__cabecera-texto {
+  min-width: 0;
+}
+.armador__cabecera-nombre {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+.armador__cabecera-desc {
+  margin: 2px 0 0;
+  color: var(--color-texto-suave);
+  font-size: 15px;
+}
+.armador__cabecera-precio {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-titular);
+  font-size: 20px;
+  font-weight: 700;
+}
+.armador__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
 
-.combos-selector {
+/* Lista de fragancias */
+.armador__buscador input {
+  width: 100%;
+  min-height: var(--target-min);
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-5);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 16px;
+}
+.armador__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.armador__chip {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-borde);
+  background: var(--color-fondo);
+  font-size: 14px;
+  font-weight: 600;
+}
+.armador__chip[aria-pressed='true'] {
+  background: var(--color-oscuro);
+  border-color: var(--color-oscuro);
+  color: var(--color-texto-invertido);
+}
+.armador__conteo {
+  margin: var(--space-3) 0;
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}
+.armador__fragancias {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
-.combos-selector label {
+.armador__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-superficie);
+}
+.armador__foto {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+}
+.armador__fila-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.armador__fila-texto strong {
+  font-size: 16px;
+  line-height: 22px;
+}
+.armador__fila-texto small {
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+.armador__agregar {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+.armador__agregar:disabled {
+  background: var(--color-superficie-2);
+  color: var(--color-texto-suave);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+.armador__sin-resultados {
+  padding: var(--space-5) 0;
+  color: var(--color-texto-suave);
+}
+
+/* Panel del combo (oscuro): fijo a la derecha en escritorio, hoja inferior en móvil */
+.armador__panel {
+  background: var(--color-oscuro);
+  color: var(--color-texto-invertido);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.armador__panel-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) 0;
+}
+.armador__panel-titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.armador__cerrar {
+  display: none;
+  width: var(--target-min);
+  height: var(--target-min);
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--color-acento-oscuro);
+}
+.armador__panel-cuerpo {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+}
+.armador__regla {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-acento-oscuro);
+}
+.armador__espacios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.armador__espacio {
+  border: 1px dashed color-mix(in srgb, var(--marca-blanco) 35%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.armador__espacio--lleno {
+  border-style: solid;
+  background: color-mix(in srgb, var(--marca-blanco) 8%, transparent);
+}
+.armador__espacio-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.armador__espacio-tam {
+  flex: 0 0 auto;
+  min-width: 52px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-oscuro);
+  border: 1px solid var(--color-acento-oscuro);
+  color: var(--color-acento-oscuro);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.armador__espacio-vacio {
+  color: color-mix(in srgb, var(--marca-blanco) 75%, transparent);
+  font-size: 14px;
+}
+.armador__espacio-nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.armador__espacio-foto {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+.armador__quitar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  color: var(--color-acento-oscuro);
+}
+.armador__quitar:hover {
+  background: color-mix(in srgb, var(--marca-blanco) 16%, transparent);
+}
+.armador__envases {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.armador__envase {
+  flex: 1 1 130px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
+  text-align: left;
+}
+.armador__envase[aria-checked='true'] {
+  border-color: var(--color-acento-oscuro);
+  background: color-mix(in srgb, var(--marca-blanco) 14%, transparent);
+}
+.armador__envase-foto {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+.armador__envase-nombre {
+  display: block;
   font-size: 14px;
   font-weight: 600;
 }
-.combos-selector select {
-  min-height: var(--target-min);
-  border-radius: var(--radius-sm);
-  border: 2px solid transparent;
-  background: var(--white);
-  color: var(--ink);
-  padding: 0 var(--space-3);
-  font-size: 15px;
+.armador__envase-costo {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
 }
-.combos-selector select[aria-invalid='true'] {
-  border-color: var(--error);
-}
-.combos-selector__error {
+.armador__envase-fijo {
   margin: 0;
   font-size: 13px;
-  color: var(--color-error-oscuro);
+  color: color-mix(in srgb, var(--marca-blanco) 80%, transparent);
 }
-
-.combos-panel__nota {
-  margin: 0;
-  font-size: 13px;
-  color: var(--line-2);
-}
-
-.combos-resumen {
+.armador__resumen {
   margin: 0;
   padding-top: var(--space-3);
   border-top: 1px solid var(--dark-2);
@@ -222,152 +488,162 @@
   gap: var(--space-2);
   font-size: 15px;
 }
-.combos-resumen__fila {
+.armador__resumen-fila {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
+  margin: 0;
 }
-.combos-resumen__total {
-  font-size: 18px;
+.armador__resumen dd {
+  margin: 0;
+}
+.armador__tachado {
+  text-decoration: line-through;
+  color: color-mix(in srgb, var(--marca-blanco) 75%, transparent);
+}
+.armador__total {
+  font-size: 20px;
   font-weight: 700;
 }
-.combos-resumen__tachado {
-  color: var(--line-2);
-  text-decoration: line-through;
-}
-
-.combos-panel__error-general {
+.armador__error {
   margin: 0;
   font-size: 14px;
   color: var(--color-error-oscuro);
 }
-
-.combos-panel__vacio {
-  color: var(--line-2);
+.armador__agregar-combo {
+  width: 100%;
+}
+.armador__agregar-combo[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-@media (min-width: 821px) {
-  .combos-layout {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-  .combos-grid {
-    grid-template-columns: repeat(2, 1fr);
-    flex: 1 1 auto;
-  }
-  .combos-panel {
-    flex: 0 0 340px;
-    position: sticky;
-    top: var(--space-4);
-  }
+/* Barra inferior (móvil) y velo de la hoja */
+.armador__barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 75;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-oscuro);
+  color: var(--color-texto-invertido);
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--marca-negro) 20%, transparent);
 }
-
-/* Envases del combo (RN-07b): mismo envase para todas o uno por fragancia. */
-.combos-envases {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+.armador__barra[hidden] {
+  display: none;
 }
-.combos-envases__titulo {
-  padding: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-.combos-envases__modos {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.combos-envases__modo {
-  flex: 1 1 140px;
-  min-height: var(--target-min);
+.armador__barra-boton {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.combos-envases__modo[aria-checked='true'] {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--ink);
   font-weight: 600;
-}
-.combos-envases__grupo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.combos-envases__etiqueta {
-  font-size: 14px;
-  font-weight: 600;
-}
-.combos-envases__opciones {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.combos-envase {
-  flex: 1 1 130px;
+  font-size: 15px;
+  color: var(--color-texto-invertido);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 2px solid color-mix(in srgb, var(--marca-blanco) 35%, transparent);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  justify-content: center;
+  gap: var(--space-2);
 }
-.combos-envase[aria-checked='true'] {
-  border-color: var(--white);
-  background: color-mix(in srgb, var(--marca-blanco) 14%, transparent);
+.armador__barra-boton--listo {
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
 }
-.combos-envase__foto {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+.armador__velo {
+  position: fixed;
+  inset: 0;
+  z-index: 76;
+  background: var(--color-overlay);
 }
-.combos-envase__nombre {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-}
-.combos-envase__costo {
-  display: block;
-  font-size: 13px;
-  opacity: 0.85;
-}
-.combos-envase:focus-visible,
-.combos-envases__modo:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 2px;
+.armador__velo[hidden] {
+  display: none;
 }
 
-/* Espaciado consistente dentro de los paneles oscuros (Arma tu combo y Completar combo). */
-.combos-panel [data-panel-cuerpo],
-.combos-panel [data-completar-cuerpo] {
+@media (max-width: 1023px) {
+  .armador {
+    padding-bottom: 96px;
+  }
+  .armador__panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 77;
+    max-height: 86vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--dur-lenta) var(--ease-entrada), visibility 0s linear var(--dur-lenta);
+  }
+  .armador__panel.is-abierta {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--dur-lenta) var(--ease-salida), visibility 0s;
+  }
+  .armador__cerrar {
+    display: inline-flex;
+  }
+  .armador__panel-cabecera::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--marca-blanco) 35%, transparent);
+  }
+  .armador__panel-cabecera {
+    position: relative;
+    padding-top: var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .armador__barra,
+  .armador__velo {
+    display: none !important;
+  }
+  .armador__layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .armador__lista {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* Panel quieto mientras se baja por la lista (header + 16 px) */
+  .armador__panel {
+    flex: 0 0 380px;
+    position: sticky;
+    top: calc(var(--space-4));
+    max-height: calc(100vh - 2 * var(--space-4));
+  }
+}
+
+/* ---- Diálogo "¿Sigues con ese combo o empiezas otro?" (M11) ---- */
+.combos-dialogo {
+  max-width: min(440px, calc(100vw - 2 * var(--space-4)));
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+.combos-dialogo::backdrop {
+  background: var(--color-overlay);
+}
+.combos-dialogo p {
+  margin: 0 0 var(--space-4);
+  font-size: 17px;
+}
+.combos-dialogo__botones {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-}
-.combos-panel [data-panel-cuerpo] > h3,
-.combos-panel [data-completar-cuerpo] > h3 {
-  margin-bottom: calc(var(--space-2) * -1);
-}
-.combos-panel [data-panel-cuerpo] > .boton,
-.combos-panel [data-completar-cuerpo] > .boton {
-  width: 100%;
+  gap: var(--space-2);
 }
 
 /* Foto del combo (vertical, 3:4) dentro del recuadro 4:3: se recorta a la franja de los frascos. */
