@@ -1,6 +1,8 @@
 // Filtro, búsqueda, orden, paginación y estado en la URL del catálogo (05-catalogo.md).
 // Funciones puras sobre el arreglo de perfumes ya cargado en memoria (CA-08); sin DOM.
 
+import { coincide } from './busqueda.js';
+
 export const AROMAS_VALIDOS = ['floral', 'amaderado', 'fresco', 'dulce', 'especiado'];
 export const CATEGORIAS_VALIDAS = { todas: null, femeninas: 'femenina', masculinas: 'masculina', unisex: 'unisex' };
 export const PERFUMES_POR_PAGINA = 12;
@@ -19,16 +21,9 @@ export function quitarAcentos(texto) {
   return String(texto).replace(PATRON_ACENTOS, (caracter) => MAPA_ACENTOS[caracter] ?? caracter);
 }
 
-function normalizar(texto) {
-  return quitarAcentos(String(texto ?? '').toLowerCase()).trim();
-}
-
-/** Coincide con nombre, casa o notas, sin distinguir mayúsculas ni tildes (CA-02). */
+/** Coincide con nombre, casa o notas, sin distinguir mayúsculas ni tildes (CA-02). Usa la búsqueda compartida (M05). */
 export function coincideBusqueda(perfume, termino) {
-  const consulta = normalizar(termino);
-  if (!consulta) return true;
-  const campos = [perfume.nombre, perfume.casa, ...(perfume.notasTags ?? [])];
-  return campos.some((campo) => normalizar(campo).includes(consulta));
+  return coincide(perfume, termino);
 }
 
 /**

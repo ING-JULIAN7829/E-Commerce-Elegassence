@@ -15,9 +15,18 @@
   <a class="hdr__logo logo" href="/" aria-label="Elegassence, inicio">Elegassence</a>
 
   <div class="hdr__derecha">
-    <a class="hdr__icono" href="/catalogo/?foco=buscar" aria-label="Buscar en el catálogo">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-    </a>
+    <div class="busqueda" data-busqueda>
+      <button type="button" class="hdr__icono busqueda__boton" aria-label="Buscar" aria-expanded="false" aria-controls="busqueda-panel" data-busqueda-boton>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
+      <div id="busqueda-panel" class="busqueda__panel" hidden data-busqueda-panel>
+        <div class="busqueda__campo">
+          <input type="search" id="busqueda-input" class="busqueda__input" role="combobox" aria-label="Buscar perfumes" aria-expanded="false" aria-controls="busqueda-lista" aria-autocomplete="list" placeholder="Busca por perfume o marca" autocomplete="off" enterkeyhint="search" data-busqueda-input>
+        </div>
+        <ul id="busqueda-lista" class="busqueda__lista" role="listbox" aria-label="Resultados de búsqueda" hidden data-busqueda-lista></ul>
+        <p class="sr-solo" role="status" aria-live="polite" data-busqueda-anuncio></p>
+      </div>
+    </div>
     <div class="hdr__carrito-contenedor">
       <button type="button" class="hdr__carrito" aria-label="Carrito" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-carrito" data-abrir-carrito>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>

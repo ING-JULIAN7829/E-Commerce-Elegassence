@@ -917,3 +917,177 @@
   object-fit: contain;
   mix-blend-mode: multiply;
 }
+
+/* =========================================================
+   M05 · Búsqueda en línea (header): campo que se despliega desde la lupa y desplegable de resultados.
+   Solo se animan transform y opacity; el header no se mueve.
+   ========================================================= */
+.busqueda {
+  position: relative;
+  z-index: 65;
+}
+.busqueda__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100vw;
+}
+.busqueda__campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.busqueda__input {
+  width: 100%;
+  min-height: var(--target-min);
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-5);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 16px;
+}
+.busqueda__input::placeholder {
+  color: var(--color-texto-suave);
+}
+.busqueda__lista {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--marca-negro) 14%, transparent);
+}
+.anima-lista {
+  animation: eg-lista var(--dur-base) var(--ease-salida) both;
+}
+@keyframes eg-lista {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.busqueda__titulo {
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+.busqueda__titulo--vacio {
+  font-size: 14px;
+  color: var(--color-texto);
+}
+.busqueda__opcion a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  min-height: 56px;
+}
+.busqueda__opcion[aria-selected='true'] a,
+.busqueda__opcion a:hover {
+  background: var(--color-superficie);
+}
+.busqueda__opcion[aria-selected='true'] a {
+  outline: 2px solid var(--color-foco);
+  outline-offset: -2px;
+}
+.busqueda__foto {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+.busqueda__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.busqueda__texto strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.busqueda__texto small {
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+.busqueda__precio {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.busqueda__opcion--enlace a {
+  justify-content: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Móvil (< 768 px): barra a todo el ancho justo debajo del header, sin velo oscuro. */
+@media (max-width: 767px) {
+  .busqueda {
+    position: static;
+  }
+  .busqueda__panel {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    background: var(--color-fondo);
+    border-bottom: 1px solid var(--color-borde);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--marca-negro) 10%, transparent);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity var(--dur-base) var(--ease-salida), transform var(--dur-base) var(--ease-salida);
+  }
+  .busqueda__panel.is-abierto {
+    opacity: 1;
+    transform: none;
+  }
+  .busqueda__lista {
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+  }
+}
+
+/* Escritorio: el campo se despliega hacia la izquierda desde la lupa (scaleX), sin mover el header. */
+@media (min-width: 768px) {
+  .busqueda__panel {
+    left: auto;
+    right: 0;
+    top: 0;
+    width: 0;
+    pointer-events: none;
+  }
+  .busqueda__campo {
+    position: absolute;
+    top: 0;
+    right: var(--target-min);
+    width: min(260px, 22vw);
+    min-width: 200px;
+    transform: scaleX(0);
+    transform-origin: right;
+    opacity: 0;
+    transition: transform var(--dur-base) var(--ease-salida), opacity var(--dur-base) var(--ease-salida);
+  }
+  .busqueda__panel.is-abierto .busqueda__campo {
+    transform: none;
+    opacity: 1;
+  }
+  .busqueda__panel > * {
+    pointer-events: auto;
+  }
+  .busqueda__lista {
+    position: absolute;
+    top: calc(var(--target-min) + 4px);
+    right: 0;
+    width: 400px;
+    margin: 0;
+  }
+}

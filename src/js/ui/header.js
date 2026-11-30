@@ -3,6 +3,7 @@
 import { cargarCarrito, totalUnidades } from '../core/cart.js';
 import { iniciarMovimiento, duracionMs } from './motion.js';
 import { iniciarSkeleton } from './skeleton.js';
+import { iniciarBusqueda } from './search.js';
 
 function cerrarPanelCarritoSiAbierto(raiz) {
   const panel = raiz.querySelector('[data-panel-carrito]');
@@ -103,6 +104,7 @@ export function iniciarEncabezado(raiz = document) {
   medirHeader(raiz);
   iniciarMovimiento();
   iniciarSkeleton();
+  iniciarBusqueda(raiz);
   iniciarMenuMovil(raiz);
   iniciarContadorCarrito(raiz);
 }
