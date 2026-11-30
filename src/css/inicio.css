@@ -1,0 +1,465 @@
+/* 04-inicio.md · Pantalla Inicio. Requiere tokens/base/components (+ combos.css para las
+   tarjetas de combo del teaser) antes. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--white);
+  min-height: 560px;
+}
+@media (min-width: 821px) {
+  .hero {
+    min-height: 700px;
+  }
+}
+
+.hero__pista {
+  position: relative;
+  height: 560px;
+}
+@media (min-width: 821px) {
+  .hero__pista {
+    height: 700px;
+  }
+}
+
+.hero__slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.hero__slide[hidden] {
+  display: none;
+}
+
+.hero__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--marca-negro);
+}
+
+.hero__contenido {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-5) var(--space-4) 96px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+}
+
+.hero__titulo {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 821px) {
+  .hero__titulo {
+    font-size: 64px;
+    line-height: 68px;
+  }
+}
+
+.hero__texto {
+  margin: 0;
+  font-size: 18px;
+  color: var(--marca-blanco);
+  font-weight: 300;
+}
+
+.hero__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.boton--contorno-claro {
+  background: transparent;
+  color: var(--white);
+  border: 1.5px solid var(--white);
+}
+.boton--contorno-claro:hover {
+  background: var(--color-boton);
+  color: var(--color-boton-texto);
+  border-color: var(--color-boton);
+}
+
+.hero__controles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-4);
+  z-index: 1;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hero__puntos {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hero__puntos button {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero__puntos span {
+  display: block;
+  height: 8px;
+  width: 8px;
+  border-radius: 999px;
+  background: var(--white);
+  opacity: 0.6;
+  transition: width 0.2s, opacity 0.2s;
+}
+.hero__puntos button[aria-current='true'] span {
+  width: 24px;
+  opacity: 1;
+}
+
+.hero__botones-control {
+  display: flex;
+  gap: var(--space-2);
+}
+.hero__boton-control {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--white);
+  background: color-mix(in srgb, var(--marca-negro) 55%, transparent);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inicio-seccion {
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4) 0;
+}
+
+.inicio-seccion__titulo {
+  text-align: center;
+  font-size: 34px;
+  margin-bottom: var(--space-5);
+}
+.inicio-seccion__titulo-2 {
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.15;
+  margin-bottom: var(--space-3);
+}
+.inicio-seccion__subtitulo {
+  max-width: 56ch;
+  margin: 0 auto var(--space-5);
+  text-align: center;
+  color: var(--muted);
+}
+
+.inicio-seccion__pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.inicio-nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.inicio-pestanas {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.inicio-pestanas button {
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.inicio-pestanas button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+.inicio-recomendados-grid,
+.inicio-combos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+@media (min-width: 600px) {
+  .inicio-recomendados-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 821px) {
+  .inicio-recomendados-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .inicio-combos-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.inicio-franja {
+  margin-top: var(--space-7);
+  background: var(--placeholder);
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  font-family: var(--font-titular);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+.inicio-comprar {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.inicio-pasos {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.inicio-paso {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.inicio-paso__numero {
+  font-family: var(--font-titular);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.inicio-paso h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.inicio-paso p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.inicio-comprar__medio {
+  aspect-ratio: 4 / 3; /* la foto es horizontal: se ve completa, sin recortar */
+  border-radius: var(--radius-lg);
+}
+.inicio-comprar__medio img {
+  object-fit: cover;
+  mix-blend-mode: normal; /* es una foto ambientada, no producto sobre blanco */
+}
+
+@media (min-width: 821px) {
+  .inicio-seccion__titulo,
+  .inicio-seccion__titulo-2 {
+    font-size: 52px;
+  }
+  .inicio-comprar {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-7);
+  }
+  .inicio-comprar__texto {
+    flex: 1 1 420px;
+  }
+  .inicio-comprar__medio {
+    flex: 1 1 380px;
+  }
+}
+
+/* Slide con imagen (combos): la imagen cubre todo el hero (cover) y el texto va encima. Una
+   franja oscura degradada en la parte baja da el contraste para el título, el texto y los botones. */
+.hero__fondo--imagen {
+  background-color: var(--marca-negro);
+  overflow: hidden;
+}
+.hero__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.hero__fondo--imagen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--marca-negro) 100%, transparent) 0%,
+    color-mix(in srgb, var(--marca-negro) 97%, transparent) 18%,
+    color-mix(in srgb, var(--marca-negro) 90%, transparent) 36%,
+    color-mix(in srgb, var(--marca-negro) 60%, transparent) 52%,
+    color-mix(in srgb, var(--marca-negro) 0%, transparent) 72%
+  );
+}
+.hero__slide--imagen .hero__titulo,
+.hero__slide--imagen .hero__texto {
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--marca-negro) 55%, transparent);
+}
+.hero__slide--imagen .hero__texto {
+  color: var(--marca-blanco);
+}
+
+/* Escritorio (≥ 821px): la imagen se ve ENTERA y centrada (contain) sobre un fondo liso del color
+   de sus bordes. El texto usa exactamente el mismo estilo que el de los otros slides del hero
+   (abajo a la izquierda, mismos tamaños, mismos botones); solo se oscurece suavemente la franja
+   izquierda para que se lea. En celulares la imagen cubre el hero con degradado abajo. */
+@media (min-width: 821px) {
+  .hero__fondo--imagen {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--marca-beige) 80%, var(--marca-blanco)) 0%, var(--marca-beige) 50%, color-mix(in srgb, var(--marca-beige) 70%, var(--marca-blanco)) 100%);
+  }
+  .hero__fondo--imagen::after {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--marca-negro) 82%, transparent) 0%,
+      color-mix(in srgb, var(--marca-negro) 60%, transparent) 28%,
+      color-mix(in srgb, var(--marca-negro) 20%, transparent) 46%,
+      color-mix(in srgb, var(--marca-negro) 0%, transparent) 60%
+    );
+  }
+  .hero__imagen {
+    object-fit: contain;
+    object-position: 50% 50%;
+  }
+  .hero__slide--imagen {
+    align-items: flex-end;
+    justify-content: flex-start;
+    flex-direction: row;
+  }
+  .hero__slide--imagen .hero__contenido {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 640px;
+    padding: var(--space-5) var(--space-4) 96px;
+    background: none;
+    display: flex;
+  }
+  .hero__slide--imagen .hero__titulo {
+    font-size: 64px;
+    line-height: 68px;
+  }
+  .hero__slide--imagen .hero__texto {
+    font-size: 18px;
+  }
+}
+
+/* Slide con foto clara (Perfumes para cada día): fondo gris claro como el de la foto y texto oscuro.
+   Celular: la foto ocupa la parte de arriba y el texto va debajo. Escritorio: foto a todo el hero y
+   texto a la izquierda, donde la foto está vacía. */
+.hero__slide--claro {
+  background: color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro));
+  color: var(--ink);
+}
+.hero__slide--claro .hero__titulo,
+.hero__slide--claro .hero__texto {
+  color: var(--ink);
+  text-shadow: none;
+}
+.hero__fondo--claro {
+  background: color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro));
+  bottom: auto;
+  height: 74%;
+}
+.hero__fondo--claro .hero__imagen {
+  object-position: 80% 50%;
+}
+.hero__fondo--claro::after {
+  /* Celular: la foto se funde con el fondo claro y el título queda por encima de ella. */
+  background: linear-gradient(to top, color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro)) 0%, color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro)) 8%, transparent 38%);
+}
+.hero__slide--claro .hero__contenido {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 96px;
+}
+/* Los controles (puntos y flechas) pasan a oscuro mientras se ve este slide. */
+.hero:has(.hero__slide--claro:not([hidden])) .hero__puntos span {
+  background: var(--ink);
+}
+.hero:has(.hero__slide--claro:not([hidden])) .hero__boton-control {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--marca-blanco) 70%, transparent);
+}
+@media (min-width: 821px) {
+  .hero__fondo--claro {
+    bottom: 0;
+    height: auto;
+  }
+  .hero__fondo--claro::after {
+    display: none;
+  }
+  .hero__fondo--claro .hero__imagen {
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+  .hero__slide--claro {
+    justify-content: flex-start;
+  }
+}
+
+/* "Encuentra tu aroma": los ingredientes están en la mitad baja de la foto; en celular el recuadro
+   se acorta para que el título no los tape. */
+.hero__slide--aroma .hero__fondo--claro {
+  height: 62%;
+}
+.hero__slide--aroma .hero__fondo--claro .hero__imagen {
+  object-position: 78% 50%;
+}
+@media (min-width: 821px) {
+  .hero__slide--aroma .hero__fondo--claro {
+    height: auto;
+  }
+  /* La foto se corre a la derecha (ocupa el 84 % del ancho) para que el título no tape los ingredientes;
+     su borde izquierdo se difumina con el fondo del slide. */
+  .hero__slide--aroma .hero__fondo--claro .hero__imagen {
+    left: auto;
+    right: 0;
+    width: 84%;
+    object-position: 50% 70%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14%);
+  }
+}

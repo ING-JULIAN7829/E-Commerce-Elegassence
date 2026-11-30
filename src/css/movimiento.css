@@ -1,0 +1,431 @@
+/* M02 · Sistema de animaciones. Se carga al final de cada página (desde head-comun) y solo anima
+   transform y opacity. Con prefers-reduced-motion los tokens --dur-* valen 1ms (tokens.css). */
+
+/* ---- Aparecer al hacer scroll (data-reveal / data-reveal-stagger, ver js/ui/motion.js) ----
+   El estado oculto solo aplica con <html class="js">; sin JS todo se ve desde el inicio. */
+.js [data-reveal],
+.js [data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur-lenta) var(--ease-salida), transform var(--dur-lenta) var(--ease-salida);
+}
+.js [data-reveal-stagger] > * {
+  transition-delay: calc(var(--i, 0) * var(--escalonado));
+}
+.js [data-reveal].is-visible,
+.js [data-reveal-stagger].is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Entrada de elementos nuevos (p. ej. tarjetas tras cambiar de filtro): escalonada con --i. */
+@keyframes eg-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anima-entrada {
+  animation: eg-entrar var(--dur-lenta) var(--ease-salida) both;
+  animation-delay: calc(var(--i, 0) * var(--escalonado));
+}
+@keyframes eg-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.anima-aparecer {
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) both;
+}
+
+/* ---- Hover (solo con puntero real) ---- */
+@media (hover: hover) {
+  .tarjeta-perfume,
+  .combo-tarjeta {
+    transition: transform var(--dur-base) var(--ease-salida), box-shadow var(--dur-base) var(--ease-salida);
+  }
+  .tarjeta-perfume:hover,
+  .combo-tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card), 0 12px 28px color-mix(in srgb, var(--marca-negro) 10%, transparent);
+  }
+  .tarjeta-perfume__foto,
+  .combo-tarjeta__imagen img {
+    transition: transform var(--dur-base) var(--ease-salida);
+  }
+  .tarjeta-perfume:hover .tarjeta-perfume__foto,
+  .combo-tarjeta:hover .combo-tarjeta__imagen img {
+    transform: scale(1.03);
+  }
+  .detalle-tamano:not(:disabled):hover,
+  .detalle-envase:not(:disabled):hover,
+  .combos-envase:hover,
+  .tarjeta-perfume__tamano:not([aria-pressed='true']):hover {
+    border-color: var(--color-foco);
+  }
+}
+
+/* Botones: transición de color y leve presión al hacer clic */
+.boton,
+.tarjeta-perfume__agregar,
+.tarjeta-perfume__tamano {
+  transition: background-color var(--dur-rapida), color var(--dur-rapida), border-color var(--dur-rapida),
+    transform var(--dur-rapida) var(--ease-salida);
+}
+.boton:active,
+.tarjeta-perfume__agregar:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Opciones de tamaño y envase: borde más grueso y marca de verificación que aparece con fundido */
+.detalle-tamano,
+.detalle-envase,
+.combos-envase {
+  position: relative;
+  transition: border-color var(--dur-rapida), background-color var(--dur-rapida);
+}
+.detalle-tamano[aria-pressed='true'],
+.detalle-envase[aria-checked='true'] {
+  box-shadow: inset 0 0 0 1px var(--color-foco);
+}
+.detalle-tamano::after,
+.detalle-envase::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-oscuro)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DFC4A8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+  opacity: 0;
+  transition: opacity var(--dur-base);
+}
+.detalle-tamano[aria-pressed='true']::after,
+.detalle-envase[aria-checked='true']::after {
+  opacity: 1;
+}
+
+/* Enlaces del menú y del pie: subrayado que crece de izquierda a derecha */
+.hdr__enlace,
+.pie__columna a {
+  position: relative;
+}
+.hdr__enlace::after,
+.pie__columna a:not(.pie__red)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-salida);
+}
+.hdr__enlace:hover::after,
+.hdr__enlace[aria-current='page']::after,
+.pie__columna a:not(.pie__red):hover::after {
+  transform: scaleX(1);
+}
+.hdr__enlace:hover,
+.hdr__enlace[aria-current='page'],
+.pie__columna a:hover {
+  text-decoration: none;
+}
+
+/* ---- Ícono del carrito: pulso al cambiar el contador ---- */
+@keyframes eg-pulso {
+  50% {
+    transform: scale(1.15);
+  }
+}
+.hdr__carrito.pulso {
+  animation: eg-pulso 300ms var(--ease-salida);
+}
+
+/* ---- Carrito desplegable (drawer desde la derecha) ---- */
+.carrito-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  max-height: none;
+  border-radius: 0;
+  box-shadow: 0 0 64px color-mix(in srgb, var(--marca-negro) 20%, transparent);
+  transition: transform var(--dur-lenta) var(--ease-entrada);
+}
+.carrito-panel.entrando {
+  animation: eg-drawer-entra var(--dur-lenta) var(--ease-salida) both;
+}
+.carrito-panel.saliendo {
+  transform: translateX(100%);
+}
+@keyframes eg-drawer-entra {
+  from {
+    transform: translateX(100%);
+  }
+}
+.carrito-overlay {
+  background: var(--color-overlay);
+  transition: opacity var(--dur-lenta) var(--ease-entrada);
+}
+.carrito-overlay.entrando {
+  animation: eg-aparecer var(--dur-lenta) var(--ease-salida) both;
+}
+.carrito-overlay.saliendo {
+  opacity: 0;
+}
+.carrito-linea {
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) both;
+}
+
+/* ---- Menú móvil: se despliega con translate ---- */
+.menu-movil.entrando {
+  animation: eg-menu-entra var(--dur-lenta) var(--ease-salida) both;
+}
+.menu-movil.saliendo {
+  transform: translateY(-12px);
+  opacity: 0;
+  transition: transform var(--dur-base) var(--ease-entrada), opacity var(--dur-base) var(--ease-entrada);
+}
+@keyframes eg-menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* ---- Hero: cambio de slide con fundido ---- */
+.hero__slide.anima-aparecer {
+  animation-duration: var(--dur-lenta);
+}
+
+/* ---- Barra de anuncios: un mensaje a la vez, deslizamiento vertical con fundido ---- */
+.banner {
+  position: relative;
+  height: 40px;
+  overflow: hidden;
+}
+.banner__pista {
+  position: relative;
+  height: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.banner__mensaje {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 48px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform var(--dur-lenta) var(--ease-salida), opacity var(--dur-lenta) var(--ease-salida);
+  pointer-events: none;
+}
+.banner__mensaje.is-activo {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.banner__mensaje.is-saliendo {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+.banner__mensaje a {
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.banner__mensaje a:hover {
+  color: var(--color-texto-invertido);
+}
+.banner__corto {
+  display: none;
+}
+@media (max-width: 600px) {
+  .banner__largo {
+    display: none;
+  }
+  .banner__corto {
+    display: inline;
+  }
+}
+@media (min-width: 821px) {
+  .banner__mensaje {
+    font-size: 14px;
+  }
+}
+.banner__flecha {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-acento-oscuro);
+  font-size: 20px;
+  line-height: 1;
+}
+.banner__flecha--prev {
+  left: 0;
+}
+.banner__flecha--next {
+  right: 0;
+}
+.banner--manual .banner__flecha {
+  display: inline-flex;
+}
+
+/* ---- Aviso "Agregado al carrito" (toast) ---- */
+.toast {
+  position: fixed;
+  top: calc(var(--alto-header, 76px) + 8px);
+  right: var(--space-5);
+  bottom: auto;
+  left: auto;
+  z-index: 90;
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-acento-oscuro);
+  border-left: 4px solid var(--color-foco);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--marca-negro) 22%, transparent);
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--dur-lenta) var(--ease-salida), transform var(--dur-lenta) var(--ease-salida),
+    visibility 0s linear var(--dur-lenta);
+}
+.toast--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.toast__miniatura {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-foto-fondo);
+}
+.toast__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.toast__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toast__ver {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 14px;
+}
+.toast__cerrar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+@media (max-width: 820px) {
+  .toast {
+    right: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+  }
+}
+
+/* ---- M04 · Skeleton: brillo mientras carga la foto ----
+   Solo con <html class="js"> (sin JS la foto se ve igual y el skeleton es el fondo gris). */
+@keyframes eg-brillo {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.js .foto-producto:not(.cargada)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--marca-blanco) 65%, transparent), transparent);
+  animation: eg-brillo 1.2s linear infinite;
+  pointer-events: none;
+}
+.js .foto-producto:not(.cargada) img {
+  opacity: 0;
+  /* Si el JS no llegara a marcarla, la foto aparece sola a los 8 s. */
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) 8s both;
+}
+.foto-producto.cargada img {
+  animation: eg-aparecer var(--dur-base) var(--ease-salida) both;
+}
+/* Con movimiento reducido el skeleton es un bloque plano, sin brillo */
+@media (prefers-reduced-motion: reduce) {
+  .js .foto-producto:not(.cargada)::before {
+    animation: none;
+    background: none;
+  }
+}
+
+/* Tarjetas skeleton (secciones que se arman al llegar y catálogo): mismo tamaño que las reales */
+.tarjeta-perfume--esqueleto .tarjeta-perfume__cuerpo {
+  min-height: 150px;
+}
+.tarjeta-perfume--esqueleto::after {
+  content: '';
+  display: block;
+  margin: 0 var(--space-2) var(--space-2);
+  min-height: 50px;
+  border-radius: var(--radius-pill);
+  background: var(--color-skeleton);
+}
+.combo-tarjeta--esqueleto .combo-tarjeta__cuerpo {
+  min-height: 150px;
+}
+.tarjeta-perfume--esqueleto:hover,
+.combo-tarjeta--esqueleto:hover {
+  transform: none;
+}
