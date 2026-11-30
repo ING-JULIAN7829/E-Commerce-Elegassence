@@ -22,7 +22,7 @@
       ],
       "descripcion": "3 fragancias distintas de 30 ml",
       "precio": 65000,
-      "porSeparado": 75000,
+      "porSeparado": 105000,
       "lineaExtra": null
     },
     {
@@ -43,7 +43,7 @@
       ],
       "descripcion": "6 fragancias distintas de 30 ml",
       "precio": 120000,
-      "porSeparado": 150000,
+      "porSeparado": 210000,
       "lineaExtra": "$20.000 por fragancia"
     },
     {
@@ -61,7 +61,7 @@
       ],
       "descripcion": "3 fragancias distintas de 50 ml",
       "precio": 99000,
-      "porSeparado": 111000,
+      "porSeparado": 156000,
       "lineaExtra": null
     },
     {
@@ -80,7 +80,7 @@
       ],
       "descripcion": "4 fragancias distintas de 50 ml",
       "precio": 130000,
-      "porSeparado": 148000,
+      "porSeparado": 208000,
       "lineaExtra": null
     },
     {
@@ -98,7 +98,7 @@
       ],
       "descripcion": "3 fragancias distintas de 100 ml",
       "precio": 160000,
-      "porSeparado": 180000,
+      "porSeparado": 252000,
       "lineaExtra": null
     },
     {
@@ -116,7 +116,7 @@
       ],
       "descripcion": "Un 30 ml, un 50 ml y un 100 ml. Las tres fragancias distintas.",
       "precio": 110000,
-      "porSeparado": 122000,
+      "porSeparado": 171000,
       "lineaExtra": null
     },
     {
@@ -134,7 +134,7 @@
       ],
       "descripcion": "Dos de 50 ml y uno de 30 ml. Las tres fragancias distintas.",
       "precio": 88000,
-      "porSeparado": 99000,
+      "porSeparado": 139000,
       "lineaExtra": null
     }
   ]

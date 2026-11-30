@@ -54,7 +54,7 @@ function datosMinimosValidos() {
   const envases = {
     30: [{ id: 'e30-1', nombre: 'Envase', sobrecosto: 0, incluido: true, imagen: null, provisional: false }],
   };
-  const combos = [{ id: 'combo-base', nombreMarca: 'Combo base', nombreTemporada: 'Combo navideño', slugs: ['combo-base'], espacios: [30, 30], precio: 40000, porSeparado: 50000, orden: 1 }];
+  const combos = [{ id: 'combo-base', nombreMarca: 'Combo base', nombreTemporada: 'Combo navideño', slugs: ['combo-base'], espacios: [30, 30], precio: 40000, porSeparado: 70000, orden: 1 }];
   return { perfumes: [perfumeBase({ imagenes: ['x.webp'] })], combos, envases, config };
 }
 
@@ -123,7 +123,7 @@ describe('validarDatos: reglas individuales (02-datos.md)', () => {
   test('falla si el precio del combo no ahorra frente a comprar por separado', () => {
     const datos = datosMinimosValidos();
     datos.combos[0].espacios = [30, 30];
-    datos.combos[0].precio = 50000; // por separado = 50000, sin ahorro
+    datos.combos[0].precio = 70000; // por separado = 70000 (2 × 35.000), sin ahorro
     const { errores } = validarDatos(datos);
     assert.ok(errores.some((e) => e.includes('no ahorra')));
   });
@@ -224,7 +224,7 @@ describe('combos.json como fuente única (M11)', () => {
     assert.deepEqual(validarDatos(datos).errores, []);
   });
 
-  test('falla si porSeparado no cuadra con la suma de los precios con descuento', () => {
+  test('falla si porSeparado no cuadra con la suma de los precios regulares (tachados)', () => {
     const archivo = crudo();
     archivo.combos[0].porSeparado = 60000;
     const { errores } = validarDatos({ ...datosMinimosValidos(), combos: archivo });

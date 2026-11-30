@@ -46,7 +46,7 @@ describe('combos.json (M11)', () => {
     assert.equal(buscarComboPorSlug(combos, 'no-existe'), null);
   });
   test('el ahorro se calcula (porSeparado - precio) y solo Amigo Secreto lleva línea extra', () => {
-    assert.equal(ahorroDeCombo(combos.find((c) => c.id === 'seis-esencias')), 30000);
+    assert.equal(ahorroDeCombo(combos.find((c) => c.id === 'seis-esencias')), 90000);
     assert.deepEqual(combos.filter((c) => c.lineaExtra).map((c) => c.id), ['seis-esencias']);
   });
   test('no hay costos ni ganancias en el archivo público', () => {

@@ -145,18 +145,18 @@ export function calcularCarrito(items, zona, datos) {
 
 /**
  * "Por separado" y "ahorras" de un combo (M11). "Por separado" sale de `combos.json` (`porSeparado`) y es la
- * suma de los precios con descuento de sus espacios (el build lo valida contra `config.precios`); el precio
- * del combo es fijo y el ahorro es `porSeparado - precio` (no se guarda aparte). `sumaConDescuento` se
- * recalcula desde la configuración de precios.
+ * suma de los precios REGULARES (los tachados, p. ej. $35.000 y no $25.000) de sus espacios; el build lo valida
+ * contra `config.precios`. El precio del combo es fijo y el ahorro es `porSeparado - precio` (no se guarda
+ * aparte). `sumaRegular` se recalcula desde la configuración de precios.
  * @param {{espacios: number[], precio: number, porSeparado: number}} combo
  * @param {{precios: Record<string, {descuento: number, regular: number}>}} config
  */
 export function calcularAhorroCombo(combo, config) {
   const porSeparado = combo.porSeparado;
-  const sumaConDescuento = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].descuento, 0);
+  const sumaRegular = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].regular, 0);
   const ahorro = porSeparado - combo.precio;
   const porcentaje = porSeparado > 0 ? (ahorro / porSeparado) * 100 : 0;
-  return { porSeparado, ahorro, porcentaje, sumaConDescuento };
+  return { porSeparado, ahorro, porcentaje, sumaRegular };
 }
 
 /**

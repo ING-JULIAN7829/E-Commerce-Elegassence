@@ -85,7 +85,7 @@ export function validarDatos({ perfumes, combos: combosCrudos, envases, config, 
     }
   }
 
-  // 3. Combos (M11): espacios válidos, `porSeparado` = suma de los precios con descuento de sus espacios
+  // 3. Combos (M11): espacios válidos, `porSeparado` = suma de los precios regulares (tachados) de sus espacios
   // (leídos de config.precios), ahorro positivo, ids y slugs únicos y sin datos internos.
   const slugsVistos = new Map();
   const idsCombosVistos = new Set();
@@ -103,9 +103,9 @@ export function validarDatos({ perfumes, combos: combosCrudos, envases, config, 
       }
     }
     if (espaciosValidos) {
-      const { porSeparado, ahorro, sumaConDescuento } = calcularAhorroCombo(c, config);
-      if (porSeparado !== sumaConDescuento) {
-        errores.push(`El combo "${c.id}": porSeparado (${porSeparado}) no es igual a la suma de los precios con descuento de sus espacios (${sumaConDescuento}).`);
+      const { porSeparado, ahorro, sumaRegular } = calcularAhorroCombo(c, config);
+      if (porSeparado !== sumaRegular) {
+        errores.push(`El combo "${c.id}": porSeparado (${porSeparado}) no es igual a la suma de los precios regulares (tachados) de sus espacios (${sumaRegular}).`);
       }
       if (ahorro <= 0) {
         errores.push(`El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`);
