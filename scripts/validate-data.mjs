@@ -4,9 +4,24 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { calcularAhorroCombo } from '../src/js/core/pricing.js';
+import { listaDeCombos } from '../src/js/core/combos.js';
 
 const AROMAS_VALIDOS = ['dulce', 'floral', 'amaderado', 'fresco', 'especiado'];
 const ESPACIOS_VALIDOS = [30, 50, 100];
+// Datos internos que nunca van en archivos públicos (M11).
+const CLAVES_PRIVADAS = ['costo', 'costos', 'ganancia', 'ganancias', 'margen', 'utilidad'];
+
+function buscarClavesPrivadas(valor, origen, ruta = '') {
+  const errores = [];
+  if (Array.isArray(valor)) valor.forEach((v, i) => errores.push(...buscarClavesPrivadas(v, origen, `${ruta}[${i}]`)));
+  else if (valor && typeof valor === 'object') {
+    for (const [clave, v] of Object.entries(valor)) {
+      if (CLAVES_PRIVADAS.includes(clave.toLowerCase())) errores.push(`${origen}: el campo "${ruta}.${clave}" es un dato interno (costo/ganancia) y no puede ir en un archivo público.`);
+      errores.push(...buscarClavesPrivadas(v, origen, `${ruta}.${clave}`));
+    }
+  }
+  return errores;
+}
 const GENEROS_VALIDOS = ['masculina', 'femenina', 'unisex'];
 const RAICES_PROHIBIDAS = [
   'replic',
@@ -34,7 +49,8 @@ export function buscarPalabrasProhibidas(valor, origen) {
  * Valida los 4 JSON de datos y devuelve errores (bloquean) y advertencias (no bloquean).
  * @param {{perfumes: any[], combos: any[], envases: Record<string, any[]>, config: any, politicaTexto?: string}} datos
  */
-export function validarDatos({ perfumes, combos, envases, config, politicaTexto }) {
+export function validarDatos({ perfumes, combos: combosCrudos, envases, config, politicaTexto }) {
+  const combos = listaDeCombos(combosCrudos);
   const errores = [];
   const advertencias = [];
 
@@ -69,8 +85,17 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
     }
   }
 
-  // 3. Combos: espacios válidos y ahorro positivo (mismo cálculo que core/pricing.js)
+  // 3. Combos (M11): espacios válidos, `porSeparado` = suma de los precios con descuento de sus espacios
+  // (leídos de config.precios), ahorro positivo, ids y slugs únicos y sin datos internos.
+  const slugsVistos = new Map();
+  const idsCombosVistos = new Set();
   for (const c of combos) {
+    if (idsCombosVistos.has(c.id)) errores.push(`El id de combo "${c.id}" está repetido.`);
+    idsCombosVistos.add(c.id);
+    for (const slug of c.slugs ?? [c.id]) {
+      if (slugsVistos.has(slug)) errores.push(`El slug "${slug}" se repite entre los combos "${slugsVistos.get(slug)}" y "${c.id}".`);
+      slugsVistos.set(slug, c.id);
+    }
     const espaciosValidos = c.espacios.every((espacio) => ESPACIOS_VALIDOS.includes(espacio));
     for (const espacio of c.espacios) {
       if (!ESPACIOS_VALIDOS.includes(espacio)) {
@@ -79,14 +104,19 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
     }
     if (espaciosValidos) {
       const { porSeparado, ahorro, sumaConDescuento } = calcularAhorroCombo(c, config);
+      if (porSeparado !== sumaConDescuento) {
+        errores.push(`El combo "${c.id}": porSeparado (${porSeparado}) no es igual a la suma de los precios con descuento de sus espacios (${sumaConDescuento}).`);
+      }
       if (ahorro <= 0) {
         errores.push(`El combo "${c.id}" no ahorra: precio ${c.precio} >= por separado ${porSeparado}.`);
       }
-      // Además debe costar menos que comprar los mismos tamaños con el precio con descuento.
-      if (c.precio >= sumaConDescuento) {
-        errores.push(`El combo "${c.id}" no ahorra frente al precio con descuento: precio ${c.precio} >= ${sumaConDescuento}.`);
-      }
     }
+  }
+  if (!Array.isArray(combosCrudos)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(combosCrudos.temporada?.hasta ?? '')) {
+      errores.push('combos.json: temporada.hasta debe ser una fecha AAAA-MM-DD.');
+    }
+    errores.push(...buscarClavesPrivadas(combosCrudos, 'combos.json'));
   }
 
   // 4. Referencias de recomendados y combosInicio
@@ -117,7 +147,7 @@ export function validarDatos({ perfumes, combos, envases, config, politicaTexto 
 
   // 5. Palabras prohibidas en cualquier texto de los 4 archivos
   errores.push(...buscarPalabrasProhibidas(perfumes, 'perfumes.json'));
-  errores.push(...buscarPalabrasProhibidas(combos, 'combos.json'));
+  errores.push(...buscarPalabrasProhibidas(combosCrudos, 'combos.json'));
   errores.push(...buscarPalabrasProhibidas(envases, 'envases.json'));
   errores.push(...buscarPalabrasProhibidas(config, 'config.json'));
 

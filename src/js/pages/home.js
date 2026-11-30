@@ -1,7 +1,8 @@
 // Página Inicio (04-inicio.md): hero, recomendados, combos (teaser) y franjas.
 import { crearFotoCombo } from '../ui/combo-foto.js';
 import { cargarDatosTienda } from '../core/config.js';
-import { calcularAhorroCombo, obtenerComposicionCombo, generarDescripcionCombo } from '../core/pricing.js';
+import { calcularAhorroCombo, obtenerComposicionCombo } from '../core/pricing.js';
+import { nombreCombo } from '../core/combos.js';
 import { formatearPesos, formatearPorcentaje } from '../core/format.js';
 import { crearTarjetaPerfume } from '../ui/product-card.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -149,15 +150,16 @@ function renderizarTarjetaComboTeaser(combo, config) {
       crearFotoCombo(combo),
     ]),
     crear('div', { className: 'combo-tarjeta__cuerpo' }, [
-      crear('h3', { className: 'combo-tarjeta__nombre', texto: combo.nombre }),
-      crear('p', { className: 'combo-tarjeta__descripcion', texto: generarDescripcionCombo(combo) }),
+      crear('h3', { className: 'combo-tarjeta__nombre', texto: nombreCombo(combo) }),
+      crear('p', { className: 'combo-tarjeta__descripcion', texto: combo.descripcion }),
       crear('div', { className: 'combo-tarjeta__precios' }, [
         crear('span', { className: 'combo-tarjeta__precio', texto: formatearPesos(combo.precio) }),
         crear('s', { className: 'combo-tarjeta__tachado', texto: formatearPesos(porSeparado) }),
       ]),
-      crear('span', { className: 'combo-tarjeta__ahorro', texto: `Ahorras ${formatearPesos(ahorro)} (${formatearPorcentaje(porcentaje)})` }),
+      combo.lineaExtra ? crear('p', { className: 'combo-tarjeta__extra', texto: combo.lineaExtra }) : null,
+      crear('span', { className: 'combo-tarjeta__ahorro', texto: `Ahorras ${formatearPesos(ahorro)}` }),
     ]),
-    crear('a', { className: 'boton boton--oscuro combo-tarjeta__boton', href: `/combos/?combo=${combo.id}`, texto: 'Elegir fragancias' }),
+    crear('a', { className: 'boton boton--oscuro combo-tarjeta__boton', href: `/combos/?combo=${combo.slugs?.[0] ?? combo.id}`, texto: 'Armar este combo' }),
   ]);
 }
 

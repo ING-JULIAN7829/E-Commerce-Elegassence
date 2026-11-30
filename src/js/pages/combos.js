@@ -1,10 +1,10 @@
 // Página Combos (07-combos.md): filtros, tarjetas, panel "Arma tu combo" y validación.
 import { crearFotoCombo } from '../ui/combo-foto.js';
+import { nombreCombo, buscarComboPorSlug } from '../core/combos.js';
 import { cargarDatosTienda } from '../core/config.js';
 import {
   calcularAhorroCombo,
   obtenerComposicionCombo,
-  generarDescripcionCombo,
   validarSeleccionCombo,
 } from '../core/pricing.js';
 import { agregarLineaCombo, cargarCarrito, guardarCarrito } from '../core/cart.js';
@@ -50,7 +50,7 @@ export function iniciarCombos(raiz = document) {
     const perfumesDisponibles = perfumes.filter((p) => p.disponible !== false);
 
     const paramCombo = new URLSearchParams(window.location.search).get('combo');
-    let comboElegidoId = combosOrdenados.some((c) => c.id === paramCombo) ? paramCombo : combosOrdenados[0]?.id;
+    let comboElegidoId = buscarComboPorSlug(combosOrdenados, paramCombo)?.id ?? combosOrdenados[0]?.id;
     let filtro = 'todos';
     let seleccionFragancias = [];
     let erroresActuales = null;
@@ -90,15 +90,15 @@ export function iniciarCombos(raiz = document) {
           crearFotoCombo(combo),
         ]),
         crear('div', { className: 'combo-tarjeta__cuerpo' }, [
-          crear('h2', { className: 'combo-tarjeta__nombre', texto: combo.nombre }),
-          crear('p', { className: 'combo-tarjeta__descripcion', texto: generarDescripcionCombo(combo) }),
+          crear('h2', { className: 'combo-tarjeta__nombre', texto: nombreCombo(combo) }),
+          crear('p', { className: 'combo-tarjeta__descripcion', texto: combo.descripcion }),
           crear('div', { className: 'combo-tarjeta__precios' }, [
             crear('span', { className: 'combo-tarjeta__precio', texto: formatearPesos(combo.precio) }),
             crear('s', { className: 'combo-tarjeta__tachado', texto: formatearPesos(porSeparado) }),
           ]),
           crear('span', {
             className: 'combo-tarjeta__ahorro',
-            texto: `Ahorras ${formatearPesos(ahorro)} (${formatearPorcentaje(porcentaje)})`,
+            texto: `Ahorras ${formatearPesos(ahorro)}`,
           }),
         ]),
         boton,
@@ -185,8 +185,8 @@ export function iniciarCombos(raiz = document) {
       });
 
       panelCuerpo.append(
-        crear('h3', { className: 'combos-panel__nombre', texto: combo.nombre }),
-        crear('p', { className: 'combos-panel__descripcion', texto: generarDescripcionCombo(combo) }),
+        crear('h3', { className: 'combos-panel__nombre', texto: nombreCombo(combo) }),
+        crear('p', { className: 'combos-panel__descripcion', texto: combo.descripcion }),
         ...selectores,
         crear('p', { className: 'combos-panel__nota', texto: 'Cada fragancia del combo debe ser distinta.' }),
         crear('p', { className: 'combos-panel__nota', texto: 'El envase de cada fragancia lo eliges desde el carrito, antes de finalizar el pedido.' }),

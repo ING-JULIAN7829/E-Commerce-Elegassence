@@ -2,6 +2,7 @@
 // Funciones puras, sin DOM: reciben los datos de referencia (perfumes/combos/envases/config)
 // y devuelven números listos para pintar; nunca leen `fetch` ni `localStorage` por su cuenta.
 import { nombreInspirado } from './format.js';
+import { nombreCombo } from './combos.js';
 
 /**
  * Envase de cada espacio de un combo (RN-07b). `envasesElegidos` es un arreglo de ids, uno por
@@ -112,7 +113,7 @@ export function calcularCarrito(items, zona, datos) {
     return {
       key: item.key,
       tipo: 'combo',
-      nombre: combo.nombre,
+      nombre: nombreCombo(combo),
       detalle: nombresFragancias.join(', '),
       incompleto: pendientes.length > 0,
       pendientes: pendientes.length,
@@ -150,15 +151,15 @@ export function calcularCarrito(items, zona, datos) {
 }
 
 /**
- * "Por separado" y "ahorras" de un combo (RN-08). "Por separado" es la suma de los precios SIN
- * descuento (los regulares, los mismos que aparecen tachados en cada perfume) de cada espacio; el
- * precio final del combo es fijo. `sumaConDescuento` (los mismos espacios a precio con descuento)
- * no se muestra: solo sirve para validar que el combo siga siendo más barato que comprar así.
- * @param {{espacios: number[], precio: number}} combo
+ * "Por separado" y "ahorras" de un combo (M11). "Por separado" sale de `combos.json` (`porSeparado`) y es la
+ * suma de los precios con descuento de sus espacios (el build lo valida contra `config.precios`); el precio
+ * del combo es fijo y el ahorro es `porSeparado - precio` (no se guarda aparte). `sumaConDescuento` se
+ * recalcula desde la configuración de precios.
+ * @param {{espacios: number[], precio: number, porSeparado: number}} combo
  * @param {{precios: Record<string, {descuento: number, regular: number}>}} config
  */
 export function calcularAhorroCombo(combo, config) {
-  const porSeparado = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].regular, 0);
+  const porSeparado = combo.porSeparado;
   const sumaConDescuento = combo.espacios.reduce((suma, tamano) => suma + config.precios[String(tamano)].descuento, 0);
   const ahorro = porSeparado - combo.precio;
   const porcentaje = porSeparado > 0 ? (ahorro / porSeparado) * 100 : 0;

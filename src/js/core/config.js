@@ -1,6 +1,7 @@
 // Carga de src/data/*.json en el navegador, con caché en memoria (00-constitucion.md §4 regla 2).
 // El resto del código nunca duplica estos números; los lee de aquí.
 import { fijarVersionImagenes } from './imagen.js';
+import { listaDeCombos } from './combos.js';
 
 const promesasPorRuta = new Map();
 
@@ -32,6 +33,13 @@ export function cargarConfig() {
 
 export function cargarDatosTienda() {
   return Promise.all([cargarJSON(RUTA_PERFUMES), cargarJSON(RUTA_COMBOS), cargarJSON(RUTA_ENVASES), cargarConfig()]).then(
-    ([perfumes, combos, envases, config]) => ({ perfumes, combos, envases, config })
+    ([perfumes, combosArchivo, envases, config]) => ({
+      perfumes,
+      combos: listaDeCombos(combosArchivo),
+      temporada: combosArchivo.temporada ?? null,
+      reglaCombos: combosArchivo.regla ?? '',
+      envases,
+      config,
+    })
   );
 }

@@ -15,6 +15,7 @@ import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
 import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
 import { ICONOS_FAMILIA, FAMILIA_POR_DEFECTO, parsearNotas, familiaDeNota, notasSinMapear } from '../src/js/core/notas.js';
 import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
+import { listaDeCombos, nombreCombo } from '../src/js/core/combos.js';
 import { htmlImagen, rutaBase, fijarVersionImagenes } from '../src/js/core/imagen.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -684,7 +685,7 @@ function revisarVariantesDeImagenes() {
 
 export function build() {
   const datos = validarDatosOFallar();
-  AHORRO_MAXIMO_COMBOS = calcularAhorroMaximoCombos(datos.combos, datos.config);
+  AHORRO_MAXIMO_COMBOS = calcularAhorroMaximoCombos(listaDeCombos(datos.combos), datos.config);
   // Los mensajes del banner pueden usar {ahorroMaximoCombos}; se reemplaza antes de generar páginas.
   datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => ({
     ...m,
@@ -696,7 +697,7 @@ export function build() {
   datos.config.versionImagenes = VERSION_IMAGENES;
   revisarPesosDeImagenes();
   detectarImagenesPerfumes(datos.perfumes);
-  detectarImagenesCombos(datos.combos);
+  detectarImagenesCombos(datos.combos.combos);
   limpiarDist();
   copiarEstaticos();
   // El navegador lee este JSON (catálogo, inicio, combos): lleva las fotos detectadas.

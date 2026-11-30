@@ -1,94 +1,145 @@
-[
-  {
-    "id": "trio-esencia",
-    "nombre": "Trío Esencia",
-    "nombreCampana": "Aguinaldo",
-    "espacios": [
-      30,
-      30,
-      30
-    ],
-    "precio": 65000,
-    "orden": 1
+{
+  "_fuente": "Proyecto Elegassence, claude/combos-perfumes.md (2026-11-30). Archivo público: no agregar datos internos.",
+  "temporada": {
+    "activa": true,
+    "nombre": "Navidad 2026",
+    "hasta": "2026-12-31"
   },
-  {
-    "id": "seis-esencias",
-    "nombre": "Seis Esencias",
-    "nombreCampana": "Amigo Secreto",
-    "espacios": [
-      30,
-      30,
-      30,
-      30,
-      30,
-      30
-    ],
-    "precio": 120000,
-    "orden": 2
-  },
-  {
-    "id": "trio-elegante",
-    "nombre": "Trío Elegante",
-    "nombreCampana": "Nochebuena",
-    "espacios": [
-      50,
-      50,
-      50
-    ],
-    "precio": 99000,
-    "orden": 3,
-    "posicionImagen": "50% 70%"
-  },
-  {
-    "id": "cuarteto-elegante",
-    "nombre": "Cuarteto Elegante",
-    "nombreCampana": "Parranda",
-    "espacios": [
-      50,
-      50,
-      50,
-      50
-    ],
-    "precio": 130000,
-    "orden": 4,
-    "posicionImagen": "50% 12%"
-  },
-  {
-    "id": "trio-de-lujo",
-    "nombre": "Trío de Lujo",
-    "nombreCampana": "Gala",
-    "espacios": [
-      100,
-      100,
-      100
-    ],
-    "precio": 160000,
-    "orden": 5,
-    "posicionImagen": "50% 20%"
-  },
-  {
-    "id": "trilogia-elegassence",
-    "nombre": "Trilogía Elegassence",
-    "nombreCampana": "Estreno",
-    "espacios": [
-      30,
-      50,
-      100
-    ],
-    "precio": 110000,
-    "orden": 6
-  },
-  {
-    "id": "seleccion-elegassence",
-    "nombre": "Selección Elegassence",
-    "nombreCampana": "Novena",
-    "espacios": [
-      50,
-      50,
-      30
-    ],
-    "precio": 88000,
-    "orden": 7,
-    "posicionImagen": "50% 20%"
-  }
-]
+  "regla": "Cada fragancia del combo debe ser distinta.",
+  "combos": [
+    {
+      "id": "trio-esencia",
+      "nombreMarca": "Trío Esencia",
+      "nombreTemporada": "Aguinaldo",
+      "slugs": [
+        "trio-esencia",
+        "aguinaldo"
+      ],
+      "espacios": [
+        30,
+        30,
+        30
+      ],
+      "descripcion": "3 fragancias distintas de 30 ml",
+      "precio": 65000,
+      "porSeparado": 75000,
+      "lineaExtra": null
+    },
+    {
+      "id": "seis-esencias",
+      "nombreMarca": "Seis Esencias",
+      "nombreTemporada": "Amigo Secreto",
+      "slugs": [
+        "seis-esencias",
+        "amigo-secreto"
+      ],
+      "espacios": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "descripcion": "6 fragancias distintas de 30 ml",
+      "precio": 120000,
+      "porSeparado": 150000,
+      "lineaExtra": "$20.000 por fragancia"
+    },
+    {
+      "id": "trio-elegante",
+      "nombreMarca": "Trío Elegante",
+      "nombreTemporada": "Nochebuena",
+      "slugs": [
+        "trio-elegante",
+        "nochebuena"
+      ],
+      "espacios": [
+        50,
+        50,
+        50
+      ],
+      "descripcion": "3 fragancias distintas de 50 ml",
+      "precio": 99000,
+      "porSeparado": 111000,
+      "lineaExtra": null,
+      "posicionImagen": "50% 70%"
+    },
+    {
+      "id": "cuarteto-elegante",
+      "nombreMarca": "Cuarteto Elegante",
+      "nombreTemporada": "Parranda",
+      "slugs": [
+        "cuarteto-elegante",
+        "parranda"
+      ],
+      "espacios": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "descripcion": "4 fragancias distintas de 50 ml",
+      "precio": 130000,
+      "porSeparado": 148000,
+      "lineaExtra": null,
+      "posicionImagen": "50% 12%"
+    },
+    {
+      "id": "trio-de-lujo",
+      "nombreMarca": "Trío de Lujo",
+      "nombreTemporada": "Gala",
+      "slugs": [
+        "trio-de-lujo",
+        "gala"
+      ],
+      "espacios": [
+        100,
+        100,
+        100
+      ],
+      "descripcion": "3 fragancias distintas de 100 ml",
+      "precio": 160000,
+      "porSeparado": 180000,
+      "lineaExtra": null,
+      "posicionImagen": "50% 20%"
+    },
+    {
+      "id": "trilogia-elegassence",
+      "nombreMarca": "Trilogía Elegassence",
+      "nombreTemporada": "Estreno",
+      "slugs": [
+        "trilogia-elegassence",
+        "estreno"
+      ],
+      "espacios": [
+        30,
+        50,
+        100
+      ],
+      "descripcion": "Un 30 ml, un 50 ml y un 100 ml. Las tres fragancias distintas.",
+      "precio": 110000,
+      "porSeparado": 122000,
+      "lineaExtra": null
+    },
+    {
+      "id": "seleccion-elegassence",
+      "nombreMarca": "Selección Elegassence",
+      "nombreTemporada": "Novena",
+      "slugs": [
+        "seleccion-elegassence",
+        "novena"
+      ],
+      "espacios": [
+        50,
+        50,
+        30
+      ],
+      "descripcion": "Dos de 50 ml y uno de 30 ml. Las tres fragancias distintas.",
+      "precio": 88000,
+      "porSeparado": 99000,
+      "lineaExtra": null,
+      "posicionImagen": "50% 20%"
+    }
+  ]
+}

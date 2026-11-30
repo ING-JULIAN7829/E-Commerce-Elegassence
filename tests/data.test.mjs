@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos } from '../scripts/validate-data.mjs';
+import { listaDeCombos } from '../src/js/core/combos.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raizDatos = path.join(raizProyecto, 'src', 'data');
@@ -12,7 +13,7 @@ function cargarDatosReales() {
   const leer = (archivo) => JSON.parse(readFileSync(path.join(raizDatos, archivo), 'utf8'));
   return {
     perfumes: leer('perfumes.json'),
-    combos: leer('combos.json'),
+    combos: listaDeCombos(leer('combos.json')),
     envases: leer('envases.json'),
     config: leer('config.json'),
     politicaTexto: readFileSync(path.join(raizProyecto, 'src', 'contenido', 'politica-de-datos.md'), 'utf8'),
@@ -53,7 +54,7 @@ function datosMinimosValidos() {
   const envases = {
     30: [{ id: 'e30-1', nombre: 'Envase', sobrecosto: 0, incluido: true, imagen: null, provisional: false }],
   };
-  const combos = [{ id: 'combo-base', nombre: 'Combo base', nombreCampana: 'x', espacios: [30, 30], precio: 40000, orden: 1 }];
+  const combos = [{ id: 'combo-base', nombreMarca: 'Combo base', nombreTemporada: 'Combo navideño', slugs: ['combo-base'], espacios: [30, 30], precio: 40000, porSeparado: 50000, orden: 1 }];
   return { perfumes: [perfumeBase({ imagenes: ['x.webp'] })], combos, envases, config };
 }
 
@@ -210,3 +211,45 @@ describe('imágenes de perfumes por defecto', () => {
     assert.equal(nombreInspirado('Versace Eros'), 'Inspirado en Versace Eros');
   });
 });
+
+describe('combos.json como fuente única (M11)', () => {
+  const crudo = () => ({
+    temporada: { activa: true, nombre: 'Navidad', hasta: '2026-12-31' },
+    regla: 'Cada fragancia del combo debe ser distinta.',
+    combos: datosMinimosValidos().combos,
+  });
+
+  test('acepta el archivo { temporada, combos }', () => {
+    const datos = { ...datosMinimosValidos(), combos: crudo() };
+    assert.deepEqual(validarDatos(datos).errores, []);
+  });
+
+  test('falla si porSeparado no cuadra con la suma de los precios con descuento', () => {
+    const archivo = crudo();
+    archivo.combos[0].porSeparado = 60000;
+    const { errores } = validarDatos({ ...datosMinimosValidos(), combos: archivo });
+    assert.ok(errores.some((e) => e.includes('porSeparado')));
+  });
+
+  test('falla si un slug se repite entre combos', () => {
+    const archivo = crudo();
+    archivo.combos.push({ ...archivo.combos[0], id: 'otro', slugs: ['combo-base'] });
+    const { errores } = validarDatos({ ...datosMinimosValidos(), combos: archivo });
+    assert.ok(errores.some((e) => e.includes('se repite')));
+  });
+
+  test('falla si el archivo trae costos o ganancias', () => {
+    const archivo = crudo();
+    archivo.combos[0].ganancia = 12000;
+    const { errores } = validarDatos({ ...datosMinimosValidos(), combos: archivo });
+    assert.ok(errores.some((e) => e.includes('dato interno')));
+  });
+
+  test('falla con palabras prohibidas en los textos', () => {
+    const archivo = crudo();
+    archivo.combos[0].descripcion = 'Una réplica perfecta';
+    const { errores } = validarDatos({ ...datosMinimosValidos(), combos: archivo });
+    assert.ok(errores.some((e) => e.includes('prohibida')));
+  });
+});
+

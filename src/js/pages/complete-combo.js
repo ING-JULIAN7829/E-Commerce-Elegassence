@@ -12,6 +12,7 @@ import {
   sobrecostoElegido,
   renderizarEnvasesCombo,
 } from '../ui/combo-envases.js';
+import { nombreCombo } from '../core/combos.js';
 import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
@@ -113,7 +114,7 @@ export function iniciarCompletarCombo(raiz = document) {
       });
 
       cuerpo.append(
-        crear('h3', { className: 'combos-panel__nombre', texto: `${combo.nombre}${linea.cantidad > 1 ? ` × ${linea.cantidad}` : ''}` }),
+        crear('h3', { className: 'combos-panel__nombre', texto: `${nombreCombo(combo)}${linea.cantidad > 1 ? ` × ${linea.cantidad}` : ''}` }),
         crear('p', { className: 'combos-panel__descripcion', texto: 'Fragancias de tu combo:' }),
         lista,
         renderizarEnvasesCombo({ combo, envases, estado, nombresFragancias, alCambiar: pintar }),

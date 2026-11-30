@@ -6,11 +6,12 @@ import path from 'node:path';
 import { construirPedido, generarPedidoId, normalizarCelular, fechaISOBogota } from '../src/js/integrations/order.js';
 import { enviarPedidoAWebhook, esperarEnvio } from '../src/js/integrations/webhook.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../src/js/integrations/whatsapp.js';
+import { listaDeCombos, nombreCombo } from '../src/js/core/combos.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raizDatos = path.join(raizProyecto, 'src', 'data');
 const leer = (archivo) => JSON.parse(readFileSync(path.join(raizDatos, archivo), 'utf8'));
-const datos = { perfumes: leer('perfumes.json'), combos: leer('combos.json'), envases: leer('envases.json'), config: leer('config.json') };
+const datos = { perfumes: leer('perfumes.json'), combos: listaDeCombos(leer('combos.json')), envases: leer('envases.json'), config: leer('config.json') };
 
 const ORIGEN_BASE = {
   url: 'https://elegassence.netlify.app/finalizar-pedido/',
@@ -173,7 +174,7 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
     });
     const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date('2026-11-20T20:04:05.000Z') });
     const mensaje = construirMensajeWhatsApp(pedido);
-    assert.ok(mensaje.includes('• Trío Esencia × 1 — $65.000'));
+    assert.ok(mensaje.includes(`• ${nombreCombo(datos.combos.find((c) => c.id === 'trio-esencia'))} × 1 — $65.000`));
     assert.ok(mensaje.includes('   - Lattafa Khamrah (30 ml · Cristal)'));
     assert.ok(mensaje.includes('   - Versace Eros (30 ml · Cristal)'));
     assert.ok(mensaje.includes('   - Dior Sauvage (30 ml · Cristal)'));
