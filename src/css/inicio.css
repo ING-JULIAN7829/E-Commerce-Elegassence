@@ -384,3 +384,53 @@
     font-size: 18px;
   }
 }
+
+/* Slide con foto clara (Perfumes para cada día): fondo gris claro como el de la foto y texto oscuro.
+   Celular: la foto ocupa la parte de arriba y el texto va debajo. Escritorio: foto a todo el hero y
+   texto a la izquierda, donde la foto está vacía. */
+.hero__slide--claro {
+  background: color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro));
+  color: var(--ink);
+}
+.hero__slide--claro .hero__titulo,
+.hero__slide--claro .hero__texto {
+  color: var(--ink);
+  text-shadow: none;
+}
+.hero__fondo--claro {
+  background: color-mix(in srgb, var(--marca-blanco) 92%, var(--marca-negro));
+  bottom: auto;
+  height: 56%;
+}
+.hero__fondo--claro .hero__imagen {
+  object-position: 80% 50%;
+}
+.hero__fondo--claro::after {
+  display: none;
+}
+.hero__slide--claro .hero__contenido {
+  padding-top: var(--space-5);
+  padding-bottom: 96px;
+}
+/* Los controles (puntos y flechas) pasan a oscuro mientras se ve este slide. */
+.hero:has(.hero__slide--claro:not([hidden])) .hero__puntos span {
+  background: var(--ink);
+}
+.hero:has(.hero__slide--claro:not([hidden])) .hero__boton-control {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--marca-blanco) 70%, transparent);
+}
+@media (min-width: 821px) {
+  .hero__fondo--claro {
+    bottom: 0;
+    height: auto;
+  }
+  .hero__fondo--claro .hero__imagen {
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+  .hero__slide--claro {
+    justify-content: flex-start;
+  }
+}

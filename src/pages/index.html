@@ -25,14 +25,20 @@
 <main id="contenido-principal">
   <section id="hero" class="hero" aria-roledescription="carrusel" aria-label="Destacados de Elegassence" data-hero>
     <div class="hero__pista" data-hero-pista>
-      <div class="hero__slide" aria-roledescription="diapositiva" aria-label="1 de 3" data-hero-slide>
-        <div class="hero__fondo ph" data-file="videos/intro.mp4"></div>
+      <div class="hero__slide hero__slide--claro" aria-roledescription="diapositiva" aria-label="1 de 3" data-hero-slide>
+        <div class="hero__fondo hero__fondo--imagen hero__fondo--claro">
+          <picture>
+            <source type="image/avif" srcset="/img/hero/perfumes-dia-640.avif 640w, /img/hero/perfumes-dia-1280.avif 1280w, /img/hero/perfumes-dia.avif 1920w" sizes="100vw">
+            <source type="image/webp" srcset="/img/hero/perfumes-dia-640.webp 640w, /img/hero/perfumes-dia-1280.webp 1280w, /img/hero/perfumes-dia.webp 1920w" sizes="100vw">
+            <img class="hero__imagen" src="/img/hero/perfumes-dia.jpg" srcset="/img/hero/perfumes-dia-640.jpg 640w, /img/hero/perfumes-dia-1280.jpg 1280w, /img/hero/perfumes-dia.jpg 1920w" sizes="100vw" alt="Cinco frascos Elegassence sobre una escalera de piedra blanca" width="1920" height="1072" fetchpriority="high" decoding="async">
+          </picture>
+        </div>
         <div class="hero__contenido">
           <h1 class="hero__titulo">Perfumes para cada día</h1>
           <p class="hero__texto">Hombre, mujer y unisex.</p>
           <div class="hero__botones">
-            <a class="boton boton--claro" href="/catalogo/">Ver perfumes</a>
-            <a class="boton boton--contorno-claro" href="/combos/">Ver combos</a>
+            <a class="boton boton--oscuro" href="/catalogo/">Ver perfumes</a>
+            <a class="boton boton--contorno" href="/combos/">Ver combos</a>
           </div>
         </div>
       </div>
