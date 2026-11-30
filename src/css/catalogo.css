@@ -258,3 +258,60 @@
   color: var(--line);
   cursor: not-allowed;
 }
+
+/* M07 · Transición al cambiar filtros y páginas */
+.catalogo-grid.saliendo > * {
+  opacity: 0;
+  transition: opacity var(--dur-rapida) linear;
+}
+.catalogo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+.catalogo-chips:empty {
+  display: none;
+}
+.catalogo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-oscuro);
+  color: var(--color-texto-invertido);
+  font-size: 14px;
+  font-weight: 600;
+  animation: eg-chip-entra var(--dur-base) var(--ease-salida) both;
+}
+.catalogo-chip.sale {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity var(--dur-rapida) linear, transform var(--dur-rapida) var(--ease-salida);
+}
+.catalogo-chip button {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-acento-oscuro);
+  font-size: 14px;
+  line-height: 1;
+}
+.catalogo-chip button:hover {
+  background: color-mix(in srgb, var(--marca-blanco) 16%, transparent);
+}
+.catalogo-chip button:focus-visible {
+  outline-color: var(--color-foco-oscuro);
+}
+@keyframes eg-chip-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

@@ -7,6 +7,7 @@ import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { iniciarTracking } from '../integrations/tracking.js';
+import { duracionMs } from '../ui/motion.js';
 
 const DEBOUNCE_BUSQUEDA_MS = 150;
 
@@ -16,6 +17,7 @@ function elementos() {
     grid: document.querySelector('[data-grid]'),
     conteo: document.querySelector('[data-conteo]'),
     sinResultados: document.querySelector('[data-sin-resultados]'),
+    chips: document.querySelector('[data-chips]'),
     paginacion: document.querySelector('[data-paginacion]'),
     botonFiltros: document.querySelector('[data-boton-filtros]'),
     cuerpoFiltros: document.querySelector('[data-filtros-cuerpo]'),
@@ -51,23 +53,64 @@ function sincronizarControles(els, estado) {
   els.contadorFiltros.textContent = String(activos);
 }
 
-function renderizarConteo(els, resultado) {
+function renderizarConteo(els, resultado, estado) {
   if (resultado.total === 0) {
     els.conteo.textContent = '';
     return;
   }
-  const inicio = (resultado.pagina - 1) * resultado.porPagina + 1;
-  const fin = Math.min(resultado.pagina * resultado.porPagina, resultado.total);
-  els.conteo.textContent = `Mostrando ${inicio}–${fin} de ${resultado.total} perfumes`;
+  const plural = resultado.total === 1 ? 'fragancia' : 'fragancias';
+  els.conteo.textContent = estado.busqueda
+    ? `${resultado.total} ${plural} para «${estado.busqueda}»`
+    : `${resultado.items.length} de ${resultado.total} ${plural}`;
 }
 
-function renderizarGrid(els, resultado, datos) {
+const ETIQUETA_CATEGORIA = { femeninas: 'Femeninas', masculinas: 'Masculinas', unisex: 'Unisex' };
+const ETIQUETA_AROMA = { floral: 'Floral', amaderado: 'Amaderado', fresco: 'Fresco', dulce: 'Dulce', especiado: 'Especiado' };
+
+// Chips de filtros activos arriba de la grilla, con ✕ para quitarlos; entran y salen con fundido y escala.
+function renderizarChips(els, estado, quitar) {
+  const activos = [];
+  if (estado.categoria !== 'todas') activos.push({ clave: `c:${estado.categoria}`, texto: ETIQUETA_CATEGORIA[estado.categoria], quitar: () => quitar({ categoria: 'todas' }) });
+  for (const aroma of estado.aromas) {
+    activos.push({ clave: `a:${aroma}`, texto: ETIQUETA_AROMA[aroma] ?? aroma, quitar: () => quitar({ aromas: estado.aromas.filter((x) => x !== aroma) }) });
+  }
+  if (estado.busqueda) activos.push({ clave: 'q', texto: `«${estado.busqueda}»`, quitar: () => quitar({ busqueda: '' }) });
+
+  const claves = new Set(activos.map((a) => a.clave));
+  for (const chip of [...els.chips.children]) {
+    if (!claves.has(chip.dataset.clave) && !chip.classList.contains('sale')) {
+      chip.classList.add('sale');
+      setTimeout(() => chip.remove(), duracionMs(chip));
+    }
+  }
+  const existentes = new Set([...els.chips.children].filter((c) => !c.classList.contains('sale')).map((c) => c.dataset.clave));
+  for (const activo of activos) {
+    if (existentes.has(activo.clave)) continue;
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.setAttribute('aria-label', `Quitar filtro ${activo.texto}`);
+    boton.textContent = '✕';
+    boton.addEventListener('click', activo.quitar);
+    const chip = document.createElement('li');
+    chip.className = 'catalogo-chip';
+    chip.dataset.clave = activo.clave;
+    chip.append(document.createTextNode(activo.texto), boton);
+    els.chips.append(chip);
+  }
+}
+
+function renderizarGrid(els, resultado, datos, animar = false) {
   els.grid.textContent = '';
   els.sinResultados.hidden = resultado.total !== 0;
   els.grid.hidden = resultado.total === 0;
   // M13: la primera fila (4 tarjetas) carga de inmediato; el resto, al hacer scroll.
   resultado.items.forEach((perfume, i) => {
-    els.grid.append(crearTarjetaPerfume(perfume, datos.config, datos.envases, { eager: i < 4 }));
+    const tarjeta = crearTarjetaPerfume(perfume, datos.config, datos.envases, { eager: i < 4 });
+    if (animar) {
+      tarjeta.classList.add('anima-entrada');
+      tarjeta.style.setProperty('--i', i < 8 ? i : 0);
+    }
+    els.grid.append(tarjeta);
   });
 }
 
@@ -125,12 +168,37 @@ export function iniciarCatalogo(raiz = document) {
       if (celda) celda.textContent = formatearPesos(info.descuento);
     }
 
-    function renderizar(estado) {
+    function pintar(estado, animar) {
       const resultado = obtenerPaginaCatalogo(datos.perfumes, estado);
       sincronizarControles(els, estado);
-      renderizarConteo(els, resultado);
-      renderizarGrid(els, resultado, datos);
+      renderizarConteo(els, resultado, estado);
+      renderizarChips(els, estado, (cambios) => actualizarFiltros(cambios));
+      renderizarGrid(els, resultado, datos, animar);
       renderizarPaginacion(els, resultado, estado, cambiarPagina);
+    }
+
+    // Al cambiar filtro o página: se fija el alto de la grilla (el pie no salta), las tarjetas salen con
+    // fundido, se cambia el contenido, las nuevas entran escalonadas y se libera el alto. Si la grilla
+    // quedó fuera de la vista, se hace scroll suave hasta su borde superior. Con movimiento reducido, directo.
+    let transicionando = false;
+    function renderizar(_estado, { transicion = true } = {}) {
+      const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!transicion || reducido || els.grid.children.length === 0) {
+        pintar(leerEstadoActual(), false);
+        return;
+      }
+      if (transicionando) return; // el estado se lee de la URL al terminar: siempre queda el último
+      transicionando = true;
+      els.grid.style.minHeight = `${els.grid.offsetHeight}px`;
+      els.grid.classList.add('saliendo');
+      setTimeout(() => {
+        els.grid.classList.remove('saliendo');
+        pintar(leerEstadoActual(), true);
+        transicionando = false;
+        const caja = els.grid.getBoundingClientRect();
+        if (caja.top < 0 || caja.top > window.innerHeight * 0.8) els.grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => (els.grid.style.minHeight = ''), duracionMs(els.grid) + 400);
+      }, 150);
     }
 
     function actualizarFiltros(cambios, { reemplazar = true } = {}) {
@@ -143,7 +211,6 @@ export function iniciarCatalogo(raiz = document) {
       const estado = { ...leerEstadoActual(), pagina };
       escribirEstadoEnURL(estado, { reemplazar: false });
       renderizar(estado);
-      els.grid.scrollIntoView({ block: 'start' });
     }
 
     els.radiosCategoria.forEach((input) => {
@@ -174,7 +241,7 @@ export function iniciarCatalogo(raiz = document) {
     window.addEventListener('popstate', () => renderizar(leerEstadoActual()));
 
     const estadoInicial = leerEstadoActual();
-    renderizar(estadoInicial);
+    renderizar(estadoInicial, { transicion: false });
 
     if (new URLSearchParams(window.location.search).get('foco') === 'buscar') {
       els.buscador.focus();
