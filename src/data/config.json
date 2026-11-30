@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "marca": {
+    "nombre": "Elegassence",
+    "responsableDatos": "Elegassence",
+    "correo": "juliaaan7829@gmail.com",
+    "ciudad": "Bogotá D.C., Colombia"
+  },
+  "siteUrl": "https://elegassence.netlify.app",
+  "whatsapp": {
+    "pedidos": "573212760061",
+    "pedidosVisible": "+57 3212760061",
+    "reclamos": "573178199636",
+    "reclamosVisible": "+57 3178199636"
+  },
+  "redes": {
+    "instagram": "https://www.instagram.com/elegassence/",
+    "tiktok": "https://www.tiktok.com/@elegassence",
+    "facebook": "https://www.facebook.com/profile.php?id=61596144041232"
+  },
+  "webhookUrl": "https://n8n.srv1958530.hstgr.cloud/webhook/pedido",
+  "precios": {
+    "30": {
+      "descuento": 25000,
+      "regular": 35000,
+      "provisional": false
+    },
+    "50": {
+      "descuento": 37000,
+      "regular": 52000,
+      "provisional": false
+    },
+    "100": {
+      "descuento": 60000,
+      "regular": 84000,
+      "provisional": false
+    }
+  },
+  "zonas": {
+    "bogota": {
+      "etiqueta": "Bogotá",
+      "minimoDescuentoYEnvioGratis": 45000
+    },
+    "nacional": {
+      "etiqueta": "Otra ciudad",
+      "minimoDescuentoYEnvioGratis": 100000
+    }
+  },
+  "zonaPorDefecto": "bogota",
+  "carrito": {
+    "maxCantidadPorLinea": 10
+  },
+  "tiempos": {
+    "bogota": "Preparación y entrega en máximo 3 días hábiles.",
+    "nacional": null
+  },
+  "banner": {
+    "intervaloMs": 4500,
+    "mensajes": [
+      { "largo": "Envíos a todo el país", "corto": "Envíos a todo el país" },
+      { "largo": "Paga al recibir en Bogotá", "corto": "Paga al recibir en Bogotá" },
+      {
+        "largo": "Envío gratis desde $45.000 en Bogotá y desde $100.000 en otras ciudades",
+        "corto": "Envío gratis desde $45.000 en Bogotá"
+      },
+      {
+        "largo": "Combos con fragancias distintas: ahorra hasta {ahorroMaximoCombos}%",
+        "corto": "Combos desde $65.000"
+      },
+      { "largo": "Pide o pregunta directo por WhatsApp", "corto": "Pide por WhatsApp", "enlace": "whatsapp" }
+    ]
+  },
+  "flags": {
+    "resenas": false,
+    "blog": false,
+    "mostrarEtiquetasPlaceholder": true,
+    "pixelPurchaseCliente": false
+  },
+  "recomendados": {
+    "hombre": [
+      "versace-eros",
+      "rabanne-1-million",
+      "dior-sauvage"
+    ],
+    "mujer": [
+      "lattafa-yara",
+      "rabanne-olympea",
+      "lancome-la-vie-est-belle"
+    ],
+    "unisex": [
+      "lattafa-khamrah",
+      "montale-arabians-tonka",
+      "afnan-9-pm-night-out"
+    ]
+  },
+  "combosInicio": [
+    "trio-esencia",
+    "seis-esencias",
+    "trilogia-elegassence"
+  ],
+  "imagenesPerfumeDefecto": [
+    "img/envases/envase-50-ebano.webp",
+    "img/envases/envase-100-azabache.webp",
+    "img/envases/envase-30-cristal.webp",
+    "img/envases/envase-50-esfera.webp"
+  ],
+  "politicas": {
+    "datosVersion": "2026-11-v2"
+  }
+}

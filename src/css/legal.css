@@ -1,0 +1,56 @@
+/* 09-legales.md · Páginas de política de datos y cambios y entregas. */
+
+.legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  display: flow-root;
+}
+
+.legal h1 {
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-5);
+}
+
+.legal h2 {
+  font-size: 22px;
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.legal p {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.legal ul,
+.legal ol {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  color: var(--muted);
+  line-height: 1.6;
+}
+.legal ul {
+  list-style: disc;
+}
+.legal ol {
+  list-style: decimal;
+}
+.legal li {
+  margin-bottom: var(--space-2);
+}
+
+.legal strong {
+  color: var(--ink);
+}
+
+@media (min-width: 821px) {
+  .legal {
+    padding-top: var(--space-7);
+  }
+  .legal h1 {
+    font-size: 44px;
+  }
+}

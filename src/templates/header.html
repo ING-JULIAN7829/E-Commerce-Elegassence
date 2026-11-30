@@ -1,0 +1,64 @@
+<a class="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>
+<!-- include:banner -->
+<header class="hdr">
+  <div class="hdr__izquierda">
+    <nav class="hdr__nav" aria-label="Principal">
+      <a class="hdr__enlace" href="/" {{nav.inicio}}>Inicio</a>
+      <a class="hdr__enlace" href="/catalogo/" {{nav.catalogo}}>Catálogo</a>
+      <a class="hdr__enlace" href="/combos/" {{nav.combos}}>Combos</a>
+    </nav>
+    <button type="button" class="hdr__hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil" data-abrir-menu-movil>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 9h18M3 15h18" /></svg>
+    </button>
+  </div>
+
+  <a class="hdr__logo logo" href="/" aria-label="Elegassence, inicio">Elegassence</a>
+
+  <div class="hdr__derecha">
+    <div class="busqueda" data-busqueda>
+      <button type="button" class="hdr__icono busqueda__boton" aria-label="Buscar" aria-expanded="false" aria-controls="busqueda-panel" data-busqueda-boton>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
+      <div id="busqueda-panel" class="busqueda__panel" hidden data-busqueda-panel>
+        <div class="busqueda__campo">
+          <input type="search" id="busqueda-input" class="busqueda__input" role="combobox" aria-label="Buscar perfumes" aria-expanded="false" aria-controls="busqueda-lista" aria-autocomplete="list" placeholder="Busca por perfume o marca" autocomplete="off" enterkeyhint="search" data-busqueda-input>
+        </div>
+        <ul id="busqueda-lista" class="busqueda__lista" role="listbox" aria-label="Resultados de búsqueda" hidden data-busqueda-lista></ul>
+        <p class="sr-solo" role="status" aria-live="polite" data-busqueda-anuncio></p>
+      </div>
+    </div>
+    <div class="hdr__carrito-contenedor">
+      <button type="button" class="hdr__carrito" aria-label="Carrito" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-carrito" data-abrir-carrito>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+        <span class="hdr__carrito-texto">Carrito</span>
+        <span class="hdr__contador" data-contador-carrito hidden>0</span>
+      </button>
+      <span class="sr-solo" role="status" aria-live="polite" data-anuncio-carrito></span>
+
+      <button type="button" class="carrito-overlay" aria-label="Cerrar carrito" tabindex="-1" hidden data-cerrar-carrito-overlay></button>
+      <div id="panel-carrito" class="carrito-panel" role="dialog" aria-modal="true" aria-label="Tu carrito" hidden data-panel-carrito>
+        <div class="carrito-panel__cabecera">
+          <h2 class="carrito-panel__titulo" tabindex="-1" data-carrito-titulo>Tu carrito</h2>
+          <button type="button" class="carrito-panel__cerrar" aria-label="Cerrar carrito" data-cerrar-carrito>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="carrito-panel__cuerpo" data-carrito-cuerpo></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="menu-movil" class="menu-movil" hidden data-menu-movil>
+  <div class="menu-movil__cabecera">
+    <button type="button" class="menu-movil__cerrar" aria-label="Cerrar menú" data-cerrar-menu-movil>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <nav class="menu-movil__nav" aria-label="Principal">
+    <a href="/" {{nav.inicio}} data-enlace-menu-movil>Inicio</a>
+    <a href="/catalogo/" {{nav.catalogo}} data-enlace-menu-movil>Catálogo</a>
+    <a href="/combos/" {{nav.combos}} data-enlace-menu-movil>Combos</a>
+  </nav>
+  <a class="menu-movil__whatsapp boton boton--oscuro" href="https://wa.me/{{config.whatsapp.pedidos}}" data-enlace-menu-movil>Escríbenos por WhatsApp</a>
+</div>

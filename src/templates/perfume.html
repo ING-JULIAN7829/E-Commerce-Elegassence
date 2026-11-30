@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#231F20">
+<title>{{perfume.titulo}}</title>
+<meta name="description" content="{{perfume.metaDescripcion}}">
+<link rel="canonical" href="{{perfume.canonical}}">
+<meta property="og:title" content="{{perfume.titulo}}">
+<meta property="og:description" content="{{perfume.metaDescripcion}}">
+<meta property="og:type" content="product">
+<meta property="og:url" content="{{perfume.canonical}}">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{perfume.titulo}}">
+<meta name="twitter:description" content="{{perfume.metaDescripcion}}">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/detalle.css">
+{{perfume.precargaImagen}}
+<script type="application/ld+json">{{perfume.jsonLd}}</script>
+<!-- include:head-comun -->
+</head>
+<body>
+<!-- include:header -->
+<main id="contenido-principal">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="/">Inicio</a> <span aria-hidden="true">/</span>
+    <a href="/catalogo/">Catálogo</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{{perfume.nombre}}</span>
+  </nav>
+
+  <div class="detalle">
+    <div class="detalle-galeria" data-galeria data-imagenes='{{perfume.imagenesJSON}}'>
+      {{perfume.galeria}}
+    </div>
+
+    <div class="detalle-info">
+      <span class="detalle-info__categoria">{{perfume.categoriaLabel}} · {{perfume.casa}} · Colección {{perfume.coleccion}}</span>
+      <h1 class="detalle-info__nombre" data-nombre="{{perfume.nombre}}"><span class="detalle-info__prefijo">Inspirado en</span> {{perfume.nombre}}</h1>
+      {{perfume.agotadoEtiqueta}}
+      <p class="detalle-info__aromas">{{perfume.resumenAromas}}</p>
+
+      <p class="detalle-info__precio">
+        <span data-precio-actual>{{perfume.precioDescuento30}}</span>
+        <s data-precio-regular-actual aria-hidden="true">{{perfume.precioRegular30}}</s>
+        <span class="sr-solo" data-precio-regular-sr>Precio regular {{perfume.precioRegular30}}</span>
+      </p>
+      <p class="aviso-descuento" data-aviso-descuento></p>
+
+      <section aria-labelledby="t-tamano">
+        <h2 id="t-tamano" class="detalle-info__subtitulo">Elige el tamaño</h2>
+        <div class="detalle-tamanos" role="group" aria-label="Tamaño">
+          {{perfume.tarjetasTamano}}
+        </div>
+      </section>
+
+      {{perfume.seccionesEnvase}}
+
+      <div class="detalle-cantidad-compra">
+        <div class="detalle-cantidad" role="group" aria-label="Cantidad">
+          <button type="button" aria-label="Quitar uno" data-cantidad-menos>−</button>
+          <span class="detalle-cantidad__valor" data-cantidad-valor aria-live="polite">1</span>
+          <button type="button" aria-label="Agregar uno" data-cantidad-mas>+</button>
+        </div>
+        <button type="button" class="boton boton--oscuro detalle-agregar" data-agregar-carrito {{perfume.disabledSiAgotado}}>Agregar al carrito</button>
+      </div>
+
+      <p class="detalle-info__nota-envio">Envíos nacionales. Pedido directo por WhatsApp.</p>
+      <a class="boton boton--contorno" href="{{perfume.whatsappHref}}" target="_blank" rel="noopener" data-whatsapp-boton>Preguntar por WhatsApp</a>
+      <p class="detalle-info__nota-envio">No hay cambios de producto. Consulta la <a href="/cambios-y-entregas/">política de cambios y entregas</a>.</p>
+    </div>
+
+    {{perfume.bloqueNotas}}
+  </div>
+
+  <section class="detalle-relacionados" data-relacionados>
+    <h2 class="titulo-pagina detalle-relacionados__titulo"><span class="titulo-pagina__leve">También te</span> pueden gustar</h2>
+    <div class="detalle-relacionados__grid" data-relacionados-grid></div>
+  </section>
+
+  <div class="detalle-barra-fija" hidden data-barra-fija>
+    <button type="button" class="boton boton--oscuro" data-agregar-carrito-fijo {{perfume.disabledSiAgotado}}>Agregar al carrito</button>
+  </div>
+</main>
+<!-- include:footer -->
+<script type="module" src="/js/pages/detail.js"></script>
+</body>
+</html>

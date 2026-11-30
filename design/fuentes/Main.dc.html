@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Elegassence — Inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=Urbanist:wght@500;600;700&amp;family=Playfair+Display:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:'Urbanist',system-ui,sans-serif}
+:focus-visible{outline:2px solid #A67C52;outline-offset:3px}
+.hero :focus-visible,.dk :focus-visible{outline-color:#FFFFFF}
+.btn-dark:hover{background:#3A3A3D !important}
+.btn-white:hover{background:#EDEDED !important}
+.btn-out:hover{background:#1C1C1E !important;color:#FFFFFF !important}
+.btn-ghost:hover{background:rgba(255,255,255,0.16) !important}
+.nav-a:hover{text-decoration:underline;text-underline-offset:6px}
+.nav-links{display:flex;gap:32px}
+.hdr-menu{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media (max-width:820px){
+.nav-links{display:none}
+.hdr-menu{display:inline-flex}
+.hdr{padding:12px 12px !important;gap:8px !important}
+.hdr-logo{font-size:26px !important;line-height:32px !important}
+.cart-txt{display:none}
+.sec{padding-left:20px !important;padding-right:20px !important}
+.h2{font-size:34px !important;line-height:40px !important}
+.hero-in{padding:0 20px 112px !important}
+.hero-h{font-size:40px !important;line-height:46px !important}
+.hero-ctl{padding:0 20px !important}
+.foot{padding:48px 24px 28px !important}
+}
+</style>
+</helmet>
+<div style="width:100%;background:#FFFFFF;color:#1C1C1E;font-family:'DM Sans',system-ui,sans-serif">
+
+<!-- Barra superior -->
+<div style="background:#1C1C1E;color:#FFFFFF;text-align:center;padding:10px 20px;font-size:14px;line-height:20px;font-weight:500">Envíos nacionales. Haz tu pedido por WhatsApp.</div>
+
+<!-- Header -->
+<header class="hdr" style="position:relative;z-index:60;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:18px 48px;background:#FFFFFF">
+<div style="display:flex;align-items:center">
+<nav class="nav-links" aria-label="Principal" style="font-size:16px;font-weight:500">
+<a class="nav-a" href="Main.dc.html" aria-current="page" style="min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:6px">Inicio</a>
+<a class="nav-a" href="Catalogo.dc.html" style="min-height:44px;display:inline-flex;align-items:center">Catálogo</a>
+<a class="nav-a" href="Combos.dc.html" style="min-height:44px;display:inline-flex;align-items:center">Combos</a>
+<a class="nav-a" href="#blog" style="min-height:44px;display:inline-flex;align-items:center">Blog</a>
+</nav>
+<button class="hdr-menu" aria-label="Abrir menú" style="width:44px;height:44px;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:#1C1C1E">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 9h18M3 15h18"/></svg>
+</button>
+</div>
+<a class="hdr-logo" href="Main.dc.html" aria-label="Elegassence, inicio" style="font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:40px;font-weight:400;letter-spacing:-0.01em;color:#1C1C1E">Elegassence</a>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:4px">
+<a href="Catalogo.dc.html" aria-label="Buscar en el catálogo" style="width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#1C1C1E">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+</a>
+<div style="position:relative">
+<button onClick="{{ toggleMenu }}" aria-label="Carrito" aria-haspopup="true" aria-expanded="{{ menuOpen }}" aria-controls="menu-carrito" style="min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0 8px;border:0;background:none;color:#1C1C1E;cursor:pointer;font-size:15px;font-weight:600;font-family:'Urbanist',system-ui,sans-serif">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+<span class="cart-txt">Carrito</span>
+<span style="min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D17B39;color:#1C1C1E;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:16px;font-weight:700">{{ count }}</span>
+</button>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ closeMenu }}" aria-label="Cerrar carrito" tabindex="-1" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:transparent;border:0;cursor:default"></button>
+<div id="menu-carrito" role="dialog" aria-label="Tu carrito" style="position:absolute;right:0;top:calc(100% + 8px);z-index:41;width:min(420px,calc(100vw - 40px));background:#FFFFFF;color:#1C1C1E;border-radius:24px;box-shadow:0 24px 64px rgba(28,28,30,0.20);padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;font-family:'DM Sans',system-ui,sans-serif">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:26px;font-weight:600">Tu carrito</h2>
+<button onClick="{{ closeMenu }}" aria-label="Cerrar carrito" style="width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<sc-if value="{{ menuHasItems }}" hint-placeholder-val="{{ true }}">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto">
+<sc-for list="{{menuItems}}" as="m" hint-placeholder-count="2">
+<li style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:#F6F6F6;border-radius:18px;padding:10px">
+<div aria-hidden="true" style="aspect-ratio:1/1;border-radius:12px;background:#EDEDED;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 120 220" style="width:22px;height:auto"><rect x="44" y="6" width="32" height="34" rx="4" fill="#DADADA"/><rect x="52" y="40" width="16" height="12" fill="#DADADA"/><rect x="14" y="52" width="92" height="160" rx="16" fill="#E2E2E2"/></svg></div>
+<div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;line-height:22px;font-weight:600">{{ m.name }}</span>
+<span style="{{ m.detailStyle }}">{{ m.detail }}</span>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div role="group" aria-label="Cantidad de {{ m.name }}" style="display:inline-flex;align-items:center;border-radius:999px;background:#FFFFFF">
+<button onClick="{{ m.dec }}" aria-label="Quitar uno" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<span aria-live="polite" style="min-width:24px;text-align:center;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:700">{{ m.qty }}</span>
+<button onClick="{{ m.inc }}" aria-label="Agregar uno" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<span style="flex:1 1 auto;text-align:right;font-family:'Urbanist',system-ui,sans-serif;font-size:17px;font-weight:700">{{ m.total }}</span>
+<button onClick="{{ m.remove }}" aria-label="{{ m.removeLabel }}" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#1C1C1E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #EDEDED;padding-top:14px"><span style="font-size:16px;color:#5C5C5F">Subtotal</span><span style="font-family:'Urbanist',system-ui,sans-serif;font-size:24px;line-height:30px;font-weight:700">{{ subtotal }}</span></div>
+<a href="Carrito.dc.html" class="btn-dark" style="min-height:54px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Finalizar pedido</a>
+<button onClick="{{ closeMenu }}" class="btn-out" style="min-height:48px;border-radius:999px;border:1.5px solid #1C1C1E;background:transparent;color:#1C1C1E;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s">Seguir comprando</button>
+</sc-if>
+<sc-if value="{{ menuEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;padding:8px 0 4px">
+<p style="margin:0;font-size:16px;line-height:24px;color:#5C5C5F">Tu carrito está vacío. Agrega perfumes o un combo para empezar.</p>
+<a href="Catalogo.dc.html" class="btn-dark" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver el catálogo</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</header>
+
+<!-- Hero a sangre, con desplazamiento -->
+<section id="inicio" class="hero" aria-roledescription="carrusel" aria-label="Destacados de Elegassence" style="position:relative;overflow:hidden;background:#1C1C1E;color:#FFFFFF">
+<div style="{{ trackStyle }}">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+<div aria-roledescription="diapositiva" aria-label="{{ s.aria }}" style="{{ s.style }}">
+<div style="position:absolute;top:28px;right:48px;max-width:420px;text-align:right;font-size:14px;line-height:22px;color:#C9C9CC">{{ s.label }}</div>
+<div class="hero-in" style="width:100%;max-width:1344px;margin:0 auto;padding:0 48px 120px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:720px">
+<h2 class="hero-h" style="margin:0;font-size:68px;line-height:72px;font-weight:500;letter-spacing:-0.035em">{{ s.title }}</h2>
+<p style="margin:0;font-size:20px;line-height:30px;color:#E6E6E8;font-weight:300">{{ s.text }}</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<a class="btn-white" href="Catalogo.dc.html" style="min-height:56px;display:inline-flex;align-items:center;padding:0 40px;border-radius:999px;background:#FFFFFF;color:#1C1C1E;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver perfumes</a>
+<a class="btn-ghost" href="Combos.dc.html" style="min-height:56px;display:inline-flex;align-items:center;padding:0 40px;border-radius:999px;border:1.5px solid #FFFFFF;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver combos</a>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="hero-ctl" style="position:absolute;left:0;right:0;bottom:36px;padding:0 48px;pointer-events:none">
+<div style="max-width:1344px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<div role="group" aria-label="Elegir diapositiva" style="display:flex;align-items:center;gap:2px;pointer-events:auto">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+<button onClick="{{ d.go }}" aria-label="{{ d.label }}" aria-current="{{ d.on }}" style="width:44px;height:44px;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">
+<span style="{{ d.dot }}"></span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:10px;pointer-events:auto">
+<button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:rgba(28,28,30,0.55);color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playIcon }}"/></svg>
+</button>
+<button onClick="{{ prev }}" aria-label="Diapositiva anterior" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:rgba(28,28,30,0.55);color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+</button>
+<button onClick="{{ next }}" aria-label="Diapositiva siguiente" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:rgba(28,28,30,0.55);color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Para quién -->
+<section class="sec" style="max-width:1344px;margin:0 auto;padding:104px 48px 0">
+<h2 class="h2" style="margin:0 0 44px;text-align:center;font-size:52px;line-height:58px;letter-spacing:-0.03em"><span style="font-weight:300;color:#737373">Recomendados</span> <span style="font-weight:500">para ti</span></h2>
+<div role="group" aria-label="Categorías" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+<button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.cardStyle }}">
+<span style="{{ c.pillStyle }}">{{ c.label }}</span>
+<span style="position:absolute;left:24px;top:22px;right:24px;text-align:left;font-size:13px;line-height:20px;color:#5C5C5F;font-family:'DM Sans',system-ui,sans-serif;font-weight:400">[Foto: {{ c.photo }}]</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<!-- Perfumes -->
+<section id="catalogo" class="sec" style="max-width:1344px;margin:0 auto;padding:56px 48px 0">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:20px">
+<sc-for list="{{products}}" as="p" hint-placeholder-count="3">
+<article style="background:#F6F6F6;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:18px">
+<a href="Producto.dc.html" aria-label="{{ p.name }}, ver detalle" style="position:relative;aspect-ratio:1/1;border-radius:14px;background:#EDEDED;display:flex;align-items:center;justify-content:center">
+<svg viewBox="0 0 120 220" aria-hidden="true" style="width:92px;height:auto"><rect x="44" y="6" width="32" height="34" rx="4" fill="#DADADA"/><rect x="52" y="40" width="16" height="12" fill="#DADADA"/><rect x="14" y="52" width="92" height="160" rx="16" fill="#E2E2E2"/></svg>
+<span style="position:absolute;left:14px;right:14px;bottom:12px;font-size:13px;line-height:18px;color:#5C5C5F">[Foto: {{ p.name }}]</span>
+</a>
+<div style="padding:0 8px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto">
+<span style="font-size:13px;line-height:18px;font-weight:600;color:#737373">{{ p.group }}</span>
+<h3 style="margin:0;font-size:20px;line-height:26px;font-weight:600"><a href="Producto.dc.html">{{ p.name }}</a></h3>
+<div role="group" aria-label="Tamaño de {{ p.name }}" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{p.sizes}}" as="z" hint-placeholder-count="3">
+<button onClick="{{ z.pick }}" aria-pressed="{{ z.on }}" style="{{ z.style }}">{{ z.label }}</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:4px">
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:26px;line-height:32px;font-weight:700">{{ p.price }}</span>
+<span style="font-size:15px;line-height:22px;color:#737373;text-decoration:line-through">{{ p.was }}</span>
+</div>
+</div>
+<button onClick="{{ p.add }}" class="btn-dark" style="margin:0 8px 8px;min-height:50px;border-radius:999px;border:0;background:#1C1C1E;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s">Agregar al carrito</button>
+</article>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:48px">
+<a href="Catalogo.dc.html" class="btn-dark" style="min-height:58px;display:inline-flex;align-items:center;padding:0 48px;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s">Ver todo el catálogo</a>
+<p style="margin:0;font-size:13px;line-height:20px;color:#737373">Envíos nacionales. Filtra por categoría y aroma en el catálogo.</p>
+</div>
+</section>
+
+<!-- Combos -->
+<section id="combos" class="sec" style="max-width:1344px;margin:0 auto;padding:104px 48px 0">
+<h2 class="h2" style="margin:0 0 12px;text-align:center;font-size:52px;line-height:58px;letter-spacing:-0.03em"><span style="font-weight:300;color:#737373">Combos,</span><br><span style="font-weight:500">más fragancias por menos</span></h2>
+<p style="margin:0 auto 44px;max-width:560px;text-align:center;font-size:17px;line-height:26px;color:#5C5C5F">Cada combo lleva fragancias distintas. Tú eliges cuáles y pagas menos que por separado.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px">
+<sc-for list="{{combos}}" as="b" hint-placeholder-count="3">
+<article style="background:#F6F6F6;border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:20px">
+<div style="position:relative;aspect-ratio:4/3;border-radius:18px;background:#EDEDED;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:0 20px 44px">
+<span style="position:absolute;left:14px;top:14px;min-height:32px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:14px;font-weight:700">{{ b.chip }}</span>
+<sc-for list="{{b.bottles}}" as="x" hint-placeholder-count="3">
+<svg viewBox="0 0 120 220" aria-hidden="true" style="{{ x.style }}"><rect x="44" y="6" width="32" height="34" rx="4" fill="#D2D2D2"/><rect x="52" y="40" width="16" height="12" fill="#D2D2D2"/><rect x="14" y="52" width="92" height="160" rx="16" fill="#DADADA"/></svg>
+</sc-for>
+<span style="position:absolute;left:14px;right:14px;bottom:12px;font-size:13px;line-height:18px;color:#5C5C5F">[Foto del combo {{ b.name }}]</span>
+</div>
+<div style="padding:0 12px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto">
+<h3 style="margin:0;font-size:24px;line-height:30px;font-weight:600">{{ b.name }}</h3>
+<p style="margin:0;font-size:15px;line-height:22px;color:#5C5C5F">{{ b.what }}</p>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px">
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:30px;line-height:36px;font-weight:700">{{ b.price }}</span>
+<span style="font-size:15px;line-height:22px;color:#737373;text-decoration:line-through">{{ b.separate }}</span>
+</div>
+<span style="font-size:14px;line-height:20px;font-weight:600">Ahorras {{ b.save }} ({{ b.pct }})</span>
+</div>
+<a href="Combos.dc.html" class="btn-dark" style="margin:0 12px 12px;min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#1C1C1E;color:#FFFFFF;font-family:'Urbanist',system-ui,sans-serif;font-size:15px;font-weight:600;transition:background-color .15s">Elegir fragancias</a>
+</article>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:center;margin-top:40px">
+<a href="Combos.dc.html" class="btn-out" style="min-height:58px;display:inline-flex;align-items:center;padding:0 48px;border-radius:999px;border:1.5px solid #1C1C1E;color:#1C1C1E;font-family:'Urbanist',system-ui,sans-serif;font-size:16px;font-weight:600;transition:background-color .15s,color .15s">Ver todos los combos</a>
+</div>
+</section>
+
+<!-- Franja -->
+<div style="margin-top:104px;background:#EDEDED;padding:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 56px;font-size:15px;line-height:22px;font-weight:600;font-family:'Urbanist',system-ui,sans-serif">
+<span>Envíos nacionales</span><span>Pedido directo por WhatsApp</span><span>Filtros por categoría y aroma</span>
+</div>
+
+<!-- Cómo comprar -->
+<section class="sec" style="max-width:1344px;margin:0 auto;padding:104px 48px 0">
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center;background:#F6F6F6;border-radius:40px;padding:56px">
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:32px">
+<h2 class="h2" style="margin:0;font-size:52px;line-height:58px;letter-spacing:-0.03em"><span style="font-weight:300;color:#737373">Comprar es</span><br><span style="font-weight:500">así de fácil</span></h2>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:20px;align-items:flex-start;background:#FFFFFF;border-radius:20px;padding:22px 24px">
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:30px;line-height:34px;font-weight:700;color:#737373">1</span>
+<div><h3 style="margin:0 0 4px;font-size:18px;line-height:26px;font-weight:600">Agrega tus perfumes al carrito</h3><p style="margin:0;font-size:15px;line-height:24px;color:#5C5C5F">Explora el catálogo y filtra por categoría y aroma.</p></div>
+</div>
+<div style="display:flex;gap:20px;align-items:flex-start;background:#FFFFFF;border-radius:20px;padding:22px 24px">
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:30px;line-height:34px;font-weight:700;color:#737373">2</span>
+<div><h3 style="margin:0 0 4px;font-size:18px;line-height:26px;font-weight:600">Déjanos tu nombre</h3><p style="margin:0;font-size:15px;line-height:24px;color:#5C5C5F">El carrito recoge tus datos para armar el pedido.</p></div>
+</div>
+<div style="display:flex;gap:20px;align-items:flex-start;background:#FFFFFF;border-radius:20px;padding:22px 24px">
+<span style="font-family:'Urbanist',system-ui,sans-serif;font-size:30px;line-height:34px;font-weight:700;color:#737373">3</span>
+<div><h3 style="margin:0 0 4px;font-size:18px;line-height:26px;font-weight:600">Confirma por WhatsApp</h3><p style="margin:0;font-size:15px;line-height:24px;color:#5C5C5F">Tu pedido llega directo a nuestro WhatsApp.</p></div>
+</div>
+</div>
+</div>
+<div style="flex:1 1 380px;min-width:0">
+<div style="position:relative;aspect-ratio:4/5;max-height:600px;width:100%;border-radius:28px;background:#EDEDED">
+<span style="position:absolute;left:20px;right:20px;bottom:18px;font-size:14px;line-height:22px;color:#5C5C5F">[Foto o video: el pedido llegando por WhatsApp]</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Reseñas -->
+<section class="sec" style="max-width:1344px;margin:0 auto;padding:104px 48px 0">
+<h2 class="h2" style="margin:0 0 44px;text-align:center;font-size:52px;line-height:58px;letter-spacing:-0.03em"><span style="font-weight:300;color:#737373">Lo que dicen</span><br><span style="font-weight:500">quienes ya compraron</span></h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:20px">
+<sc-for list="{{reviews}}" as="r" hint-placeholder-count="4">
+<figure style="margin:0;background:#F6F6F6;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;aspect-ratio:4/3;border-radius:14px;background:#EDEDED"><span style="position:absolute;left:14px;right:14px;bottom:12px;font-size:13px;line-height:18px;color:#5C5C5F">[Foto de cliente]</span></div>
+<div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:10px">
+<span aria-hidden="true" style="color:#A67C52;font-size:17px;letter-spacing:0.18em">★★★★★</span>
+<blockquote style="margin:0;font-size:15px;line-height:24px">[Reseña real de un cliente]</blockquote>
+<figcaption style="font-size:14px;line-height:20px;color:#5C5C5F">[Nombre]</figcaption>
+</div>
+</figure>
+</sc-for>
+</div>
+</section>
+
+<!-- Blog -->
+<section id="blog" class="sec" style="max-width:1344px;margin:0 auto;padding:104px 48px 0">
+<h2 class="h2" style="margin:0 0 44px;text-align:center;font-size:52px;line-height:58px;letter-spacing:-0.03em"><span style="font-weight:300;color:#737373">Más que aromas,</span><br><span style="font-weight:500">creamos experiencias</span></h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px">
+<sc-for list="{{posts}}" as="a" hint-placeholder-count="6">
+<article style="background:#F6F6F6;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:18px">
+<div style="position:relative;aspect-ratio:4/3;border-radius:14px;background:#EDEDED"><span style="position:absolute;left:14px;right:14px;bottom:12px;font-size:13px;line-height:18px;color:#5C5C5F">[Foto: {{ a.file }}]</span></div>
+<div style="padding:0 10px 14px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto">
+<h3 style="margin:0;font-size:20px;line-height:27px;font-weight:600">{{ a.title }}</h3>
+<p style="margin:0;font-size:15px;line-height:24px;color:#5C5C5F;flex:1 1 auto">{{ a.text }}</p>
+<a href="#blog" style="min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:5px">Leer más</a>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="dk foot" style="margin:104px 0 0;background:#1C1C1E;color:#FFFFFF;padding:72px 56px 32px">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:56px">
+<div style="text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:40px;line-height:46px;font-weight:400;letter-spacing:-0.01em">Elegassence</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:40px;font-size:15px;line-height:24px;color:#D0D0D2">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Servicio al cliente</h3>
+<span>Contacta con nuestro equipo para resolver tus dudas.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Acerca de Elegassence</h3>
+<a href="#">Nuestra historia</a><a href="#">Aliados comerciales</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Ayuda</h3>
+<a href="#">Servicio al cliente</a><a href="#">Reembolsos y cambios</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:#FFFFFF">Región y lenguaje</h3>
+<span>Colombia, español</span>
+</div>
+</div>
+<div style="border-top:1px solid #3A3A3D;padding-top:24px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:14px;line-height:22px;color:#BDBDC0">
+<span>© 2026 Elegassence Colombia. Todos los derechos reservados.</span>
+<span style="display:flex;flex-wrap:wrap;gap:8px 24px"><a href="#">Política de privacidad</a><a href="#">Términos de uso</a><a href="#">Accesibilidad</a></span>
+<span>+57 3194316780</span>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      cat: 'hombre', sizes: {}, slide: 0, playing: true, menuOpen: false,
+      items: [
+        { id: 'pack-trio-esencia', name: 'Trío Esencia', detail: 'Lattafa Khamrah, Lattafa Yara, Rabanne Olympéa', price: 65000, qty: 1 },
+        { id: 'pack-trio-elegante', name: 'Trío Elegante', detail: 'Versace Eros, Dior Sauvage, Lattafa Asad', price: 99000, qty: 1 }
+      ]
+    };
+  }
+  addItem(it, qty) {
+    const items = this.state.items.slice();
+    const i = items.findIndex((x) => x.id === it.id);
+    if (i >= 0) items[i] = Object.assign({}, items[i], { qty: items[i].qty + qty });
+    else items.push(Object.assign({}, it, { qty: qty }));
+    this.setState({ items: items, menuOpen: true });
+  }
+  menuVals() {
+    const s = this.state;
+    const fmt = (n) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const setQty = (id, d) => this.setState({ items: s.items.map((x) => x.id === id ? Object.assign({}, x, { qty: Math.max(1, x.qty + d) }) : x) });
+    const menuItems = s.items.map((x) => ({
+      name: x.name, detail: x.detail || '', qty: x.qty, total: fmt(x.price * x.qty),
+      detailStyle: x.detail ? 'font-size:13px;line-height:18px;color:#5C5C5F' : 'display:none',
+      removeLabel: 'Quitar ' + x.name + ' del carrito',
+      remove: () => this.setState({ items: s.items.filter((y) => y.id !== x.id) }),
+      dec: () => setQty(x.id, -1),
+      inc: () => setQty(x.id, 1)
+    }));
+    return {
+      menuItems: menuItems,
+      count: s.items.reduce((a, x) => a + x.qty, 0),
+      subtotal: fmt(s.items.reduce((a, x) => a + x.price * x.qty, 0)),
+      menuHasItems: s.items.length > 0, menuEmpty: s.items.length === 0,
+      menuOpen: s.menuOpen,
+      toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      closeMenu: () => this.setState({ menuOpen: false })
+    };
+  }
+  componentDidMount() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.setState({ playing: false });
+      }
+    } catch (e) {}
+    this.timer = setInterval(() => {
+      if (this.state.playing) this.setState({ slide: (this.state.slide + 1) % 3 });
+    }, 6500);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const fmt = (n) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const SIZES = { 30: { price: 25000, was: 35000 }, 50: { price: 37000, was: 52000 }, 100: { price: 60000, was: 84000 } };
+    const data = {
+      hombre: { label: 'Hombre', photo: 'perfume para hombre', tone: '#EDEDED', group: 'Fragancia masculina', items: ['Versace Eros', 'Rabanne 1 Million', 'Dior Sauvage'] },
+      mujer: { label: 'Mujer', photo: 'perfume para mujer', tone: '#E4E4E4', group: 'Fragancia femenina', items: ['Rabanne Olympéa', 'Lancôme La Vie Est Belle', 'Dior Miss Dior'] },
+      unisex: { label: 'Unisex', photo: 'perfume unisex', tone: '#DADADA', group: 'Fragancia unisex', items: ['Lattafa Khamrah', 'Montale Arabians Tonka', 'Al Haramain Amber Oud'] }
+    };
+    const cur = this.state.cat;
+    const cardBase = 'position:relative;min-height:440px;border:0;border-radius:28px;display:flex;align-items:flex-end;justify-content:flex-start;padding:24px;cursor:pointer;transition:box-shadow .15s;';
+    const pillBase = 'min-height:44px;display:inline-flex;align-items:center;padding:0 24px;border-radius:999px;font-family:Urbanist,system-ui,sans-serif;font-size:15px;font-weight:600;';
+    const cats = Object.keys(data).map((k) => {
+      const sel = k === cur;
+      return {
+        label: data[k].label, photo: data[k].photo, on: sel,
+        pick: () => this.setState({ cat: k }),
+        cardStyle: cardBase + 'background:' + data[k].tone + ';' + (sel ? 'box-shadow:0 0 0 3px #1C1C1E;' : ''),
+        pillStyle: pillBase + (sel ? 'background:#FFFFFF;color:#1C1C1E;' : 'background:rgba(28,28,30,0.82);color:#FFFFFF;')
+      };
+    });
+    const products = data[cur].items.map((name) => {
+      const z = this.state.sizes[name] || 30;
+      return {
+        name: name, group: data[cur].group,
+        price: fmt(SIZES[z].price), was: fmt(SIZES[z].was),
+        sizes: [30, 50, 100].map((n) => ({
+          label: n + ' ml', on: n === z,
+          pick: () => { const o = Object.assign({}, this.state.sizes); o[name] = n; this.setState({ sizes: o }); },
+          style: 'min-height:44px;padding:0 14px;border:0;border-radius:999px;font-family:Urbanist,system-ui,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s;' +
+            (n === z ? 'background:#1C1C1E;color:#FFFFFF;' : 'background:#EDEDED;color:#1C1C1E;')
+        })),
+        add: () => this.addItem({ id: 'perfume-' + name + '-' + z, name: name, detail: z + ' ml', price: SIZES[z].price }, 1)
+      };
+    });
+    const bw = { 30: 'width:30px;height:auto', 50: 'width:40px;height:auto', 100: 'width:54px;height:auto' };
+    const combos = [
+      { name: 'Trío Esencia', chip: '3 × 30 ml', what: '3 fragancias distintas de 30 ml.', units: [30, 30, 30], price: 65000, separate: 75000, pct: '13,3%' },
+      { name: 'Seis Esencias', chip: '6 × 30 ml', what: '6 fragancias distintas de 30 ml.', units: [30, 30, 30, 30, 30, 30], price: 120000, separate: 150000, pct: '20%' },
+      { name: 'Trilogía Elegassence', chip: '30 + 50 + 100 ml', what: 'Una fragancia de cada tamaño, todas distintas.', units: [30, 50, 100], price: 110000, separate: 122000, pct: '9,8%' }
+    ].map((c) => ({
+      name: c.name, chip: c.chip, what: c.what, pct: c.pct,
+      price: fmt(c.price), separate: fmt(c.separate), save: fmt(c.separate - c.price),
+      bottles: c.units.map((u) => ({ style: bw[u] }))
+    }));
+    const reviews = [{}, {}, {}, {}];
+    const posts = [
+      { title: 'El poder de los aromas', file: 'Img/Aromas.webp', text: 'Descubre cómo los aromas pueden influir en tus emociones y estado de ánimo.' },
+      { title: 'Cuidado personal', file: 'Img/Cuidado.webp', text: 'Tips esenciales para mantener tu piel y cuerpo impecables.' },
+      { title: 'Cómo hacer durar el aroma', file: 'Img/Duracion.webp', text: 'Tips para maximizar la duración de tus fragancias favoritas.' },
+      { title: 'Factores que afectan la duración de un perfume', file: 'Img/Factoresduracion.webp', text: 'La duración de un perfume puede variar dependiendo de varios factores externos e internos.' },
+      { title: 'Errores comunes al aplicar perfume', file: 'Img/Errores.webp', text: 'Es importante conocer los errores que pueden afectar el rendimiento de un perfume.' },
+      { title: 'Reaplicación y refuerzo del aroma', file: 'Img/Reaplicacion.webp', text: 'Saber cómo reaplicar un perfume sin saturar el olfato es clave para mantener su presencia durante todo el día.' }
+    ];
+    const cur2 = this.state.slide;
+    const base = 'flex:0 0 33.3333%;min-width:0;position:relative;min-height:700px;display:flex;align-items:flex-end;';
+    const slides = [
+      { bg: '#2A2A2D', title: 'Perfumes para cada día', text: 'Hombre, mujer y unisex.', label: '[Video de fondo: Videos/Intro.mp4]', aria: '1 de 3' },
+      { bg: '#323236', title: 'Combos de dos fragancias', text: 'Elige un par y llévalos juntos.', label: '[Foto o video de campaña: combos]', aria: '2 de 3' },
+      { bg: '#222225', title: 'Encuentra tu aroma', text: 'Filtra por categoría y aroma en el catálogo.', label: '[Foto o video de campaña: catálogo]', aria: '3 de 3' }
+    ].map((s, i) => Object.assign({}, s, {
+      style: base + 'background:' + s.bg + ';' + (i === cur2 ? 'visibility:visible;transition:visibility 0s 0s;' : 'visibility:hidden;transition:visibility 0s .6s;')
+    }));
+    const dots = [0, 1, 2].map((i) => ({
+      label: 'Ir a la diapositiva ' + (i + 1),
+      on: i === cur2,
+      go: () => this.setState({ slide: i }),
+      dot: 'display:block;height:10px;border-radius:999px;background:#FFFFFF;transition:width .2s;width:' + (i === cur2 ? '32px' : '10px') + ';opacity:' + (i === cur2 ? '1' : '0.6')
+    }));
+    const playing = this.state.playing;
+    return {
+      ...this.menuVals(), cats, products, combos, reviews, posts, slides, dots,
+      trackStyle: 'display:flex;width:300%;transition:transform .6s ease;transform:translateX(-' + (cur2 * 33.3333) + '%)',
+      prev: () => this.setState({ slide: (cur2 + 2) % 3 }),
+      next: () => this.setState({ slide: (cur2 + 1) % 3 }),
+      togglePlay: () => this.setState({ playing: !playing }),
+      playLabel: playing ? 'Pausar desplazamiento' : 'Reanudar desplazamiento',
+      playIcon: playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5v14l11-7z'
+    };
+  }
+}
+</script>
+</body>
+</html>
