@@ -417,3 +417,34 @@
   color: var(--muted);
   margin-bottom: 4px;
 }
+
+/* Modo combo (se llega desde el armador con ?combo=): el perfume se agrega al combo, no al carrito.
+   Tamaño, envase, cantidad y precio individual no aplican: el combo ya define el tamaño y el precio. */
+.detalle-combo-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.detalle-combo-aviso[hidden] {
+  display: none;
+}
+.detalle-combo-aviso p {
+  margin: 0;
+  font-weight: 600;
+}
+.detalle-combo-aviso__volver {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.detalle--modo-combo .detalle-info__precio,
+.detalle--modo-combo [data-aviso-descuento],
+.detalle--modo-combo [aria-labelledby='t-tamano'],
+.detalle--modo-combo [data-tamano-contenido],
+.detalle--modo-combo .detalle-cantidad {
+  display: none;
+}

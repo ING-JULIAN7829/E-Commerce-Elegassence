@@ -1,6 +1,6 @@
 // Página Combos (M08 + M11): paso 1 = elegir combo; paso 2 = armador con lista de fragancias y panel fijo.
 // - El envase se elige dentro del armador (el incluido va preseleccionado).
-// - El armado en curso se guarda 7 días en localStorage (`elegassence.comboEnCurso`).
+// - El armado en curso se guarda 7 días en localStorage (core/combo-en-curso.js).
 // - `combos.html?combo={slug}` abre directo el armador de ese combo (slug de temporada o de marca).
 import { crearFotoCombo } from '../ui/combo-foto.js';
 import { crearImagen, rutaBase } from '../core/imagen.js';
@@ -15,10 +15,9 @@ import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
 import { duracionMs } from '../ui/motion.js';
+import { leerEnCurso, guardarEnCurso, borrarEnCurso } from '../core/combo-en-curso.js';
 import { iniciarTracking } from '../integrations/tracking.js';
 
-const CLAVE_EN_CURSO = 'elegassence.comboEnCurso';
-const VIGENCIA_MS = 7 * 24 * 60 * 60 * 1000;
 const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const GENEROS = [
   ['todos', 'Todos'],
@@ -49,37 +48,6 @@ const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').mat
 const esMovil = () => window.matchMedia('(max-width: 1023px)').matches;
 // Fragancias por página en el armador: 8 en pantalla grande, 5 en celular (filas más altas con el botón).
 const porPaginaLista = () => (esMovil() ? 5 : 8);
-
-// ---- Persistencia (todo acceso con try/catch: si falla, el armador funciona igual sin guardar) ----
-function leerEnCurso() {
-  try {
-    const crudo = localStorage.getItem(CLAVE_EN_CURSO);
-    if (!crudo) return null;
-    const dato = JSON.parse(crudo);
-    if (!dato || typeof dato.comboId !== 'string' || !Array.isArray(dato.espacios)) return null;
-    if (!Number.isFinite(dato.guardadoEn) || Date.now() - dato.guardadoEn > VIGENCIA_MS) {
-      borrarEnCurso(); // venció (7 días): se arranca de cero
-      return null;
-    }
-    return dato;
-  } catch {
-    return null;
-  }
-}
-function guardarEnCurso(dato) {
-  try {
-    localStorage.setItem(CLAVE_EN_CURSO, JSON.stringify({ ...dato, guardadoEn: Date.now() }));
-  } catch {
-    /* sin almacenamiento: el armador sigue funcionando */
-  }
-}
-function borrarEnCurso() {
-  try {
-    localStorage.removeItem(CLAVE_EN_CURSO);
-  } catch {
-    /* nada */
-  }
-}
 
 // ---- URL: se conservan utm_* y fbclid (y cualquier otro parámetro) al cambiar solo `combo` ----
 function ponerComboEnURL(slug) {
@@ -249,6 +217,14 @@ export function iniciarCombos(raiz = document) {
       }
     }
 
+    // Lleva al detalle del perfume en "modo combo": ahí el botón agrega la fragancia a este combo y vuelve aquí.
+    function enlaceDetalle(p) {
+      const slug = combo.slugs?.[0] ?? combo.id;
+      const enlace = crear('a', { className: 'armador__detalle', href: `/perfume/${p.id}/?combo=${encodeURIComponent(slug)}`, texto: 'Ver detalle' });
+      enlace.setAttribute('aria-label', `Ver detalle de ${nombreInspirado(p.nombre)}`);
+      return enlace;
+    }
+
     function filaFragancia(p) {
       const yaEsta = espacios.some((e) => e.perfumeId === p.id);
       const lleno = completo();
@@ -258,7 +234,11 @@ export function iniciarCombos(raiz = document) {
       boton.addEventListener('click', () => agregarFragancia(p.id));
       return crear('li', { className: 'armador__fila' }, [
         crear('span', { className: 'foto-producto foto-producto--mini armador__foto' }, [crearImagen({ ruta: imagenesDePerfume(p, config)[0], alt: '', width: 176, height: 176, sizes: '88px' })]),
-        crear('div', { className: 'armador__fila-texto' }, [crear('strong', { texto: nombreInspirado(p.nombre) }), crear('small', { texto: p.casa })]),
+        crear('div', { className: 'armador__fila-texto' }, [
+          crear('strong', { texto: nombreInspirado(p.nombre) }),
+          crear('small', { texto: p.casa }),
+          enlaceDetalle(p),
+        ]),
         boton,
       ]);
     }

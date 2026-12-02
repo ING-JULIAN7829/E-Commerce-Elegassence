@@ -13,6 +13,9 @@ import { iniciarBanner } from '../ui/banner.js';
 import { iniciarEncabezado } from '../ui/header.js';
 import { iniciarCarritoDesplegable } from '../ui/cart-dropdown.js';
 import { mostrarToast } from '../ui/toast.js';
+import { nombreCombo, buscarComboPorSlug } from '../core/combos.js';
+import { envasesIncluidosCombo } from '../core/pricing.js';
+import { leerEnCurso, guardarEnCurso } from '../core/combo-en-curso.js';
 import { iniciarTracking } from '../integrations/tracking.js';
 
 const CANTIDAD_MIN = 1;
@@ -208,6 +211,12 @@ export function iniciarDetalle(raiz = document) {
   const perfumeIdMatch = window.location.pathname.match(/\/perfume\/([^/]+)\//);
   const perfumeId = perfumeIdMatch ? perfumeIdMatch[1] : '';
 
+  // Modo combo: se llega desde "Armar tu combo" con ?combo={slug}. El botón agrega el perfume al combo en
+  // armado (no al carrito) y regresa al armador. Se decide ya, antes de cargar datos, para que un clic
+  // temprano nunca agregue el perfume suelto al carrito.
+  const slugCombo = new URLSearchParams(window.location.search).get('combo');
+  if (slugCombo) iniciarModoCombo(raiz, perfumeId, slugCombo);
+
   cargarConfig().then((config) => {
     const avisoEl = raiz.querySelector('[data-aviso-descuento]');
     if (avisoEl) avisoEl.textContent = textoAvisoDescuento(config);
@@ -231,13 +240,70 @@ export function iniciarDetalle(raiz = document) {
       });
     }
 
-    raiz.querySelector('[data-agregar-carrito]')?.addEventListener('click', agregarAlCarrito);
-    raiz.querySelector('[data-agregar-carrito-fijo]')?.addEventListener('click', agregarAlCarrito);
+    if (!slugCombo) {
+      raiz.querySelector('[data-agregar-carrito]')?.addEventListener('click', agregarAlCarrito);
+      raiz.querySelector('[data-agregar-carrito-fijo]')?.addEventListener('click', agregarAlCarrito);
+    }
 
     iniciarBarraFija(raiz);
   });
 
   iniciarRelacionados(raiz, perfumeId);
+}
+
+function iniciarModoCombo(raiz, perfumeId, slug) {
+  const botones = [...raiz.querySelectorAll('[data-agregar-carrito], [data-agregar-carrito-fijo]')];
+  const agotado = Boolean(botones[0]?.disabled); // el build los deja deshabilitados si el perfume está agotado
+  botones.forEach((b) => {
+    b.disabled = true; // hasta saber el estado del combo
+  });
+  cargarDatosTienda()
+    .then(({ combos, envases }) => {
+      const combo = buscarComboPorSlug(combos, slug);
+      if (!combo) {
+        // Enlace con un combo que no existe: se ve el detalle normal.
+        botones.forEach((b) => {
+          b.disabled = agotado;
+        });
+        return;
+      }
+      const urlArmador = `/combos/?combo=${encodeURIComponent(slug)}`;
+      const guardado = leerEnCurso();
+      const incluidos = envasesIncluidosCombo(combo, envases);
+      const base = combo.espacios.map((_, i) => ({ perfumeId: null, envase: incluidos[i] }));
+      const espacios =
+        guardado && guardado.comboId === combo.id && guardado.espacios.length === base.length
+          ? base.map((vacio, i) => ({ perfumeId: guardado.espacios[i]?.perfumeId ?? null, envase: guardado.espacios[i]?.envase ?? vacio.envase }))
+          : base;
+      const llenos = espacios.filter((e) => e.perfumeId).length;
+      const yaEsta = espacios.some((e) => e.perfumeId === perfumeId);
+      const lleno = llenos === espacios.length;
+
+      raiz.querySelector('[data-detalle]')?.classList.add('detalle--modo-combo');
+      const aviso = raiz.querySelector('[data-combo-aviso]');
+      if (aviso) {
+        aviso.hidden = false;
+        aviso.querySelector('[data-combo-aviso-texto]').textContent = `Estás armando tu ${nombreCombo(combo)}: ${llenos} de ${espacios.length} fragancias elegidas.`;
+        aviso.querySelector('[data-combo-volver]').href = urlArmador;
+      }
+
+      const texto = yaEsta ? 'Ya está en tu combo' : lleno ? 'Combo completo' : 'Agregar a mi combo';
+      botones.forEach((b) => {
+        b.textContent = texto;
+        b.disabled = yaEsta || lleno || agotado;
+      });
+      if (yaEsta || lleno) return;
+
+      const agregarAlCombo = () => {
+        const libre = espacios.findIndex((e) => !e.perfumeId);
+        if (libre === -1) return;
+        espacios[libre].perfumeId = perfumeId;
+        guardarEnCurso({ comboId: combo.id, espacios: espacios.map((e) => ({ perfumeId: e.perfumeId, envase: e.envase })) });
+        window.location.href = urlArmador; // el armador retoma el combo guardado con la fragancia ya puesta
+      };
+      botones.forEach((b) => b.addEventListener('click', agregarAlCombo));
+    })
+    .catch(() => botones.forEach((b) => (b.disabled = agotado)));
 }
 
 // Relacionados (M06): 4 perfumes aleatorios, distintos en cada visita. Se sortean en el navegador al llegar a la
