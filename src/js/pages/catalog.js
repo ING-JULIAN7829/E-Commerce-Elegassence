@@ -1,6 +1,6 @@
 // Página Catálogo (05-catalogo.md): conecta core/catalog.js con el DOM.
 import { cargarDatosTienda } from '../core/config.js';
-import { obtenerPaginaCatalogo, leerEstadoDesdeURL, estadoAParametros } from '../core/catalog.js';
+import { obtenerPaginaCatalogo, leerEstadoDesdeURL, estadoAParametros, PERFUMES_POR_PAGINA_ESCRITORIO, PERFUMES_POR_PAGINA_CELULAR } from '../core/catalog.js';
 import { formatearPesos, textoAvisoDescuento } from '../core/format.js';
 import { crearTarjetaPerfume } from '../ui/product-card.js';
 import { iniciarBanner } from '../ui/banner.js';
@@ -10,6 +10,9 @@ import { iniciarTracking } from '../integrations/tracking.js';
 import { duracionMs } from '../ui/motion.js';
 
 const DEBOUNCE_BUSQUEDA_MS = 150;
+// Escritorio (3 columnas) = 9 por página; celular (2 columnas) = 6. Mismo corte que la grilla en catalogo.css.
+const consultaEscritorio = window.matchMedia('(min-width: 1100px)');
+const perfumesPorPagina = () => (consultaEscritorio.matches ? PERFUMES_POR_PAGINA_ESCRITORIO : PERFUMES_POR_PAGINA_CELULAR);
 
 function elementos() {
   return {
@@ -137,13 +140,37 @@ function renderizarPaginacion(els, resultado, estado, cambiarPagina) {
     return a;
   };
 
-  els.paginacion.append(crearEnlace('Anterior', resultado.pagina - 1, { deshabilitado: resultado.pagina === 1 }));
+  const anterior = () => crearEnlace('Anterior', resultado.pagina - 1, { deshabilitado: resultado.pagina === 1 });
+  const siguiente = () => crearEnlace('Siguiente', resultado.pagina + 1, { deshabilitado: resultado.pagina === resultado.totalPaginas });
+
+  // Escritorio: números con puntos suspensivos (1 … 4 5 6 … 12), siempre la primera y la última.
+  const escritorio = document.createElement('div');
+  escritorio.className = 'catalogo-paginacion__escritorio';
+  escritorio.append(anterior());
+  let previo = 0;
   for (let n = 1; n <= resultado.totalPaginas; n += 1) {
-    els.paginacion.append(crearEnlace(String(n), n, { actual: n === resultado.pagina, ariaLabel: `Página ${n}` }));
+    const visible = n === 1 || n === resultado.totalPaginas || Math.abs(n - resultado.pagina) <= 1;
+    if (!visible) continue;
+    if (n - previo > 1) {
+      const puntos = document.createElement('span');
+      puntos.setAttribute('aria-hidden', 'true');
+      puntos.textContent = '…';
+      escritorio.append(puntos);
+    }
+    escritorio.append(crearEnlace(String(n), n, { actual: n === resultado.pagina, ariaLabel: `Página ${n}` }));
+    previo = n;
   }
-  els.paginacion.append(
-    crearEnlace('Siguiente', resultado.pagina + 1, { deshabilitado: resultado.pagina === resultado.totalPaginas })
-  );
+  escritorio.append(siguiente());
+
+  // Celular: solo flechas y "2 de 5", con botones grandes para el pulgar.
+  const celular = document.createElement('div');
+  celular.className = 'catalogo-paginacion__celular';
+  const estadoPagina = document.createElement('span');
+  estadoPagina.className = 'catalogo-paginacion__estado';
+  estadoPagina.textContent = `Página ${resultado.pagina} de ${resultado.totalPaginas}`;
+  celular.append(anterior(), estadoPagina, siguiente());
+
+  els.paginacion.append(escritorio, celular);
 }
 
 export function iniciarCatalogo(raiz = document) {
@@ -169,7 +196,7 @@ export function iniciarCatalogo(raiz = document) {
     }
 
     function pintar(estado, animar) {
-      const resultado = obtenerPaginaCatalogo(datos.perfumes, estado);
+      const resultado = obtenerPaginaCatalogo(datos.perfumes, estado, perfumesPorPagina());
       sincronizarControles(els, estado);
       renderizarConteo(els, resultado, estado);
       renderizarChips(els, estado, (cambios) => actualizarFiltros(cambios));
@@ -239,6 +266,7 @@ export function iniciarCatalogo(raiz = document) {
     });
 
     window.addEventListener('popstate', () => renderizar(leerEstadoActual()));
+    consultaEscritorio.addEventListener?.('change', () => renderizar(leerEstadoActual(), { transicion: false }));
 
     const estadoInicial = leerEstadoActual();
     renderizar(estadoInicial, { transicion: false });

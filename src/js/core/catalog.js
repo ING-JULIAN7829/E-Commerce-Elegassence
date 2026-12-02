@@ -6,6 +6,9 @@ import { coincide } from './busqueda.js';
 export const AROMAS_VALIDOS = ['floral', 'amaderado', 'fresco', 'dulce', 'especiado'];
 export const CATEGORIAS_VALIDAS = { todas: null, femeninas: 'femenina', masculinas: 'masculina', unisex: 'unisex' };
 export const PERFUMES_POR_PAGINA = 12;
+/** Por dispositivo: escritorio 9 (3 columnas × 3 filas); celular 6 (2 columnas × 3 filas). */
+export const PERFUMES_POR_PAGINA_ESCRITORIO = 9;
+export const PERFUMES_POR_PAGINA_CELULAR = 6;
 
 // Mapa de vocales y letras acentuadas a su versión simple (español y francés: "Lancôme").
 const MAPA_ACENTOS = {
@@ -60,9 +63,9 @@ export function paginar(lista, pagina = 1, porPagina = PERFUMES_POR_PAGINA) {
 }
 
 /** Aplica filtro + orden + paginación en un solo paso, para usar directo desde la página. */
-export function obtenerPaginaCatalogo(perfumes, estado) {
+export function obtenerPaginaCatalogo(perfumes, estado, porPagina = PERFUMES_POR_PAGINA) {
   const filtrados = ordenarCatalogo(filtrarCatalogo(perfumes, estado));
-  return paginar(filtrados, estado.pagina ?? 1);
+  return paginar(filtrados, estado.pagina ?? 1, porPagina);
 }
 
 /**

@@ -32,7 +32,7 @@
     <span aria-current="page">{{perfume.nombre}}</span>
   </nav>
 
-  <div class="detalle">
+  <div class="detalle" data-detalle>
     <div class="detalle-galeria" data-galeria data-imagenes='{{perfume.imagenesJSON}}'>
       {{perfume.galeria}}
     </div>
@@ -42,6 +42,11 @@
       <h1 class="detalle-info__nombre" data-nombre="{{perfume.nombre}}"><span class="detalle-info__prefijo">Inspirado en</span> {{perfume.nombre}}</h1>
       {{perfume.agotadoEtiqueta}}
       <p class="detalle-info__aromas">{{perfume.resumenAromas}}</p>
+
+      <div class="detalle-combo-aviso" hidden data-combo-aviso>
+        <p data-combo-aviso-texto></p>
+        <a class="detalle-combo-aviso__volver" href="/combos/" data-combo-volver>← Volver a mi combo</a>
+      </div>
 
       <p class="detalle-info__precio">
         <span data-precio-actual>{{perfume.precioDescuento30}}</span>

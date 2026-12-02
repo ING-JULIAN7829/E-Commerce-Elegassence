@@ -284,6 +284,58 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+.armador__paginacion {
+  margin-top: var(--space-4);
+}
+.armador__paginacion button,
+.armador__paginacion span {
+  min-width: var(--target-min, 44px);
+  min-height: var(--target-min, 44px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-oscuro);
+}
+.armador__paginacion button {
+  border: 1px solid var(--color-borde, currentColor);
+  background: transparent;
+  cursor: pointer;
+}
+.armador__paginacion button[aria-current='page'] {
+  background: var(--color-oscuro);
+  border-color: var(--color-oscuro);
+  color: var(--color-texto-invertido);
+}
+.armador__paginacion button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.armador__paginacion-escritorio,
+.armador__paginacion-celular {
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.armador__paginacion-celular {
+  display: flex;
+  justify-content: space-between;
+}
+.armador__paginacion-escritorio {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .armador__paginacion-celular {
+    display: none;
+  }
+  .armador__paginacion-escritorio {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
 .armador__fila {
   display: flex;
   align-items: center;
@@ -311,6 +363,15 @@
 .armador__fila-texto small {
   font-size: 13px;
   color: var(--color-texto-suave);
+}
+.armador__detalle {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-oscuro);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .armador__agregar {
   flex: 0 0 auto;
