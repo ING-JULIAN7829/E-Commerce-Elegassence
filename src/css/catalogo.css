@@ -259,6 +259,37 @@
   cursor: not-allowed;
 }
 
+/* Dos paginaciones: números con "…" en escritorio y "Anterior · Página 2 de 5 · Siguiente" en celular. */
+.catalogo-paginacion__escritorio,
+.catalogo-paginacion__celular {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.catalogo-paginacion__celular {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+.catalogo-paginacion__celular a,
+.catalogo-paginacion__celular [aria-disabled='true'] {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+}
+.catalogo-paginacion__celular .catalogo-paginacion__estado {
+  font-weight: 500;
+}
+@media (min-width: 1100px) {
+  .catalogo-paginacion__celular {
+    display: none;
+  }
+  .catalogo-paginacion__escritorio {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
 /* M07 · Transición al cambiar filtros y páginas */
 .catalogo-grid.saliendo > * {
   opacity: 0;
