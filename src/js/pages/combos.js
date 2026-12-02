@@ -348,7 +348,7 @@ export function iniciarCombos(raiz = document) {
       barra.hidden = !(esMovil() && !armador.hidden);
       if (barra.hidden) return;
       const listo = completo();
-      botonBarra.textContent = listo ? 'Combo listo · Agregar al carrito' : `${llenos()} de ${espacios.length} elegidas · ${formatearPesos(totalCombo())} · Ver combo ▲`;
+      botonBarra.textContent = listo ? 'Combo listo · Ver detalle y agregar ▲' : `${llenos()} de ${espacios.length} elegidas · ${formatearPesos(totalCombo())} · Ver combo ▲`;
       botonBarra.classList.toggle('armador__barra-boton--listo', listo);
       botonBarra.setAttribute('aria-expanded', String(panel.classList.contains('is-abierta')));
     }
@@ -410,7 +410,8 @@ export function iniciarCombos(raiz = document) {
         primero.focus();
       }
     }
-    botonBarra.addEventListener('click', () => (completo() ? agregarAlCarrito() : abrirHoja()));
+    // En celular la barra siempre abre el detalle del combo; ahí se revisa y se agrega al carrito.
+    botonBarra.addEventListener('click', () => abrirHoja());
     botonCerrarHoja.addEventListener('click', () => cerrarHoja());
     velo.addEventListener('click', () => cerrarHoja());
     window.matchMedia('(max-width: 1023px)').addEventListener?.('change', () => {
