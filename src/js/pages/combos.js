@@ -47,6 +47,8 @@ function crear(etiqueta, props = {}, hijos = []) {
 
 const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esMovil = () => window.matchMedia('(max-width: 1023px)').matches;
+// Fragancias por página en el armador: 8 en pantalla grande, 5 en celular (filas más altas con el botón).
+const porPaginaLista = () => (esMovil() ? 5 : 8);
 
 // ---- Persistencia (todo acceso con try/catch: si falla, el armador funciona igual sin guardar) ----
 function leerEnCurso() {
@@ -109,6 +111,7 @@ export function iniciarCombos(raiz = document) {
   const buscar = q('[data-buscar]');
   const filtrosEl = q('[data-filtros]');
   const conteo = q('[data-conteo]');
+  const paginacionLista = q('[data-paginacion-lista]');
   const listaEl = q('[data-fragancias]');
   const panel = q('[data-panel]');
   const panelCuerpo = q('[data-panel-cuerpo]');
@@ -135,6 +138,7 @@ export function iniciarCombos(raiz = document) {
     let filtroGenero = 'todos';
     const filtroAromas = new Set();
     let ultimoLlenado = -1;
+    let paginaLista = 1;
     let errorPanel = '';
 
     // ------------------------------------------------------------------ paso 1
@@ -225,6 +229,7 @@ export function iniciarCombos(raiz = document) {
         chip.setAttribute('aria-pressed', String(filtroGenero === valor));
         chip.addEventListener('click', () => {
           filtroGenero = valor;
+          paginaLista = 1;
           renderizarFiltros();
           renderizarLista();
         });
@@ -236,6 +241,7 @@ export function iniciarCombos(raiz = document) {
         chip.addEventListener('click', () => {
           if (filtroAromas.has(valor)) filtroAromas.delete(valor);
           else filtroAromas.add(valor);
+          paginaLista = 1;
           renderizarFiltros();
           renderizarLista();
         });
@@ -259,13 +265,55 @@ export function iniciarCombos(raiz = document) {
 
     function renderizarLista() {
       const lista = perfumesFiltrados();
+      const porPagina = porPaginaLista();
+      const totalPaginas = Math.max(1, Math.ceil(lista.length / porPagina));
+      paginaLista = Math.min(Math.max(1, paginaLista), totalPaginas);
       listaEl.textContent = '';
       conteo.textContent = `${lista.length} ${lista.length === 1 ? 'fragancia' : 'fragancias'}`;
       if (lista.length === 0) {
         listaEl.append(crear('li', { className: 'armador__sin-resultados', texto: 'No encontramos fragancias con esa búsqueda.' }));
+        renderizarPaginacionLista(1, 1);
         return;
       }
-      for (const p of lista) listaEl.append(filaFragancia(p));
+      const inicio = (paginaLista - 1) * porPagina;
+      for (const p of lista.slice(inicio, inicio + porPagina)) listaEl.append(filaFragancia(p));
+      renderizarPaginacionLista(paginaLista, totalPaginas);
+    }
+
+    function irAPaginaLista(n) {
+      paginaLista = n;
+      renderizarLista();
+      const caja = listaEl.getBoundingClientRect();
+      if (caja.top < 0) listaEl.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    // Escritorio: números con "…"; celular: "Anterior · Página 2 de 5 · Siguiente".
+    function renderizarPaginacionLista(pagina, total) {
+      paginacionLista.textContent = '';
+      if (total <= 1) return;
+      const boton = (texto, destino, { actual = false, etiqueta } = {}) => {
+        const b = crear('button', { type: 'button', texto });
+        if (etiqueta) b.setAttribute('aria-label', etiqueta);
+        if (actual) b.setAttribute('aria-current', 'page');
+        b.disabled = destino < 1 || destino > total;
+        b.addEventListener('click', () => irAPaginaLista(destino));
+        return b;
+      };
+      const escritorio = crear('div', { className: 'armador__paginacion-escritorio' }, [boton('Anterior', pagina - 1)]);
+      let previo = 0;
+      for (let n = 1; n <= total; n += 1) {
+        if (!(n === 1 || n === total || Math.abs(n - pagina) <= 1)) continue;
+        if (n - previo > 1) escritorio.append(crear('span', { texto: '…', 'aria-hidden': 'true' }));
+        escritorio.append(boton(String(n), n, { actual: n === pagina, etiqueta: `Página ${n}` }));
+        previo = n;
+      }
+      escritorio.append(boton('Siguiente', pagina + 1));
+      const celular = crear('div', { className: 'armador__paginacion-celular' }, [
+        boton('Anterior', pagina - 1),
+        crear('span', { className: 'armador__paginacion-estado', texto: `Página ${pagina} de ${total}` }),
+        boton('Siguiente', pagina + 1),
+      ]);
+      paginacionLista.append(escritorio, celular);
     }
 
     // ------------------------------------------------------------------ panel del combo
@@ -417,6 +465,7 @@ export function iniciarCombos(raiz = document) {
     window.matchMedia('(max-width: 1023px)').addEventListener?.('change', () => {
       cerrarHoja({ devolverFoco: false });
       renderizarBarra();
+      if (combo) renderizarLista();
     });
 
     // ------------------------------------------------------------------ transición entre pasos
@@ -437,6 +486,7 @@ export function iniciarCombos(raiz = document) {
       ultimoLlenado = -1;
       errorPanel = '';
       buscar.value = '';
+      paginaLista = 1;
       filtroGenero = 'todos';
       filtroAromas.clear();
       avisoRetomado.hidden = !retomado;
@@ -508,7 +558,10 @@ export function iniciarCombos(raiz = document) {
     let temporizador = null;
     buscar.addEventListener('input', () => {
       clearTimeout(temporizador);
-      temporizador = setTimeout(renderizarLista, 120);
+      temporizador = setTimeout(() => {
+        paginaLista = 1;
+        renderizarLista();
+      }, 120);
     });
 
     // ------------------------------------------------------------------ arranque
