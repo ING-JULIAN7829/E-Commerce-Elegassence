@@ -440,6 +440,35 @@
   }
 }
 
+/* Celular, slide "Perfumes inspirados": el texto oscuro se perdía sobre la foto. Pasa a blanco con un
+   degradado oscuro detrás (de abajo hacia arriba) y los controles también pasan a blanco. */
+@media (max-width: 820px) {
+  .hero__slide--claro:not(.hero__slide--aroma) .hero__contenido {
+    width: 100%;
+    max-width: none;
+    padding-top: 96px;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--marca-negro) 88%, transparent) 0%,
+      color-mix(in srgb, var(--marca-negro) 72%, transparent) 55%,
+      color-mix(in srgb, var(--marca-negro) 0%, transparent) 100%
+    );
+  }
+  .hero__slide--claro:not(.hero__slide--aroma) .hero__titulo,
+  .hero__slide--claro:not(.hero__slide--aroma) .hero__texto {
+    color: var(--marca-blanco);
+    text-shadow: 0 2px 12px color-mix(in srgb, var(--marca-negro) 55%, transparent);
+  }
+  .hero:has(.hero__slide--claro:not(.hero__slide--aroma):not([hidden])) .hero__puntos span {
+    background: var(--marca-blanco);
+  }
+  .hero:has(.hero__slide--claro:not(.hero__slide--aroma):not([hidden])) .hero__boton-control {
+    border-color: var(--marca-blanco);
+    color: var(--marca-blanco);
+    background: color-mix(in srgb, var(--marca-negro) 40%, transparent);
+  }
+}
+
 /* "Encuentra tu aroma": los ingredientes están en la mitad baja de la foto; en celular el recuadro
    se acorta para que el título no los tape. */
 .hero__slide--aroma .hero__fondo--claro {
