@@ -13,10 +13,15 @@ export function firmaDelCarrito(lineas) {
 
 /** Parámetros del evento a partir del resultado de `calcularCarrito` (sin datos personales). */
 export function construirParametrosCheckout(resultado) {
-  const ids = resultado.lineas.map((l) => (l.tipo === 'combo' ? l.comboId : l.perfumeId));
+  const cantidadPorId = new Map();
+  for (const l of resultado.lineas) {
+    const id = l.tipo === 'combo' ? l.comboId : l.perfumeId;
+    cantidadPorId.set(id, (cantidadPorId.get(id) ?? 0) + l.cantidad);
+  }
   return {
     content_type: 'product',
-    content_ids: [...new Set(ids)],
+    content_ids: [...cantidadPorId.keys()],
+    contents: [...cantidadPorId].map(([id, quantity]) => ({ id, quantity })),
     num_items: resultado.lineas.reduce((suma, l) => suma + l.cantidad, 0),
     value: Math.round(resultado.total),
     currency: 'COP',
