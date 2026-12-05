@@ -79,6 +79,7 @@ export function calcularCarrito(items, zona, datos) {
       return {
         key: item.key,
         tipo: 'perfume',
+        perfumeId: item.perfumeId,
         nombre: nombreInspirado(perfume?.nombre ?? item.perfumeId),
         detalle: `${item.tamano} ml · Envase ${envase?.nombre ?? ''}`.trim(),
         tamano: item.tamano,
