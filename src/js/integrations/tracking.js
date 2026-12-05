@@ -60,6 +60,9 @@ function obtenerFbc() {
 /** Llamar en cada página: guarda los UTM de la primera visita de la sesión (IT-03). */
 export function iniciarTracking() {
   capturarUTMSiEsPrimeraVez();
+  // Guarda el fbclid de la página de llegada: si el píxel no alcanzó a crear la cookie _fbc
+  // (bloqueador, recarga rápida), el checkout igual puede mandar fbc al Purchase.
+  obtenerFbc();
 }
 
 /** Datos de origen para el pedido (IT-03): URL, referrer, fbp/fbc y UTM guardados. */
@@ -69,6 +72,8 @@ export function obtenerOrigen() {
     referrer: document.referrer || '',
     fbp: leerCookie('_fbp'),
     fbc: obtenerFbc(),
+    // Meta exige client_user_agent en los eventos del servidor con action_source "website" (Purchase).
+    userAgent: (typeof navigator !== 'undefined' && navigator.userAgent) || '',
     utm: obtenerUTMGuardado(),
   };
 }
