@@ -35,7 +35,13 @@ export function calcularSobrecostoCombo(combo, envasesElegidos, envases) {
 }
 
 /**
- * Calcula el carrito completo (RN-04, opción B).
+ * Calcula el carrito completo (RN-04, RN-05): productos, envío y total. Es la única función que decide
+ * precios y envío: la usan el carrito, el checkout, el mensaje de WhatsApp y el payload.
+ * `base` (en el resultado: `referencia`) = sueltos a precio con descuento + combos a precio fijo (con
+ * sobrecostos de envase); contra ella se comparan, con `>=`, el mínimo del precio con descuento y el del
+ * envío gratis. El envío nunca cuenta para esos mínimos.
+ * Envío: `'gratis'`, `'estimado'` (zona con `costoEnvio`, se suma al total) o `'por_confirmar'` (zona sin
+ * costo fijo; no se suma). El total del navegador es solo informativo: n8n lo recalcula.
  * @param {Array} items Líneas del carrito (forma de core/cart.js): perfume
  *   `{ key, tipo:'perfume', perfumeId, tamano, envaseId, cantidad }` o combo
  *   `{ key, tipo:'combo', comboId, fragancias, envases?, cantidad }` (`envases`: un id por espacio).
@@ -46,7 +52,10 @@ export function calcularCarrito(items, zona, datos) {
   const { perfumes, combos, envases, config } = datos;
   const perfumesPorId = new Map(perfumes.map((p) => [p.id, p]));
   const combosPorId = new Map(combos.map((c) => [c.id, c]));
-  const minimo = config.zonas[zona]?.minimoDescuentoYEnvioGratis ?? 0;
+  const zonaConfig = config.zonas[zona] ?? {};
+  const minimoDescuento = zonaConfig.minimoDescuento ?? 0;
+  const minimoEnvioGratis = zonaConfig.minimoEnvioGratis ?? 0;
+  const costoEnvioZona = zonaConfig.costoEnvio ?? null;
 
   // Paso 1: referencia, siempre a precio con descuento (RN-04), para decidir el umbral.
   let referencia = 0;
@@ -65,7 +74,8 @@ export function calcularCarrito(items, zona, datos) {
     return { item, combo, envasesCombo, sobrecosto: sobrecostoCombo };
   });
 
-  const descuentoActivo = referencia >= minimo;
+  const descuentoActivo = referencia >= minimoDescuento;
+  const envioGratis = referencia >= minimoEnvioGratis;
 
   let deltaSueltos = 0;
   const lineas = preparadas.map(({ item, envase, precios, sobrecosto, combo, envasesCombo }) => {
@@ -125,21 +135,26 @@ export function calcularCarrito(items, zona, datos) {
   const subtotal = lineas.reduce((suma, linea) => suma + linea.totalLinea, 0);
   const ahorro = descuentoActivo ? deltaSueltos : 0;
   const ahorroPotencial = descuentoActivo ? 0 : deltaSueltos;
-  const faltaParaMinimo = descuentoActivo ? 0 : Math.max(0, minimo - referencia);
-  const envio = descuentoActivo ? 'gratis' : 'por_confirmar';
-  const total = subtotal;
+  const faltaParaDescuento = Math.max(0, minimoDescuento - referencia);
+  const faltaParaEnvioGratis = Math.max(0, minimoEnvioGratis - referencia);
+  const envio = envioGratis ? 'gratis' : costoEnvioZona === null ? 'por_confirmar' : 'estimado';
+  const costoEnvio = envio === 'gratis' ? 0 : envio === 'estimado' ? costoEnvioZona : null;
+  const total = subtotal + (costoEnvio ?? 0);
 
   return {
     zona,
-    minimo,
+    minimoDescuento,
+    minimoEnvioGratis,
     referencia,
     descuentoActivo,
     lineas,
     subtotal,
     ahorro,
     ahorroPotencial,
-    faltaParaMinimo,
+    faltaParaDescuento,
+    faltaParaEnvioGratis,
     envio,
+    costoEnvio,
     total,
   };
 }

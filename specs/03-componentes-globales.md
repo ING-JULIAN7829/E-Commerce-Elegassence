@@ -10,7 +10,7 @@ Barra oscura superior (`--ink`, texto blanco, centrado) que rota los mensajes de
 - Sin JS muestra el primer mensaje (el build lo escribe en el HTML).
 - Mensajes iniciales:
   1. "Envíos nacionales. Haz tu pedido por WhatsApp."
-  2. "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000."
+  2. "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $150.000." (en `config.json` lleva los marcadores `{minimoEnvioGratisBogota}` y `{minimoEnvioGratisNacional}`)
   3. "Combos con fragancias distintas: ahorra hasta {N}%." (`N` = mayor ahorro de los combos, redondeado hacia abajo; se calcula en el build, hoy 42; en `config.json` el mensaje lleva `{ahorroMaximoCombos}`)
   4. "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
 

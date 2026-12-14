@@ -596,6 +596,43 @@
   font-weight: 700;
 }
 
+.carrito-panel__totales {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.carrito-panel__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 15px;
+}
+.carrito-panel__fila-valor {
+  font-weight: 600;
+  text-align: right;
+}
+.carrito-panel__fila--total {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--placeholder);
+}
+.carrito-panel__fila--total .carrito-panel__subtotal-etiqueta,
+.carrito-panel__fila--total .carrito-panel__fila-valor {
+  font-family: var(--font-titular);
+  font-size: 20px;
+  font-weight: 700;
+  color: inherit;
+}
+.carrito-panel__destino {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--placeholder);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  font: inherit;
+  font-size: 15px;
+}
+
 .carrito-panel__envio {
   margin: 0;
   font-size: 13px;

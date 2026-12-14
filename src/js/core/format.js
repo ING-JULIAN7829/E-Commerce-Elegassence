@@ -18,9 +18,54 @@ export function formatearPorcentaje(valor, decimales = 1) {
 
 /** CG-08: aviso de descuento con los mínimos de `config.zonas` (nunca escritos a mano). */
 export function textoAvisoDescuento(config) {
-  const bogota = formatearPesos(config.zonas.bogota.minimoDescuentoYEnvioGratis);
-  const nacional = formatearPesos(config.zonas.nacional.minimoDescuentoYEnvioGratis);
+  const bogota = formatearPesos(config.zonas.bogota.minimoDescuento);
+  const nacional = formatearPesos(config.zonas.nacional.minimoDescuento);
   return `Precio con descuento en compras desde ${bogota} en Bogotá o ${nacional} en otras ciudades.`;
+}
+
+/** Línea "Envío" del resumen y del mensaje de WhatsApp, según `resultado.envio` y `resultado.costoEnvio`. */
+export function textoEnvio(envio, costoEnvio) {
+  if (envio === 'gratis') return 'Gratis';
+  if (envio === 'estimado') return `${formatearPesos(costoEnvio)} (aprox.)`;
+  return 'Se confirma por WhatsApp';
+}
+
+/**
+ * Avisos de avance del carrito y del checkout (RN-05): cuánto falta para el envío gratis y, si aplica,
+ * para el precio con descuento. `resultado` es el de `calcularCarrito`. Devuelve una lista de textos.
+ */
+export function avisosDeAvance(resultado) {
+  const avisos = [];
+  const mismoMinimo = resultado.minimoDescuento === resultado.minimoEnvioGratis;
+  const ahorro = formatearPesos(resultado.ahorroPotencial);
+  if (resultado.faltaParaEnvioGratis > 0) {
+    const sufijo = !resultado.descuentoActivo && mismoMinimo ? ` y el precio con descuento (ahorras ${ahorro})` : '';
+    avisos.push(`Te faltan ${formatearPesos(resultado.faltaParaEnvioGratis)} para envío gratis${sufijo}.`);
+  }
+  if (!resultado.descuentoActivo && !mismoMinimo) {
+    avisos.push(`Te faltan ${formatearPesos(resultado.faltaParaDescuento)} para el precio con descuento (ahorras ${ahorro}).`);
+  }
+  return avisos;
+}
+
+/** Etiqueta de la línea del total: "Total", "Total estimado" o "Total sin envío". */
+export function etiquetaTotal(envio) {
+  if (envio === 'gratis') return 'Total';
+  return envio === 'estimado' ? 'Total estimado' : 'Total sin envío';
+}
+
+/**
+ * Reemplaza en un texto los marcadores de envío con los valores de `config.zonas`, para que ningún monto
+ * quede escrito a mano: {minimoEnvioGratisBogota}, {minimoEnvioGratisNacional}, {minimoDescuentoNacional}
+ * y {costoEnvioNacional}.
+ */
+export function aplicarMarcadoresEnvio(texto, config) {
+  const { bogota, nacional } = config.zonas;
+  return texto
+    .replaceAll('{minimoEnvioGratisBogota}', formatearPesos(bogota.minimoEnvioGratis))
+    .replaceAll('{minimoEnvioGratisNacional}', formatearPesos(nacional.minimoEnvioGratis))
+    .replaceAll('{minimoDescuentoNacional}', formatearPesos(nacional.minimoDescuento))
+    .replaceAll('{costoEnvioNacional}', formatearPesos(nacional.costoEnvio));
 }
 
 /** Palabra obligatoria junto al nombre de cada perfume: son fragancias inspiradas (00-constitucion.md §5). */
