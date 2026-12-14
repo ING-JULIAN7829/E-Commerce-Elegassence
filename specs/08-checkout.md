@@ -24,7 +24,7 @@ Título: "Finalizar" (300) + "pedido" (500). Tres tarjetas numeradas:
 - Texto de apoyo (dinámico):
   - Bogotá: "Domicilio en Bogotá. Preparación y entrega en máximo 3 días hábiles."
   - Otra ciudad: "Envíos nacionales. El tiempo y el costo del envío se confirman por WhatsApp."
-  - Siempre una segunda línea con el estado: "Envío gratis en tu pedido." o "Envío gratis desde $45.000 (Bogotá) / $100.000 (otras ciudades). Si no llegas, el costo se confirma por WhatsApp."
+  - Siempre una segunda línea con el estado: "Envío gratis en tu pedido." o "Envío gratis desde $45.000 (Bogotá) / $150.000 (otras ciudades)." El resumen muestra siempre Productos, Envío y Total (o "Total estimado" / "Total sin envío").
 
 **3 · Método de pago**
 - Tres opciones de radio: Nequi, Transferencia, Daviplata. Error: "Elige un método de pago."
@@ -79,6 +79,6 @@ Texto: "Abrimos WhatsApp con tu pedido listo. Envía el mensaje y ahí te confir
 - Enviar el formulario vacío con destino Bogotá muestra los errores de nombre, celular, dirección, método de pago y autorización, y el mensaje general. Con "Otra ciudad" se suma el de ciudad.
 - Celular `300 123 4567` se acepta y se envía como `3001234567` / `+573001234567`; `+57 300-123-4567` también; `1234567` da el error de celular válido.
 - Con Bogotá, 1 × 30 ml: resumen con precio $35.000, Envío "Se confirma por WhatsApp" y aviso de descuento; con 2 × 30 ml: $50.000, "Gratis" y ahorro $20.000.
-- Cambiar a "Otra ciudad" recalcula (mínimo $100.000) y muestra el campo Ciudad.
+- Cambiar a "Otra ciudad" recalcula (descuento desde $100.000, envío gratis desde $150.000) y muestra el campo Ciudad.
 - Pulsar dos veces el botón no genera dos pedidos.
 - Con el webhook caído el cliente igualmente llega a WhatsApp con el mensaje completo y ve la pantalla de gracias.

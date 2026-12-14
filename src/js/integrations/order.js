@@ -2,9 +2,10 @@
 // (pages/checkout.js) junta `estado` con lo que lee del formulario, el carrito y tracking.js.
 import { calcularCarrito } from '../core/pricing.js';
 
-export const METODO_CONTRAENTREGA = 'contraentrega';
+/** Métodos de pago anticipado (el pago siempre se hace antes del envío). Cualquier otro valor se rechaza. */
+export const METODOS_PAGO = ['nequi', 'transferencia', 'daviplata'];
 
-/** Error de `construirPedido` cuando el método de pago no es válido para el destino. */
+/** Error de `construirPedido` cuando el método de pago no está en la lista permitida. */
 export class PagoInvalidoError extends Error {
   constructor(mensaje) {
     super(mensaje);
@@ -114,9 +115,9 @@ function construirItem(linea, calculada, perfumesPorId, envasesPorId, combosPorI
  * @param {{pedidoId?: string, fecha?: Date}} [opciones]
  */
 export function construirPedido(estado, datos, opciones = {}) {
-  // Validación de respaldo (M12): contra entrega solo existe en Bogotá, aunque se haya manipulado el formulario.
-  if (estado.pago?.metodo === METODO_CONTRAENTREGA && estado.zona !== 'bogota') {
-    throw new PagoInvalidoError('El pago contra entrega es solo para Bogotá. Elige otro método.');
+  // Validación de respaldo: solo métodos anticipados, aunque se haya manipulado el formulario.
+  if (!METODOS_PAGO.includes(estado.pago?.metodo)) {
+    throw new PagoInvalidoError('Elige un método de pago válido.');
   }
   const fecha = opciones.fecha ?? new Date();
   const pedidoId = opciones.pedidoId ?? generarPedidoId(fecha);
@@ -138,12 +139,19 @@ export function construirPedido(estado, datos, opciones = {}) {
     creadoEn,
     origen: estado.origen,
     cliente: { nombre: estado.cliente.nombre, celular: estado.cliente.celular, celularE164: estado.celularE164 },
-    envio: { zona: estado.zona, ciudad: estado.envio.ciudad, direccion: estado.envio.direccion, costo: resultado.envio },
+    envio: {
+      zona: estado.zona,
+      ciudad: estado.envio.ciudad,
+      direccion: estado.envio.direccion,
+      costo: resultado.envio, // 'gratis' | 'estimado' | 'por_confirmar'
+      valor: resultado.costoEnvio, // pesos (0 si es gratis) o null si se confirma por WhatsApp
+    },
     pago: { metodo: estado.pago.metodo },
-    metodoPago: estado.pago.metodo, // igual a pago.metodo: "nequi" | "transferencia" | "daviplata" | "contraentrega"
+    metodoPago: estado.pago.metodo, // igual a pago.metodo: "nequi" | "transferencia" | "daviplata"
     items,
     totales: {
-      subtotal: resultado.subtotal,
+      subtotal: resultado.subtotal, // productos
+      envio: resultado.costoEnvio,
       descuentoActivo: resultado.descuentoActivo,
       ahorro: resultado.ahorro,
       total: resultado.total,

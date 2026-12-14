@@ -16,6 +16,7 @@ import {
   envasesIncluidosCombo,
 } from '../src/js/core/pricing.js';
 import { listaDeCombos } from '../src/js/core/combos.js';
+import { textoEnvio, etiquetaTotal, avisosDeAvance, aplicarMarcadoresEnvio } from '../src/js/core/format.js';
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raizDatos = path.join(raizProyecto, 'src', 'data');
@@ -63,7 +64,9 @@ describe('calcularCarrito — los 9 ejemplos de RN-04', () => {
     assert.equal(r.descuentoActivo, false);
     assert.equal(r.total, 35000);
     assert.equal(r.envio, 'por_confirmar');
-    assert.equal(r.faltaParaMinimo, 20000);
+    assert.equal(r.costoEnvio, null);
+    assert.equal(r.faltaParaEnvioGratis, 20000);
+    assert.equal(r.faltaParaDescuento, 20000);
     assert.equal(r.ahorroPotencial, 10000);
     assert.equal(r.ahorro, 0);
   });
@@ -98,34 +101,118 @@ describe('calcularCarrito — los 9 ejemplos de RN-04', () => {
     assert.equal(r.envio, 'gratis');
   });
 
-  test('Otra ciudad · 1×100ml: no llega al mínimo, paga 84.000, envío por confirmar', () => {
+  test('Otra ciudad · 1×100ml: no llega al mínimo, paga 84.000 + envío 30.000', () => {
     const r = calcularCarrito([lineaPerfume(100, 1)], 'nacional', datos);
     assert.equal(r.descuentoActivo, false);
-    assert.equal(r.total, 84000);
-    assert.equal(r.envio, 'por_confirmar');
+    assert.equal(r.subtotal, 84000);
+    assert.equal(r.total, 114000);
+    assert.equal(r.envio, 'estimado');
   });
 
-  test('Otra ciudad · 2×100ml: paga 120.000, envío gratis', () => {
+  test('Otra ciudad · 2×100ml: descuento sí, pero 120.000 < 150.000: envío 30.000', () => {
     const r = calcularCarrito([lineaPerfume(100, 2)], 'nacional', datos);
     assert.equal(r.descuentoActivo, true);
-    assert.equal(r.total, 120000);
-    assert.equal(r.envio, 'gratis');
+    assert.equal(r.subtotal, 120000);
+    assert.equal(r.total, 150000);
+    assert.equal(r.envio, 'estimado');
+    assert.equal(r.faltaParaEnvioGratis, 30000);
+    assert.equal(r.faltaParaDescuento, 0);
   });
 
-  test('Otra ciudad · Trío Elegante solo: paga 99.000 (precio fijo), envío por confirmar', () => {
+  test('Otra ciudad · Trío Elegante solo: 99.000 (precio fijo) + envío 30.000', () => {
     const r = calcularCarrito([lineaCombo(idTrioElegante)], 'nacional', datos);
     assert.equal(r.descuentoActivo, false);
-    assert.equal(r.total, 99000);
+    assert.equal(r.subtotal, 99000);
+    assert.equal(r.total, 129000);
     assert.equal(r.lineas[0].precioAplicado, 'fijo');
-    assert.equal(r.envio, 'por_confirmar');
+    assert.equal(r.envio, 'estimado');
   });
 
-  test('Otra ciudad · 1×100ml + Trío Esencia: paga 125.000, envío gratis', () => {
+  test('Otra ciudad · 1×100ml + Trío Esencia: 125.000 + envío 30.000', () => {
     const r = calcularCarrito([lineaPerfume(100, 1), lineaCombo(idTrioEsencia)], 'nacional', datos);
     assert.equal(r.referencia, 125000);
     assert.equal(r.descuentoActivo, true);
-    assert.equal(r.total, 125000);
-    assert.equal(r.envio, 'gratis');
+    assert.equal(r.total, 155000);
+    assert.equal(r.envio, 'estimado');
+  });
+});
+
+describe('calcularCarrito — criterios de aceptación del spec de envío (productos, envío, total)', () => {
+  const casos = [
+    // [destino, carrito, productos, envío, total, etiqueta del total]
+    ['Bogotá · 1 × 30 ml', 'bogota', () => [lineaPerfume(30, 1)], 35000, null, 35000, 'por_confirmar'],
+    ['Bogotá · 2 × 30 ml', 'bogota', () => [lineaPerfume(30, 2)], 50000, 0, 50000, 'gratis'],
+    ['Otra · 1 × 30 ml', 'nacional', () => [lineaPerfume(30, 1)], 35000, 30000, 65000, 'estimado'],
+    ['Otra · 4 × 30 ml', 'nacional', () => [lineaPerfume(30, 4)], 100000, 30000, 130000, 'estimado'],
+    ['Otra · 4 × 50 ml', 'nacional', () => [lineaPerfume(50, 4)], 148000, 30000, 178000, 'estimado'],
+    ['Otra · 6 × 30 ml sueltos', 'nacional', () => [lineaPerfume(30, 6)], 150000, 0, 150000, 'gratis'],
+    ['Otra · combo de 120.000', 'nacional', () => [lineaCombo('seis-esencias')], 120000, 30000, 150000, 'estimado'],
+    ['Otra · combo de 160.000', 'nacional', () => [lineaCombo('trio-de-lujo')], 160000, 0, 160000, 'gratis'],
+  ];
+  for (const [nombre, zona, carrito, productos, envio, total, tipoEnvio] of casos) {
+    test(nombre, () => {
+      const r = calcularCarrito(carrito(), zona, datos);
+      assert.equal(r.subtotal, productos);
+      assert.equal(r.costoEnvio, envio);
+      assert.equal(r.total, total);
+      assert.equal(r.envio, tipoEnvio);
+    });
+  }
+
+  test('los mínimos se comparan con >= (exacto llega) y 1 peso menos no llega', () => {
+    const exacto = { ...datos, config: { ...config, zonas: { ...config.zonas, nacional: { ...config.zonas.nacional, minimoEnvioGratis: 150000 } } } };
+    assert.equal(calcularCarrito([lineaPerfume(30, 6)], 'nacional', exacto).envio, 'gratis');
+    const unPesoMas = { ...exacto, config: { ...config, zonas: { ...config.zonas, nacional: { ...config.zonas.nacional, minimoEnvioGratis: 150001 } } } };
+    assert.equal(calcularCarrito([lineaPerfume(30, 6)], 'nacional', unPesoMas).envio, 'estimado');
+  });
+
+  test('cambiar de destino ida y vuelta da siempre los mismos totales', () => {
+    const carrito = [lineaPerfume(50, 4)];
+    const primero = calcularCarrito(carrito, 'bogota', datos).total;
+    calcularCarrito(carrito, 'nacional', datos);
+    assert.equal(calcularCarrito(carrito, 'bogota', datos).total, primero);
+  });
+
+  test('el envío no cuenta para ningún mínimo (la referencia no incluye el envío)', () => {
+    const r = calcularCarrito([lineaPerfume(30, 4)], 'nacional', datos);
+    assert.equal(r.referencia, 100000);
+    assert.equal(r.total, 130000);
+    assert.equal(r.faltaParaEnvioGratis, 50000);
+  });
+
+  test('un carrito guardado con campos viejos o ajenos se recalcula sin errores', () => {
+    const vieja = { ...lineaPerfume(30, 2), total: 1, totalLinea: 1, metodo: 'contraentrega' };
+    assert.equal(calcularCarrito([vieja], 'bogota', datos).total, 50000);
+  });
+});
+
+describe('textos de envío y avisos de avance', () => {
+  test('línea de envío y etiqueta del total según el caso', () => {
+    assert.deepEqual([textoEnvio('gratis', 0), etiquetaTotal('gratis')], ['Gratis', 'Total']);
+    assert.deepEqual([textoEnvio('estimado', 30000), etiquetaTotal('estimado')], ['$30.000 (aprox.)', 'Total estimado']);
+    assert.deepEqual([textoEnvio('por_confirmar', null), etiquetaTotal('por_confirmar')], ['Se confirma por WhatsApp', 'Total sin envío']);
+  });
+
+  test('Otra ciudad bajo 100.000: avisa lo que falta para envío gratis y para el precio con descuento', () => {
+    const avisos = avisosDeAvance(calcularCarrito([lineaPerfume(30, 1)], 'nacional', datos));
+    assert.equal(avisos.length, 2);
+    assert.match(avisos[0], /^Te faltan \$125\.000 para envío gratis\./);
+    assert.match(avisos[1], /^Te faltan \$75\.000 para el precio con descuento/);
+  });
+
+  test('Otra ciudad entre 100.000 y 150.000: solo falta para envío gratis', () => {
+    const avisos = avisosDeAvance(calcularCarrito([lineaPerfume(30, 4)], 'nacional', datos));
+    assert.deepEqual(avisos, ['Te faltan $50.000 para envío gratis.']);
+  });
+
+  test('Bogotá: un solo aviso; con envío gratis no hay avisos', () => {
+    assert.equal(avisosDeAvance(calcularCarrito([lineaPerfume(30, 1)], 'bogota', datos)).length, 1);
+    assert.deepEqual(avisosDeAvance(calcularCarrito([lineaPerfume(30, 2)], 'bogota', datos)), []);
+  });
+
+  test('aplicarMarcadoresEnvio toma los montos de la configuración', () => {
+    const texto = aplicarMarcadoresEnvio('{minimoEnvioGratisBogota} {minimoEnvioGratisNacional} {minimoDescuentoNacional} {costoEnvioNacional}', config);
+    assert.equal(texto, '$45.000 $150.000 $100.000 $30.000');
   });
 });
 
@@ -169,7 +256,8 @@ describe('calcularCarrito — detalle de líneas, sobrecostos y combos', () => {
 
   test('el aviso de faltante (RN-04.5) usa X = mínimo − referencia y Y = ahorro potencial', () => {
     const r = calcularCarrito([lineaPerfume(30, 1)], 'bogota', datos);
-    assert.equal(r.faltaParaMinimo, config.zonas.bogota.minimoDescuentoYEnvioGratis - 25000);
+    assert.equal(r.faltaParaDescuento, config.zonas.bogota.minimoDescuento - 25000);
+    assert.equal(r.faltaParaEnvioGratis, config.zonas.bogota.minimoEnvioGratis - 25000);
     assert.equal(r.ahorroPotencial, (config.precios['30'].regular - config.precios['30'].descuento) * 1);
   });
 });

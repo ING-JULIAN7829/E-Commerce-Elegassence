@@ -1,5 +1,5 @@
 // IT-04: mensaje de WhatsApp del pedido. Función pura, texto exacto (con pruebas).
-import { formatearPesos, nombreInspirado } from '../core/format.js';
+import { formatearPesos, nombreInspirado, textoEnvio, etiquetaTotal } from '../core/format.js';
 
 const LIMITE_CARACTERES_CODIFICADOS = 1800;
 
@@ -7,7 +7,6 @@ const ETIQUETA_PAGO = {
   nequi: 'Nequi',
   transferencia: 'Transferencia',
   daviplata: 'Daviplata',
-  contraentrega: 'contra entrega (efectivo o Nequi al recibir)',
 };
 
 function lineaItem(item, incluirFragancias) {
@@ -39,8 +38,8 @@ function construirTexto(pedido, incluirFragancias) {
     lineas.push(`Detalle de combos en la web: ${pedido.pedidoId}`);
   }
   lineas.push('', `*Productos:* ${formatearPesos(pedido.totales.subtotal)}`);
-  lineas.push(`*Envío:* ${pedido.envio.costo === 'gratis' ? 'Gratis' : 'Se confirma por WhatsApp'}`);
-  lineas.push(`*Total:* ${formatearPesos(pedido.totales.total)}`);
+  lineas.push(`*Envío:* ${textoEnvio(pedido.envio.costo, pedido.envio.valor)}`);
+  lineas.push(`*${etiquetaTotal(pedido.envio.costo)}:* ${formatearPesos(pedido.totales.total)}`);
   return lineas.join('\n');
 }
 

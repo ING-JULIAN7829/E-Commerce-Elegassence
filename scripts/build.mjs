@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { validarDatos, buscarPalabrasProhibidas } from './validate-data.mjs';
-import { formatearPesos, nombreInspirado, imagenesDePerfume } from '../src/js/core/format.js';
+import { formatearPesos, nombreInspirado, imagenesDePerfume, aplicarMarcadoresEnvio } from '../src/js/core/format.js';
 import { ICONOS_FAMILIA, FAMILIA_POR_DEFECTO, parsearNotas, familiaDeNota, notasSinMapear } from '../src/js/core/notas.js';
 import { calcularAhorroMaximoCombos } from '../src/js/core/pricing.js';
 import { listaDeCombos, nombreCombo } from '../src/js/core/combos.js';
@@ -624,7 +624,7 @@ function generarPaginasLegales(parciales, config) {
       legal: {
         titulo: pagina.titulo,
         canonical: `${config.siteUrl}/${pagina.ruta}/`,
-        contenidoHTML: convertirMarkdownAHtml(markdown),
+        contenidoHTML: convertirMarkdownAHtml(aplicarMarcadoresEnvio(markdown, config)),
       },
       social: { meta: metaSocial(config, 'inicio') },
     };
@@ -764,8 +764,8 @@ export function build() {
   // Los mensajes del banner pueden usar {ahorroMaximoCombos}; se reemplaza antes de generar páginas.
   datos.config.banner.mensajes = datos.config.banner.mensajes.map((m) => ({
     ...m,
-    largo: m.largo.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
-    corto: m.corto.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)),
+    largo: aplicarMarcadoresEnvio(m.largo.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)), datos.config),
+    corto: aplicarMarcadoresEnvio(m.corto.replaceAll('{ahorroMaximoCombos}', String(AHORRO_MAXIMO_COMBOS)), datos.config),
   }));
   VERSION_IMAGENES = calcularVersionImagenes();
   fijarVersionImagenes(VERSION_IMAGENES);

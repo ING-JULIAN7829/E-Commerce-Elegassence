@@ -125,17 +125,36 @@ describe('construirPedido (IT-03)', () => {
     assert.equal(item.totalLinea, 65000);
   });
 
-  test('contra entrega en Bogotá: el pedido y el webhook llevan el método "contraentrega"', () => {
-    const estado = estadoBase({ zona: 'bogota', pago: { metodo: 'contraentrega' } });
-    const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() });
-    assert.equal(pedido.pago.metodo, 'contraentrega');
-    assert.equal(pedido.metodoPago, 'contraentrega');
-    assert.ok(construirMensajeWhatsApp(pedido).includes('*Pago:* contra entrega (efectivo o Nequi al recibir)'));
+  test('contra entrega ya no existe: se rechaza en cualquier destino', () => {
+    for (const zona of ['bogota', 'nacional']) {
+      const estado = estadoBase({ zona, pago: { metodo: 'contraentrega' } });
+      assert.throws(() => construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() }), PagoInvalidoError);
+    }
   });
 
-  test('validación de respaldo: contra entrega con un destino que no es Bogotá se rechaza', () => {
-    const estado = estadoBase({ zona: 'nacional', pago: { metodo: 'contraentrega' } });
-    assert.throws(() => construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() }), PagoInvalidoError);
+  test('un método vacío o fuera de la lista permitida se rechaza', () => {
+    for (const metodo of ['', 'efectivo', undefined]) {
+      const estado = estadoBase({ pago: { metodo } });
+      assert.throws(() => construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() }), PagoInvalidoError);
+    }
+  });
+
+  test('otra ciudad bajo el mínimo: el payload y el mensaje llevan envío 30.000 y total estimado', () => {
+    const estado = estadoBase({
+      zona: 'nacional',
+      envio: { ciudad: 'Cali', direccion: 'Calle 1 # 2-3, Barrio' },
+      carrito: { lineas: [{ key: 'x', tipo: 'perfume', perfumeId: 'versace-eros', tamano: 30, envaseId: 'e30-1', cantidad: 1 }] },
+    });
+    const pedido = construirPedido(estado, datos, { pedidoId: 'EG-261120-7K3F', fecha: new Date() });
+    assert.equal(pedido.envio.costo, 'estimado');
+    assert.equal(pedido.envio.valor, 30000);
+    assert.equal(pedido.totales.subtotal, 35000);
+    assert.equal(pedido.totales.envio, 30000);
+    assert.equal(pedido.totales.total, 65000);
+    const mensaje = construirMensajeWhatsApp(pedido);
+    assert.ok(mensaje.includes('*Envío:* $30.000 (aprox.)'));
+    assert.ok(mensaje.includes('*Total estimado:* $65.000'));
+    assert.ok(!/contra ?entrega/i.test(mensaje));
   });
 
   test('los demás métodos siguen valiendo en otra ciudad', () => {
@@ -180,7 +199,7 @@ describe('construirMensajeWhatsApp (IT-04): texto exacto', () => {
       '',
       '*Productos:* $52.000',
       '*Envío:* Se confirma por WhatsApp',
-      '*Total:* $52.000',
+      '*Total sin envío:* $52.000',
     ].join('\n');
     assert.equal(mensaje, esperado);
     assert.equal((mensaje.match(/🛍️/g) ?? []).length, 1);

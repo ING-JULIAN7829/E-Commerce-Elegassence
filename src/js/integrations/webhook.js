@@ -16,7 +16,7 @@ const ESPERA_MAXIMA_MS = 2500;
  */
 export function enviarPedidoAWebhook(url, pedido, { fetchFn = globalThis.fetch?.bind(globalThis), log = console } = {}) {
   if (!url) {
-    log.info('[pedido simulado]', pedido);
+    log.info('[pedido simulado]', pedido.pedidoId); // sin datos personales en la consola
     return Promise.resolve('simulado');
   }
   if (typeof fetchFn !== 'function') return Promise.resolve('error');

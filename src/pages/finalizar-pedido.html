@@ -52,12 +52,12 @@
         <div class="checkout-campos">
           <div class="checkout-campo">
             <label for="f-nombre">Nombre completo</label>
-            <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" data-campo="nombre">
+            <input id="f-nombre" name="nombre" type="text" maxlength="80" autocomplete="name" placeholder="Tu nombre" data-campo="nombre">
             <p class="checkout-campo__error" id="error-nombre" role="alert" hidden></p>
           </div>
           <div class="checkout-campo">
             <label for="f-celular">Celular</label>
-            <input id="f-celular" name="celular" type="tel" autocomplete="tel" placeholder="Ej. 300 000 0000" data-campo="celular">
+            <input id="f-celular" name="celular" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej. 300 000 0000" data-campo="celular">
             <p class="checkout-campo__error" id="error-celular" role="alert" hidden></p>
           </div>
         </div>
@@ -71,11 +71,11 @@
         <div class="checkout-campos">
           <div class="checkout-campo">
             <label for="f-direccion">Dirección de envío</label>
-            <input id="f-direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número y barrio" data-campo="direccion">
+            <input id="f-direccion" name="direccion" type="text" maxlength="150" autocomplete="street-address" placeholder="Calle, número y barrio" data-campo="direccion">
             <p class="checkout-campo__error" id="error-direccion" role="alert" hidden></p>
           </div>
           <div class="checkout-campo" data-campo-ciudad>
-            <label for="f-ciudad">Ciudad</label>
+            <label for="f-ciudad">Ciudad de destino</label>
             <select id="f-ciudad" name="ciudad" autocomplete="address-level2" data-campo="ciudad"></select>
             <p class="checkout-campo__error" id="error-ciudad" role="alert" hidden></p>
           </div>
@@ -93,11 +93,9 @@
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="nequi" data-campo="pago"> <span>Nequi</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="transferencia" data-campo="pago"> <span>Transferencia</span></label>
           <label class="checkout-pago__opcion"><input type="radio" name="pago" value="daviplata" data-campo="pago"> <span>Daviplata</span></label>
-          <label class="checkout-pago__opcion checkout-pago__opcion--contraentrega" data-opcion-contraentrega><input type="radio" name="pago" value="contraentrega" data-campo="pago"> <span>Pago contra entrega</span></label>
         </fieldset>
-        <p class="checkout-nota checkout-nota--aviso" role="status" data-aviso-contraentrega hidden>El pago contra entrega es solo para Bogotá. Elige otro método.</p>
         <p class="checkout-campo__error" id="error-pago" role="alert" hidden></p>
-        <p class="checkout-nota" data-nota-pago>No pagas en esta página. Confirmamos el pago contigo por WhatsApp.</p>
+        <p class="checkout-nota" data-nota-pago>El pago se hace antes del envío. Te enviamos los datos por WhatsApp.</p>
 
         <label class="checkout-autorizacion">
           <input type="checkbox" name="autorizacion" data-campo="autorizacion">
@@ -113,8 +111,8 @@
         <button type="button" class="boton boton--contorno-claro" data-editar-carrito>Editar carrito</button>
       </div>
       <ul class="checkout-resumen__lineas" data-resumen-lineas></ul>
-      <dl class="checkout-resumen__totales" data-resumen-totales></dl>
-      <p class="checkout-resumen__aviso" data-resumen-aviso hidden></p>
+      <dl class="checkout-resumen__totales" data-resumen-totales aria-live="polite" aria-atomic="true"></dl>
+      <p class="checkout-resumen__aviso" data-resumen-aviso aria-live="polite" hidden></p>
       <p class="checkout-resumen__error" role="alert" data-error-general hidden>Completa los datos marcados para enviar tu pedido.</p>
       <button type="button" class="boton boton--claro checkout-resumen__confirmar" data-confirmar>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z" /></svg>
