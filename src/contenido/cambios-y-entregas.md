@@ -4,9 +4,9 @@
 - Cada perfume se prepara por pedido.
 - **Bogotá:** preparación y entrega en máximo 3 días hábiles.
 - **Otras ciudades:** el tiempo de envío se confirma por WhatsApp al coordinar tu pedido.
-- Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000. Por debajo de esos montos, el costo del envío se confirma por WhatsApp.
-- Pagas por Nequi, Transferencia o Daviplata. Te confirmamos el pago por WhatsApp.
-- En Bogotá también puedes pagar contra entrega, en efectivo o por Nequi.
+- Envío gratis en Bogotá desde {minimoEnvioGratisBogota}; por debajo de ese monto, el costo se confirma por WhatsApp.
+- Envío gratis a otras ciudades desde {minimoEnvioGratisNacional}; por debajo, el envío cuesta {costoEnvioNacional} aproximadamente y te confirmamos el valor exacto por WhatsApp antes de que pagues.
+- Todo pedido se paga antes del envío, por Nequi, Transferencia o Daviplata. Te enviamos los datos de pago por WhatsApp y confirmamos el pago antes de despachar.
 
 ## Cambios y devoluciones
 Como cada perfume se prepara por pedido, **no hacemos cambios de producto ni devoluciones de dinero.**

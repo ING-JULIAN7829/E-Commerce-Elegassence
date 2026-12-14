@@ -39,11 +39,15 @@
   "zonas": {
     "bogota": {
       "etiqueta": "Bogotá",
-      "minimoDescuentoYEnvioGratis": 45000
+      "minimoDescuento": 45000,
+      "minimoEnvioGratis": 45000,
+      "costoEnvio": null
     },
     "nacional": {
       "etiqueta": "Otra ciudad",
-      "minimoDescuentoYEnvioGratis": 100000
+      "minimoDescuento": 100000,
+      "minimoEnvioGratis": 150000,
+      "costoEnvio": 30000
     }
   },
   "zonaPorDefecto": "bogota",
@@ -58,7 +62,7 @@
     "intervaloMs": 5000,
     "mensajes": [
       "Envíos nacionales. Haz tu pedido por WhatsApp.",
-      "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $100.000.",
+      "Envío gratis en Bogotá desde $45.000 y a otras ciudades desde $150.000.",
       "Combos con fragancias distintas: ahorra hasta {ahorroMaximoCombos}%.",
       "Domicilio en Bogotá: preparación y entrega en máximo 3 días hábiles."
     ]

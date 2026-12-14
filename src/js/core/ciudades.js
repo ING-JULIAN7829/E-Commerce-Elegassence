@@ -1,5 +1,5 @@
-// Ciudades de Colombia para el destino del pedido. Bogotá D.C. va primero y es la ciudad por defecto
-// (único destino con pago contra entrega); las demás van por orden alfabético.
+// Ciudades de Colombia para el destino del pedido. Bogotá D.C. va primero y es la ciudad por defecto;
+// las demás van por orden alfabético.
 
 export const CIUDAD_BOGOTA = 'Bogotá D.C.';
 

@@ -18,16 +18,16 @@ Todos los valores están confirmados por Julián (2026-11-20). El precio regular
 
 ## RN-03 Destino y mínimos
 - Hay dos destinos (`zona`): `bogota` y `nacional` ("Otra ciudad"). Por defecto `bogota`.
-- Mínimo para obtener descuento y envío gratis: **$45.000** en Bogotá y **$100.000** en otras ciudades.
+- Mínimo para el precio con descuento: **$45.000** en Bogotá y **$100.000** en otras ciudades. Mínimo para envío gratis: **$45.000** en Bogotá y **$150.000** en otras ciudades (`config.zonas.*.minimoDescuento`, `minimoEnvioGratis`, `costoEnvio`).
 - La zona la elige el cliente con el selector de destino (carrito y checkout). Se guarda en `localStorage` (`eg_zona`).
 
 ## RN-04 Descuento por monto mínimo (opción B)
 Definiciones:
 - `referencia` = suma de las líneas **calculadas a precio con descuento**: perfumes sueltos a su precio con descuento, combos a su precio fijo, más sobrecostos de envase.
-- `descuentoActivo` = `referencia >= minimo(zona)`.
+- `descuentoActivo` = `referencia >= minimoDescuento(zona)`; envío gratis = `referencia >= minimoEnvioGratis(zona)`. El envío no cuenta para ningún mínimo.
 
 Reglas:
-1. Si `descuentoActivo`: los perfumes sueltos se cobran a **precio con descuento** y el envío es **gratis**.
+1. Si `descuentoActivo`: los perfumes sueltos se cobran a **precio con descuento**. El envío es gratis solo si se llega al mínimo de envío gratis (RN-05).
 2. Si no: los perfumes sueltos se cobran a **precio regular** y el envío es **"Se confirma por WhatsApp"** (no suma al total).
 3. Los combos siempre se cobran a su precio fijo; cuentan para `referencia`.
 4. Los sobrecostos de envase nunca llevan descuento.
@@ -41,24 +41,25 @@ calcularCarrito(items, zona, datos) -> {
   subtotal, ahorro, ahorroPotencial, faltaParaMinimo, envio: 'gratis'|'por_confirmar', total
 }
 ```
-`total = suma de totalLinea` (el envío por confirmar no se suma).
+`total = suma de totalLinea + envío` (el envío "por confirmar" de Bogotá no se suma).
 
 Ejemplos que deben ser pruebas automáticas:
 | Zona | Carrito | Referencia | Resultado |
 |---|---|---|---|
-| Bogotá | 1 × 30 ml | $25.000 | No llega a $45.000: paga $35.000, envío por confirmar. Aviso: agrega $20.000, ahorras $10.000 |
+| Bogotá | 1 × 30 ml | $25.000 | No llega a $45.000: paga $35.000, envío por confirmar ("Total sin envío"). Aviso: te faltan $20.000 para envío gratis |
 | Bogotá | 2 × 30 ml | $50.000 | Paga $50.000, envío gratis |
 | Bogotá | 1 × 50 ml | $37.000 | Paga $52.000, envío por confirmar |
 | Bogotá | 1 × 100 ml | $60.000 | Paga $60.000, envío gratis |
 | Bogotá | 1 × 30 ml + Trío Esencia | $90.000 | Paga $90.000, envío gratis |
-| Otra ciudad | 1 × 100 ml | $60.000 | No llega a $100.000: paga $84.000, envío por confirmar |
-| Otra ciudad | 2 × 100 ml | $120.000 | Paga $120.000, envío gratis |
-| Otra ciudad | Trío Elegante solo | $99.000 | Paga $99.000 (precio fijo), envío por confirmar |
-| Otra ciudad | 1 × 100 ml + Trío Esencia | $125.000 | Paga $125.000, envío gratis |
+| Otra ciudad | 1 × 100 ml | $60.000 | No llega a $100.000: productos $84.000 + envío $30.000 = $114.000 |
+| Otra ciudad | 2 × 100 ml | $120.000 | Productos $120.000 + envío $30.000 = $150.000 (aún no llega a $150.000) |
+| Otra ciudad | Trío Elegante solo | $99.000 | Productos $99.000 (precio fijo) + envío $30.000 = $129.000 |
+| Otra ciudad | 1 × 100 ml + Trío Esencia | $125.000 | Productos $125.000 + envío $30.000 = $155.000 |
 
 ## RN-05 Envío
 - Se ofrecen envíos nacionales. Bogotá: domicilio. Otras ciudades: por transportadora (la gestiona Julián por WhatsApp).
-- Gratis desde $45.000 (Bogotá) y $100.000 (otras ciudades), según RN-04. Por debajo, el costo se confirma por WhatsApp y no se calcula en la web.
+- Gratis desde $45.000 (Bogotá) y $150.000 (otras ciudades). Bogotá bajo el mínimo: el costo se confirma por WhatsApp y no se suma. Otra ciudad bajo el mínimo: se suman $30.000 (aprox.) y se confirma el valor exacto por WhatsApp antes del pago.
+- No hay pago contra entrega: todo pedido se paga antes del envío.
 
 ## RN-06 Tiempos
 - Bogotá: preparación y entrega máximo 3 días hábiles.

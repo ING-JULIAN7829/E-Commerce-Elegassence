@@ -1,7 +1,7 @@
 // CG-04 · Carrito desplegable: abrir/cerrar, construir el contenido desde core/cart.js +
 // core/pricing.js + core/zone.js, y mantenerlo sincronizado con `eg:cart-changed` / `eg:zone-changed`.
 import { cargarDatosTienda } from '../core/config.js';
-import { obtenerZona } from '../core/zone.js';
+import { obtenerZona, establecerZona } from '../core/zone.js';
 import {
   cargarCarrito,
   guardarCarrito,
@@ -11,12 +11,12 @@ import {
   escucharCambiosEntrePestanas,
 } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
-import { formatearPesos } from '../core/format.js';
+import { formatearPesos, textoEnvio, etiquetaTotal, avisosDeAvance } from '../core/format.js';
 import { mostrarToast } from './toast.js';
 import { duracionMs } from './motion.js';
 import { crearMiniaturaEnvase, crearSublistaFragancias } from './envase-foto.js';
 
-const SELECTORES_ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled])';
+const SELECTORES_ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])';
 
 function crear(etiqueta, props = {}, hijos = []) {
   const el = document.createElement(etiqueta);
@@ -72,13 +72,20 @@ export function iniciarCarritoDesplegable(raiz = document) {
       cuerpo.append(crear('div', { className: 'carrito-panel__scroll' }, [renderizarVacio()]));
       return;
     }
-    // El destino (Bogotá / otra ciudad) se confirma en el checkout; aquí solo se usa el guardado.
+    // El destino se elige en el pie del carrito (y también en el checkout): ambos usan la misma zona guardada.
     const resultado = calcularCarrito(carrito.lineas, obtenerZona(), datosTienda);
     cuerpo.append(
       crear('div', { className: 'carrito-panel__scroll' }, [renderizarLista(resultado), renderizarAviso(resultado)]),
       renderizarPie(resultado)
     );
+    if (reenfocarDestino) {
+      reenfocarDestino = false;
+      cuerpo.querySelector('[data-carrito-destino]')?.focus();
+    }
   }
+
+  // Al cambiar el destino el pie se vuelve a pintar: el foco se devuelve al selector para seguir con teclado.
+  let reenfocarDestino = false;
 
   function renderizarVacio() {
     return crear('div', { className: 'carrito-panel__vacio' }, [
@@ -145,23 +152,47 @@ export function iniciarCarritoDesplegable(raiz = document) {
   }
 
   function renderizarAviso(resultado) {
-    if (resultado.descuentoActivo) return null;
-    const texto = `Agrega ${formatearPesos(resultado.faltaParaMinimo)} más y paga el precio con descuento (ahorras ${formatearPesos(resultado.ahorroPotencial)}) y envío gratis.`;
-    return crear('p', { className: 'carrito-panel__aviso', texto });
+    const avisos = avisosDeAvance(resultado);
+    if (avisos.length === 0) return null;
+    return crear('p', { className: 'carrito-panel__aviso', texto: avisos.join(' ') });
   }
 
-  // Pie fijo del carrito: subtotal, nota de envío y botones. El destino y el costo del envío se
-  // confirman en el checkout. Con M08 el envase de cada fragancia ya se eligió en el armador, así que
-  // el carrito no pide nada más: se puede ir directo a "Finalizar pedido".
+  function renderizarDestino() {
+    const select = crear('select', { id: 'carrito-destino', className: 'carrito-panel__destino', 'data-carrito-destino': '' });
+    for (const [valor, zona] of Object.entries(datosTienda.config.zonas)) {
+      select.append(crear('option', { value: valor, texto: zona.etiqueta }));
+    }
+    select.value = obtenerZona();
+    select.addEventListener('change', () => {
+      reenfocarDestino = true;
+      establecerZona(select.value); // el valor siempre cambia: dispara eg:zone-changed y se repinta
+    });
+    return crear('div', { className: 'carrito-panel__fila' }, [
+      crear('label', { htmlFor: 'carrito-destino', className: 'carrito-panel__subtotal-etiqueta', texto: 'Destino' }),
+      select,
+    ]);
+  }
+
+  function renderizarFila(etiqueta, valor, clase = '') {
+    return crear('div', { className: `carrito-panel__fila ${clase}`.trim() }, [
+      crear('span', { className: 'carrito-panel__subtotal-etiqueta', texto: etiqueta }),
+      crear('span', { className: 'carrito-panel__fila-valor', texto: valor }),
+    ]);
+  }
+
+  // Pie fijo del carrito: destino, Productos / Envío / Total (se anuncian con aria-live al cambiar) y botones.
+  // Con M08 el envase de cada fragancia ya se eligió en el armador, así que se puede ir directo a "Finalizar pedido".
   function renderizarPie(resultado) {
-    const hijos = [
-      crear('div', { className: 'carrito-panel__subtotal' }, [
-        crear('span', { className: 'carrito-panel__subtotal-etiqueta', texto: 'Subtotal' }),
-        crear('span', { className: 'carrito-panel__subtotal-valor', texto: formatearPesos(resultado.subtotal) }),
-      ]),
-      crear('p', { className: 'carrito-panel__envio', texto: 'El envío se confirma al finalizar el pedido.' }),
-      crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }),
-    ];
+    const totales = crear('div', { className: 'carrito-panel__totales', 'aria-live': 'polite', 'aria-atomic': 'true' }, [
+      renderizarFila('Productos', formatearPesos(resultado.subtotal)),
+      renderizarFila('Envío', textoEnvio(resultado.envio, resultado.costoEnvio)),
+      renderizarFila(etiquetaTotal(resultado.envio), formatearPesos(resultado.total), 'carrito-panel__fila--total'),
+    ]);
+    const hijos = [renderizarDestino(), totales];
+    if (resultado.envio === 'estimado') {
+      hijos.push(crear('p', { className: 'carrito-panel__envio', texto: 'Te confirmamos el valor exacto por WhatsApp antes de que pagues.' }));
+    }
+    hijos.push(crear('a', { className: 'boton boton--oscuro', href: '/finalizar-pedido/', texto: 'Finalizar pedido' }));
     const seguir = crear('button', { type: 'button', className: 'boton boton--contorno', texto: 'Seguir comprando' });
     seguir.addEventListener('click', cerrar);
     hijos.push(seguir);

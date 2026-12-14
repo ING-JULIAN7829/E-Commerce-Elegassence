@@ -5,8 +5,8 @@ import { obtenerZona, establecerZona } from '../core/zone.js';
 import { CIUDAD_BOGOTA, CIUDADES_COLOMBIA, esCiudadValida } from '../core/ciudades.js';
 import { cargarCarrito, guardarCarrito, crearCarritoVacio, depurarCarrito } from '../core/cart.js';
 import { calcularCarrito } from '../core/pricing.js';
-import { formatearPesos } from '../core/format.js';
-import { construirPedido, normalizarCelular, generarPedidoId, PagoInvalidoError } from '../integrations/order.js';
+import { formatearPesos, textoEnvio, etiquetaTotal, avisosDeAvance } from '../core/format.js';
+import { construirPedido, normalizarCelular, generarPedidoId, PagoInvalidoError, METODOS_PAGO } from '../integrations/order.js';
 import { construirMensajeWhatsApp, construirURLWhatsApp } from '../integrations/whatsapp.js';
 import { obtenerOrigen, iniciarTracking } from '../integrations/tracking.js';
 import { registrarInicioDeCompra } from '../integrations/meta-pixel.js';
@@ -91,10 +91,6 @@ export function iniciarCheckout(raiz = document) {
     estadoEnviado.hidden = false;
     raiz.querySelector('[data-gracias-nombre]').textContent = `Gracias, ${enviado.primerNombre}`;
     raiz.querySelector('[data-pedido-id-texto]').textContent = `Pedido ${enviado.pedidoId}`;
-    if (enviado.metodo === 'contraentrega') {
-      raiz.querySelector('[data-gracias-texto]').textContent =
-        'Abrimos WhatsApp con tu pedido listo. Envía el mensaje. Te escribimos por WhatsApp para confirmar el día de entrega. Pagas cuando lo recibas.';
-    }
     raiz.querySelector('[data-reabrir-whatsapp]')?.addEventListener('click', () => abrirWhatsApp(enviado.urlWhatsApp));
     return;
   }
@@ -139,9 +135,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     autorizacion: raiz.querySelector('[data-campo="autorizacion"]'),
   };
   const pagoInputs = [...raiz.querySelectorAll('[data-campo="pago"]')];
-  const opcionContraentrega = raiz.querySelector('[data-opcion-contraentrega]');
-  const avisoContraentrega = raiz.querySelector('[data-aviso-contraentrega]');
-  const notaPago = raiz.querySelector('[data-nota-pago]');
   const campoCiudadWrap = raiz.querySelector('[data-campo-ciudad]');
   const notaEnvio = raiz.querySelector('[data-nota-envio]');
   const resumenLineas = raiz.querySelector('[data-resumen-lineas]');
@@ -160,7 +153,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
   }
 
   // Ciudad de destino (desplegable con las ciudades de Colombia, Bogotá D.C. por defecto). Elegir Bogotá
-  // deja la zona en "bogota"; cualquier otra ciudad la pasa a "nacional" (sin pago contra entrega).
+  // deja la zona en "bogota"; cualquier otra ciudad la pasa a "nacional".
   function ciudadGuardada() {
     try {
       const c = sessionStorage.getItem(CLAVE_CIUDAD);
@@ -204,10 +197,12 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     const primera =
       zona === 'bogota'
         ? 'Domicilio en Bogotá. Preparación y entrega en máximo 3 días hábiles.'
-        : 'Envíos nacionales. El tiempo y el costo del envío se confirman por WhatsApp.';
-    const segunda = resultado.descuentoActivo
-      ? 'Envío gratis en tu pedido.'
-      : 'Envío gratis desde $45.000 (Bogotá) / $100.000 (otras ciudades). Si no llegas, el costo se confirma por WhatsApp.';
+        : 'Envíos nacionales. El tiempo de entrega se confirma por WhatsApp.';
+    const { bogota, nacional } = datos.config.zonas;
+    const segunda =
+      resultado.envio === 'gratis'
+        ? 'Envío gratis en tu pedido.'
+        : `Envío gratis desde ${formatearPesos(bogota.minimoEnvioGratis)} (Bogotá) / ${formatearPesos(nacional.minimoEnvioGratis)} (otras ciudades).`;
     notaEnvio.append(crear('p', { className: 'checkout-nota', texto: primera }), crear('p', { className: 'checkout-nota', texto: segunda }));
     sincronizarCiudad();
   }
@@ -226,10 +221,10 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
           crear('span', { className: 'checkout-resumen__linea-total', texto: formatearPesos(linea.totalLinea) }),
         ])
       );
-      resumenAviso.hidden = true;
     }
 
-    barraFijaTotal.textContent = `Total ${formatearPesos(resultado.total)}`;
+    renderizarTotales(resultado);
+    barraFijaTotal.textContent = `${etiquetaTotal(resultado.envio)} ${formatearPesos(resultado.total)}`;
 
     // Con M08 el envase de cada fragancia ya se eligió en el armador: nada bloquea "Confirmar pedido".
     botonConfirmar.disabled = false;
@@ -239,9 +234,25 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     }
   }
 
+  // Siempre tres líneas: Productos, Envío y Total (la etiqueta del total y la del envío dependen del caso).
+  // El texto es solo informativo: el valor real se recalcula en n8n. Todo se pinta con textContent.
+  function renderizarTotales(resultado) {
+    resumenTotales.textContent = '';
+    const fila = (etiqueta, valor, extra = '') =>
+      crear('div', { className: `checkout-resumen__fila ${extra}`.trim() }, [crear('dt', { texto: etiqueta }), crear('dd', { texto: valor })]);
+    resumenTotales.append(
+      fila('Productos', formatearPesos(resultado.subtotal)),
+      fila('Envío', textoEnvio(resultado.envio, resultado.costoEnvio)),
+      fila(etiquetaTotal(resultado.envio), formatearPesos(resultado.total), 'checkout-resumen__fila--total')
+    );
+    const avisos = avisosDeAvance(resultado);
+    if (resultado.envio === 'estimado') avisos.push('Te confirmamos el valor exacto por WhatsApp antes de que pagues.');
+    resumenAviso.textContent = avisos.join(' ');
+    resumenAviso.hidden = avisos.length === 0;
+  }
+
   function renderizarTodo() {
     const resultado = obtenerResultado();
-    actualizarMetodosDePago();
     renderizarNotaEnvio(resultado);
     renderizarResumen(resultado);
     return resultado;
@@ -267,7 +278,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
 
   function validarNombre() {
     const valor = campos.nombre.value.trim();
-    const mensaje = valor.length >= 3 ? null : 'Escribe tu nombre.';
+    const mensaje = valor.length >= 3 && valor.length <= 80 ? null : 'Escribe tu nombre (entre 3 y 80 letras).';
     mostrarError('nombre', mensaje);
     return mensaje === null;
   }
@@ -285,7 +296,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
 
   function validarDireccion() {
     const valor = campos.direccion.value.trim();
-    const mensaje = valor.length >= 5 ? null : 'Escribe la dirección.';
+    const mensaje = valor.length >= 5 && valor.length <= 150 ? null : 'Escribe la dirección (entre 5 y 150 caracteres).';
     mostrarError('direccion', mensaje);
     return mensaje === null;
   }
@@ -298,26 +309,10 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     return mensaje === null;
   }
 
-  // M12: contra entrega solo aparece con destino Bogotá. Si estaba elegida y el destino cambia a otra ciudad,
-  // se desmarca y se avisa junto a los métodos (no se deja enviar el pedido sin método).
-  function actualizarMetodosDePago() {
-    const enBogota = obtenerZona() === 'bogota';
-    if (opcionContraentrega) opcionContraentrega.hidden = !enBogota;
-    const contra = pagoInputs.find((i) => i.value === 'contraentrega');
-    if (!enBogota && contra?.checked) {
-      contra.checked = false;
-      if (avisoContraentrega) avisoContraentrega.hidden = false;
-    }
-    if (enBogota && avisoContraentrega) avisoContraentrega.hidden = true;
-    if (notaPago) {
-      notaPago.textContent = pagoInputs.find((i) => i.checked)?.value === 'contraentrega'
-        ? 'Pagas cuando recibas tu pedido. Te escribimos por WhatsApp para confirmar el día de entrega.'
-        : 'No pagas en esta página. Confirmamos el pago contigo por WhatsApp.';
-    }
-  }
-
+  // Solo cuentan los métodos anticipados de la lista permitida; cualquier otra selección se descarta.
   function validarPago() {
-    const elegido = pagoInputs.some((i) => i.checked && (i.value !== 'contraentrega' || obtenerZona() === 'bogota'));
+    for (const i of pagoInputs) if (i.checked && !METODOS_PAGO.includes(i.value)) i.checked = false;
+    const elegido = pagoInputs.some((i) => i.checked);
     mostrarError('pago', elegido ? null : 'Elige un método de pago.');
     return elegido;
   }
@@ -365,11 +360,7 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
     });
   }
   pagoInputs.forEach((input) =>
-    input.addEventListener('change', () => {
-      if (avisoContraentrega) avisoContraentrega.hidden = true;
-      actualizarMetodosDePago();
-      validarPago();
-    })
+    input.addEventListener('change', validarPago)
   );
 
   // --- Envío del pedido (CK-05) ---
@@ -415,10 +406,9 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       pedido = construirPedido(estado, datos);
     } catch (error) {
       if (!(error instanceof PagoInvalidoError)) throw error;
-      // Contra entrega con un destino que no es Bogotá (formulario manipulado): se vuelve a pedir el método.
+      // Método fuera de la lista permitida (formulario manipulado): se vuelve a pedir, sin borrar lo demás.
       pagoInputs.forEach((i) => (i.checked = false));
-      if (avisoContraentrega) avisoContraentrega.hidden = false;
-      mostrarError('pago', 'Elige otro método de pago.');
+      mostrarError('pago', 'Elige un método de pago.');
       botonConfirmar.disabled = false;
       if (botonConfirmarFijo) botonConfirmarFijo.disabled = false;
       return;
@@ -434,7 +424,6 @@ function iniciarFormulario(raiz, datos, carritoDesplegable) {
       pedidoId: pedido.pedidoId,
       primerNombre: estado.cliente.nombre.split(' ')[0] || '',
       urlWhatsApp,
-      metodo: estado.pago.metodo,
     });
 
     guardarCarrito(crearCarritoVacio());
