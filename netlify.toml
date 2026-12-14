@@ -22,7 +22,10 @@
 #   el build agrega ?v=<huella de src/img> a cada URL de imagen (config.json -> versionImagenes), así
 #   que una foto nueva cambia la URL.
 # - CSS: el build junta las hojas de cada página en css/p-<huella>.css (nombre con huella): immutable.
-# - JS y datos: sin huella en el nombre, caché corta con revalidación.
+# - JS y datos: sin huella en el nombre, así que se revalidan SIEMPRE (max-age=0 + ETag: si no cambió, el
+#   servidor responde 304 sin reenviar). Con un max-age mayor, un visitante que ya navegó el sitio mezclaba
+#   módulos viejos en caché con módulos nuevos tras un deploy, y el import fallaba y dejaba páginas sin
+#   funcionar (p. ej. la lista de ciudades del checkout vacía).
 # - HTML: siempre se revalida, para que cada deploy se vea al instante.
 [[headers]]
   for = "/img/*"
@@ -62,12 +65,12 @@
 [[headers]]
   for = "/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/data/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/"
